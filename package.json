@@ -27,7 +27,8 @@
     "test:leverage": "node scripts/py.mjs -m unittest discover tools/leverage-log",
     "leverage": "node scripts/py.mjs tools/leverage-log/leverage.py",
     "test:checkpoints": "node scripts/test-checkpoints.mjs",
-    "test:all": "node scripts/test-all.mjs"
+    "test:all": "node scripts/test-all.mjs",
+    "verify:end": "node scripts/verify-end.mjs"
   },
   "dependencies": {
     "@hono/node-server": "2.1.8",

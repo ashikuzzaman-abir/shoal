@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 05, written to a temporary log.",
+  "entries": [
+    { "task": "sample: priority run 1", "mode": "assisted", "tier": "medium" },
+    { "task": "sample: priority run 2", "mode": "delegated", "tier": "medium" }
+  ]
+}

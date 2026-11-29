@@ -128,6 +128,12 @@ supplied yet. It then exits with 3, which means "not available yet", and
 counts as neither a pass nor your mistake. Some checkpoints accept flags, which
 go after `--`, for example `npm run checkpoint 07 -- --mutate`.
 
+A checkpoint that reads your Leverage Log or a worksheet cannot pass from the
+repository alone. `npm run verify:end NN` runs checkpoint NN with sample log
+entries in a temporary folder (your own log is never touched) and, where the
+chapter has one, the reference worksheet in `checkpoints/NN/sample/`. It is
+how the end tags are checked; it is not a way to finish an exercise.
+
 ## Working on the code
 
 - The migrations rule: files in `migrations/applied/` are released. Never edit,
