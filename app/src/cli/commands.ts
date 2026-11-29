@@ -7,7 +7,8 @@ import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
 import { LabelError, MAX_LABELS, groupLabels, normaliseLabel } from '../labels.ts';
 import { DEFAULT_PRIORITY, PriorityError, parsePriority } from '../priority.ts';
 import type { Priority } from '../priority.ts';
-import type { Comment, Issue } from '../types.ts';
+import { searchIssues } from '../search.ts';
+import type { Comment, Issue, Status } from '../types.ts';
 import { validateIssuePatch, validateNewIssue } from '../validate.ts';
 import { CliError, UsageError, parseIssueId } from './args.ts';
 import type { Values } from './args.ts';
@@ -80,7 +81,15 @@ function findIssue(ctx: Ctx, raw: string): Issue {
   return row as Issue;
 }
 
-export function list(ctx: Ctx): void {
+interface ListFilters {
+  statuses: Status[];
+  limit: number;
+  only: string | null;
+  priority: Priority | null;
+}
+
+// The filters list and search share, with the same usage mistakes.
+function listFilters(ctx: Ctx): ListFilters {
   let statuses;
   try {
     statuses = parseStatusFilter(str(ctx.values.status));
@@ -97,25 +106,11 @@ export function list(ctx: Ctx): void {
   const rawPriority = str(ctx.values.priority);
   const priority =
     rawPriority === undefined ? null : priorityValue(rawPriority);
-  const marks = statuses.map(() => '?').join(', ');
-  const onLabel =
-    only === null
-      ? ''
-      : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
-        'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
-  const onPriority = priority === null ? '' : 'AND priority = ? ';
-  const issues = ctx.db
-    .prepare(
-      `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
-        onPriority +
-        'ORDER BY updated_at DESC, id DESC LIMIT ?',
-    )
-    .all(
-      ...statuses,
-      ...(only === null ? [] : [only]),
-      ...(priority === null ? [] : [priority]),
-      Number(rawLimit),
-    ) as Issue[];
+  return { statuses, limit: Number(rawLimit), only, priority };
+}
+
+// Prints issues as list does: the table, or JSON with their labels.
+function printIssues(ctx: Ctx, issues: Issue[]): void {
   if (ctx.values.json) {
     const ids = issues.map((i) => i.id);
     const marksIds = ids.map(() => '?').join(', ');
@@ -134,6 +129,40 @@ export function list(ctx: Ctx): void {
     return json(ctx, { issues: items, count: items.length });
   }
   out(ctx, issues.length === 0 ? 'No issues match.' : formatList(issues));
+}
+
+export function list(ctx: Ctx): void {
+  const { statuses, limit, only, priority } = listFilters(ctx);
+  const marks = statuses.map(() => '?').join(', ');
+  const onLabel =
+    only === null
+      ? ''
+      : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
+        'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
+  const onPriority = priority === null ? '' : 'AND priority = ? ';
+  const issues = ctx.db
+    .prepare(
+      `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
+        onPriority +
+        'ORDER BY updated_at DESC, id DESC LIMIT ?',
+    )
+    .all(
+      ...statuses,
+      ...(only === null ? [] : [only]),
+      ...(priority === null ? [] : [priority]),
+      limit,
+    ) as Issue[];
+  printIssues(ctx, issues);
+}
+
+export function search(ctx: Ctx): void {
+  const q = ctx.args.join(' ');
+  if (q.trim() === '') throw new UsageError('search needs at least one word');
+  const { statuses, limit, only, priority } = listFilters(ctx);
+  printIssues(
+    ctx,
+    searchIssues(ctx.db, { q, statuses, label: only, priority, limit }),
+  );
 }
 
 export function show(ctx: Ctx): void {

@@ -19,6 +19,7 @@ type Handler = (ctx: Ctx) => void;
 
 const HANDLERS: Record<string, Handler> = {
   list: commands.list,
+  search: commands.search,
   show: commands.show,
   create: commands.create,
   edit: commands.edit,

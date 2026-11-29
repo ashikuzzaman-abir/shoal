@@ -99,6 +99,8 @@ th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
   margin-bottom: 1rem;
 }
 .body-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+form.search { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+form.search input { min-width: 16rem; }
 form.stack { display: grid; gap: 0.75rem; max-width: 40rem; }
 label { display: grid; gap: 0.25rem; font-weight: 600; }
 input, textarea {

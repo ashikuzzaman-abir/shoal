@@ -51,6 +51,23 @@ export const COMMANDS: CommandSpec[] = [
     max: 0,
   },
   {
+    name: 'search',
+    summary: 'Find issues by the words in their title or body',
+    usage:
+      'shoal search <words...> [--status FILTER] [--label NAME] ' +
+      '[--priority P] [--limit N] [--json] [--db PATH]',
+    options: {
+      status: TEXT,
+      label: TEXT,
+      priority: TEXT,
+      limit: TEXT,
+      json: JSON_FLAG,
+      db: DB,
+    },
+    min: 1,
+    max: 100,
+  },
+  {
     name: 'show',
     summary: 'Show one issue with its comments',
     usage: 'shoal show <id> [--json] [--db PATH]',

@@ -85,7 +85,7 @@ Done when:
 
 ## SH-007 Add full-text search over titles and bodies
 
-chapter: 7 | difficulty: hard | tier: medium | area: api, web, migration
+chapter: 7 | difficulty: hard | tier: medium | area: api, web, migration | status: done (ch07)
 
 Finding an issue by a word in its title or body means scrolling today. Add a
 search endpoint and a search box on the list page. Matching should ignore case

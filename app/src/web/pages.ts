@@ -7,6 +7,7 @@ import { formatDueLabel, isOverdue } from '../due-labels.ts';
 import { LabelError, groupLabels, normaliseLabel } from '../labels.ts';
 import { DEFAULT_PRIORITY, PRIORITIES, isPriority } from '../priority.ts';
 import type { Priority } from '../priority.ts';
+import { searchIssues } from '../search.ts';
 import { applyStatus } from '../status.ts';
 import {
   FILTERS,
@@ -79,6 +80,28 @@ function priorityOptions(raw: string | undefined): Html {
       >${p}</option>`,
   );
   return html`${options}`;
+}
+
+// The search box above the list. It sends the page's other filters along
+// as hidden fields, so a search keeps them.
+function searchForm(
+  q: string,
+  status: string | undefined,
+  label: string | null,
+): Html {
+  const keepStatus =
+    status === undefined || status.trim() === ''
+      ? ''
+      : html`<input type="hidden" name="status" value="${status}">`;
+  const keepLabel =
+    label === null ? '' : html`<input type="hidden" name="label" value="${label}">`;
+  return html`<form class="search" method="get" action="/issues" role="search"
+  data-testid="search-form">
+  <label>Search <input type="search" name="q" value="${q}"
+    data-testid="search-input"></label>
+  ${keepStatus}${keepLabel}
+  <button type="submit">Search</button>
+</form>`;
 }
 
 async function readForm(c: Context): Promise<Fields> {
@@ -219,18 +242,22 @@ ${errorBox}
       }
     }
     const today = todayUtc(now());
+    const q = c.req.query('q') ?? '';
     const marks = statuses.map(() => '?').join(', ');
     const onLabel =
       only === null
         ? ''
         : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
           'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
-    const issues = db
-      .prepare(
-        `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
-          'ORDER BY updated_at DESC, id DESC LIMIT 200',
-      )
-      .all(...statuses, ...(only === null ? [] : [only])) as Issue[];
+    const issues =
+      q.trim() !== ''
+        ? searchIssues(db, { q, statuses, label: only, limit: 200 })
+        : (db
+            .prepare(
+              `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
+                'ORDER BY updated_at DESC, id DESC LIMIT 200',
+            )
+            .all(...statuses, ...(only === null ? [] : [only])) as Issue[]);
     const ids = issues.map((i) => i.id);
     const labelMarks = ids.map(() => '?').join(', ');
     const labelRows =
@@ -280,6 +307,7 @@ ${errorBox}
         'Issues',
         html`<h1>Issues</h1>
 <nav class="filters" aria-label="Filter by status">${links}</nav>
+${searchForm(q, raw, only)}
 ${labelNote}
 <div class="table-wrap">
 <table data-testid="issue-list">

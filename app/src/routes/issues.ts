@@ -6,6 +6,7 @@ import { HttpError, NotFoundError } from '../errors.ts';
 import { LabelError, groupLabels, normaliseLabel } from '../labels.ts';
 import { DEFAULT_PRIORITY, PriorityError, parsePriority } from '../priority.ts';
 import type { Priority } from '../priority.ts';
+import { searchIssues } from '../search.ts';
 import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
 import type { Comment, Issue, LabelledIssue } from '../types.ts';
@@ -97,6 +98,7 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
         throw err;
       }
     }
+    const q = c.req.query('q') ?? '';
     const marks = statuses.map(() => '?').join(', ');
     const onLabel =
       label === null
@@ -104,19 +106,22 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
         : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
           'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
     const onPriority = priority === null ? '' : 'AND priority = ? ';
-    const found = db
-      .prepare(
-        `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
-          onPriority +
-          'ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?',
-      )
-      .all(
-        ...statuses,
-        ...(label === null ? [] : [label]),
-        ...(priority === null ? [] : [priority]),
-        limit,
-        offset,
-      ) as Issue[];
+    const found =
+      q.trim() !== ''
+        ? searchIssues(db, { q, statuses, label, priority, limit, offset })
+        : (db
+            .prepare(
+              `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
+                onPriority +
+                'ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?',
+            )
+            .all(
+              ...statuses,
+              ...(label === null ? [] : [label]),
+              ...(priority === null ? [] : [priority]),
+              limit,
+              offset,
+            ) as Issue[]);
     const names = labelsOf(found.map((i) => i.id));
     const issues = found.map((i) => ({ ...i, labels: names.get(i.id) ?? [] }));
     return c.json({ issues, count: issues.length });
