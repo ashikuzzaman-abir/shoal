@@ -14,10 +14,16 @@ export function tagExists(root, tag) {
 }
 
 // Files that differ from `ref` (committed or not) and match the pathspecs.
-export function changedSince(root, ref, pathspecs) {
+// With { modifiedOrDeleted: true } only edited and removed files count, so
+// files added since `ref` are allowed.
+export function changedSince(root, ref, pathspecs, options = {}) {
+  const filter = options.modifiedOrDeleted
+    ? ['--no-renames', '--diff-filter=MD']
+    : [];
   const run = exec(root, 'git', [
     'diff',
     '--name-only',
+    ...filter,
     ref,
     '--',
     ...pathspecs,

@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { exec } from './exec.mjs';
 
-export function runVitest(root, files) {
+// Pass { config } to use a Vitest config other than the repo's default.
+export function runVitest(root, files, { config } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'shoal-checkpoint-'));
   const outFile = join(dir, 'report.json');
   try {
@@ -14,6 +15,7 @@ export function runVitest(root, files) {
     const run = exec(root, process.execPath, [
       entry,
       'run',
+      ...(config ? ['--config', config] : []),
       '--reporter=json',
       `--outputFile=${outFile}`,
       ...files,

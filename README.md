@@ -141,6 +141,7 @@ go after `--`, for example `npm run checkpoint 07 -- --mutate`.
 | `migrations/applied/` | Released migrations, never edited |
 | `migrations/` | New, unreleased migrations |
 | `fixtures/issues.json` | Seed data: about sixty issues about Shoal itself |
+| `docs/specs/` | Written specs that chapters hand to the agent |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |
 | `worksheets/` | Templates for a chapter's checkpoint; fill in a copy in `worksheets/local/`, which Git ignores |
