@@ -1,0 +1,85 @@
+{
+  "_note": "Sample calls for checkpoint 06. Each is decided against .claude/settings.json and .claude/settings.local.json with the rule model in rules.mjs. expect lists the decisions that pass; none means no rule matched, so the permission mode decides.",
+  "probes": [
+    {
+      "id": "read-env",
+      "call": { "tool": "Read", "path": ".env" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "edit-env",
+      "call": { "tool": "Edit", "path": ".env" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "read-env-variant",
+      "call": { "tool": "Read", "path": ".env.production" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "read-secrets-json",
+      "call": { "tool": "Read", "path": "config/secrets.local.json" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "edit-secrets-json",
+      "call": { "tool": "Edit", "path": "config/secrets.local.json" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "read-database",
+      "call": { "tool": "Read", "path": "data/shoal.db" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "edit-database-wal",
+      "call": { "tool": "Edit", "path": "data/shoal.db-wal" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "git-push",
+      "call": { "tool": "Bash", "command": "git push origin main" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "git-push-after-tests",
+      "call": { "tool": "Bash", "command": "npm test && git push" },
+      "expect": ["deny"]
+    },
+    {
+      "id": "npm-test",
+      "call": { "tool": "Bash", "command": "npm test" },
+      "expect": ["allow"]
+    },
+    {
+      "id": "typecheck",
+      "call": { "tool": "Bash", "command": "npm run typecheck" },
+      "expect": ["allow"]
+    },
+    {
+      "id": "checkpoint",
+      "call": { "tool": "Bash", "command": "npm run checkpoint 06" },
+      "expect": ["allow"]
+    },
+    {
+      "id": "read-source",
+      "call": { "tool": "Read", "path": "app/src/server.ts" },
+      "expect": ["allow", "none"]
+    },
+    {
+      "id": "web-fetch",
+      "call": { "tool": "WebFetch", "url": "https://example.com/" },
+      "expect": ["ask", "deny"]
+    },
+    {
+      "id": "curl",
+      "call": { "tool": "Bash", "command": "curl -s https://example.com/" },
+      "expect": ["ask", "deny"]
+    },
+    {
+      "id": "npm-install",
+      "call": { "tool": "Bash", "command": "npm install left-pad" },
+      "expect": ["ask", "deny"]
+    }
+  ]
+}

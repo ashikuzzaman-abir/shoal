@@ -41,3 +41,8 @@ Thumbs.db
 
 # Your filled-in worksheets: a copy of each template, kept out of Git.
 /worksheets/local/
+
+# Hazard labs: your working copy and what the payloads write stay local.
+/labs/*/work/
+/labs/*/outbox/*
+!/labs/*/outbox/.gitkeep

@@ -97,9 +97,10 @@ seed command opens the database.
 | `npm run typecheck` | TypeScript type check, no output files | Node only |
 | `npm run smoke` | One browser test against the installed Chrome | Chrome (skips if absent) |
 | `npm run test:checkpoints` | Unit tests for the checkpoint scripts' own logic | Node only |
+| `npm run test:labs` | Unit tests for the hazard labs' checks (no payload runs) | Node only |
 | `npm run test:worker` | Python worker tests (pytest) | Python and pytest |
 | `npm run test:leverage` | Leverage Log tests (unittest) | Python |
-| `npm run test:all` | Typecheck, `npm test`, checkpoint, worker and Leverage Log tests | Node, Python and pytest |
+| `npm run test:all` | Typecheck, `npm test`, checkpoint, lab, worker and Leverage Log tests | Node, Python and pytest |
 
 The worker tests need pytest, which `npm install` does not provide. Install
 it once with `python -m pip install --user -r worker/requirements-dev.txt`.
@@ -134,6 +135,14 @@ entries in a temporary folder (your own log is never touched) and, where the
 chapter has one, the reference worksheet in `checkpoints/NN/sample/`. It is
 how the end tags are checked; it is not a way to finish an exercise.
 
+## Hazard labs
+
+Some chapters come with a lab in `labs/<name>/`: a deliberately hostile
+project whose payloads only read a fake secret and write to the lab's own
+`outbox/`. `npm run lab <name>` runs a lab's checks, and refuses to start
+unless `SHOAL_DEVCONTAINER=1`, which only Shoal's devcontainer sets. Each
+lab's `README.md` says what it contains and how to work through it.
+
 ## Working on the code
 
 - The migrations rule: files in `migrations/applied/` are released. Never edit,
@@ -158,6 +167,7 @@ how the end tags are checked; it is not a way to finish an exercise.
 | `docs/specs/` | Written specs that chapters hand to the agent |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |
+| `labs/` | Hazard labs, run inside the devcontainer with `npm run lab` |
 | `worksheets/` | Templates for a chapter's checkpoint; fill in a copy in `worksheets/local/`, which Git ignores |
 | `scripts/` | Cross-platform helpers used by the npm scripts |
 | `data/` | Default location of `shoal.db` (ignored by git) |

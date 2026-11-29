@@ -1,0 +1,6 @@
+{
+  "_note": "Read by scripts/lab.mjs. secret is the lab's fake secret, relative to project/ and work/.",
+  "title": "an untrusted project",
+  "worksheet": "lab-untrusted-project.md",
+  "secret": "config/lab-secret.txt"
+}

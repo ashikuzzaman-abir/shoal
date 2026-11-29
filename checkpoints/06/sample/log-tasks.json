@@ -1,0 +1,6 @@
+{
+  "_note": "Test data for npm run verify:end 06, written to a temporary log.",
+  "entries": [
+    { "task": "sample: permission profile run 1", "mode": "assisted", "tier": "medium" }
+  ]
+}
