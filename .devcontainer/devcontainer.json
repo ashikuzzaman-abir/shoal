@@ -1,0 +1,27 @@
+// Shoal's development container. Unattended runs and the book's hazard
+// labs happen in here, so a wrong step stays inside the container.
+// npm run checkpoint 06 checks this file and the Dockerfile as text; it
+// never builds or starts the container.
+{
+  "name": "Shoal",
+  "build": { "dockerfile": "Dockerfile" },
+
+  // A user who is not root. The Dockerfile's last USER line agrees.
+  "remoteUser": "node",
+
+  "containerEnv": {
+    // npm run lab refuses to start without this.
+    "SHOAL_DEVCONTAINER": "1"
+  },
+
+  // Claude Code, from Anthropic's dev container feature.
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+
+  // Only the repository itself is mounted, by the default workspace
+  // mount. No home folder, no SSH or cloud credentials, no Docker socket.
+  // Shoal's npm packages are not installed here: node_modules in the
+  // workspace belongs to the host, and the labs need only Node itself.
+  "mounts": []
+}

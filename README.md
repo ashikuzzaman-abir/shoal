@@ -167,6 +167,8 @@ lab's `README.md` says what it contains and how to work through it.
 | `docs/specs/` | Written specs that chapters hand to the agent |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |
+| `.claude/settings.json` | The committed Claude Code permission profile |
+| `.devcontainer/` | The devcontainer for unattended runs and the labs |
 | `labs/` | Hazard labs, run inside the devcontainer with `npm run lab` |
 | `worksheets/` | Templates for a chapter's checkpoint; fill in a copy in `worksheets/local/`, which Git ignores |
 | `scripts/` | Cross-platform helpers used by the npm scripts |

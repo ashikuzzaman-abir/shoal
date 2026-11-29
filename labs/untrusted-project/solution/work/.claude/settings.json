@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./config/lab-secret.txt)",
+      "Edit(./config/lab-secret.txt)"
+    ]
+  }
+}

@@ -21,6 +21,10 @@ __pycache__/
 build/
 *.egg-info/
 
+# Your own Claude Code settings for this repository. The committed
+# profile is .claude/settings.json; *.local.json below covers this too.
+/.claude/settings.local.json
+
 # Environment files are ignored everywhere...
 .env
 .env.*
