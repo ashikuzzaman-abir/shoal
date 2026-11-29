@@ -36,7 +36,7 @@ function toStatus(name: string): Status {
   if (!isStatus(normal)) {
     throw new StatusFilterError(`unknown status: ${name}`);
   }
-  return name as Status;
+  return normal;
 }
 
 // Reads the status filter from ?status= and --status: a comma-separated

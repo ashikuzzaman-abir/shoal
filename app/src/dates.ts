@@ -27,7 +27,7 @@ export function addDays(date: string, days: number): string {
 }
 
 function daysInMonth(year: number, month: number): number {
-  return new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
 // Turns what a person typed into a stored YYYY-MM-DD date, or null.
