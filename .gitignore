@@ -38,3 +38,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Your filled-in worksheets: a copy of each template, kept out of Git.
+/worksheets/local/

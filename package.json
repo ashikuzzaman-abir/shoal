@@ -26,6 +26,7 @@
     "test:worker": "node scripts/py.mjs -m pytest worker/tests -q",
     "test:leverage": "node scripts/py.mjs -m unittest discover tools/leverage-log",
     "leverage": "node scripts/py.mjs tools/leverage-log/leverage.py",
+    "test:checkpoints": "node scripts/test-checkpoints.mjs",
     "test:all": "node scripts/test-all.mjs"
   },
   "dependencies": {

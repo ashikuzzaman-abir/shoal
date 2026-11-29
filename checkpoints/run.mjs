@@ -1,13 +1,19 @@
 // Checkpoint runner: `npm run checkpoint 01` (flags go after `--`).
 // Each checkpoint lives in checkpoints/NN/check.mjs and exports a title
 // and a list of checks. Plain JavaScript, so it runs even if tsx breaks.
+//
+// A check returns { ok, detail, hint }. It may instead return
+// { ok: false, skip: true, detail } for something that cannot be checked
+// yet and is not the reader's fault. Exit code: 1 if any check failed,
+// else 3 if any was skipped (3 means "not available yet", as in the
+// Leverage Log), else 0. Usage mistakes exit 2.
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { exec } from './lib/exec.mjs';
 import { repoName } from './lib/git.mjs';
 import { readEntries } from './lib/leverage.mjs';
-import { fail, pass, summary, title } from './lib/output.mjs';
+import { fail, pass, skip, summary, title } from './lib/output.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -74,21 +80,30 @@ async function main(argv) {
     } catch (err) {
       result = { ok: false, detail: `check crashed: ${err.message}` };
     }
-    results.push({ name: check.name, ...result });
+    const { skip: skipped, ...rest } = result;
+    const skippedNow = !result.ok && skipped === true;
+    results.push(
+      skippedNow
+        ? { name: check.name, ...rest, skipped: true }
+        : { name: check.name, ...rest },
+    );
     if (!json) {
       if (result.ok) pass(check.name, result.detail);
+      else if (skippedNow) skip(check.name, result.detail, result.hint);
       else fail(check.name, result.detail, result.hint);
     }
   }
 
   const passed = results.filter((r) => r.ok).length;
-  const failed = results.length - passed;
+  const skippedCount = results.filter((r) => r.skipped).length;
+  const failed = results.length - passed - skippedCount;
   if (json) {
     console.log(JSON.stringify({ checkpoint: number, results }, null, 2));
   } else {
-    summary(passed, failed);
+    summary(passed, failed, skippedCount);
   }
-  return failed === 0 ? 0 : 1;
+  if (failed > 0) return 1;
+  return skippedCount > 0 ? 3 : 0;
 }
 
 process.exitCode = await main(process.argv.slice(2));

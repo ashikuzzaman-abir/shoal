@@ -1,10 +1,16 @@
-// Runs every suite in turn (types, Vitest, worker, Leverage Log) and
+// Runs every suite in turn (types, Vitest, checkpoints, worker, Leverage Log) and
 // prints one PASS or FAIL line per suite. Exit code 1 if any failed.
 // The browser smoke test is separate: `npm run smoke`.
 import { spawnSync } from 'node:child_process';
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const suites = ['typecheck', 'test', 'test:worker', 'test:leverage'];
+const suites = [
+  'typecheck',
+  'test',
+  'test:checkpoints',
+  'test:worker',
+  'test:leverage',
+];
 const results = [];
 
 for (const suite of suites) {

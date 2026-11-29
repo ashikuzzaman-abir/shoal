@@ -1,0 +1,6 @@
+[AUTHOR: paste the real transcript from Chapter 1's bug B session here.
+Strip emoji and any secret values, and wrap lines at 85 characters. Start
+each block with a line of the form "=== B01 ===", numbering from B01 with no
+gaps. Then fill in checkpoints/02/key.json (set "status" to "ready" and list
+every block id with its accepted labels) and list the same ids under
+"## session" in worksheets/ch02-phases.md, each followed by a colon.]

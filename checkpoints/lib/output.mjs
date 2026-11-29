@@ -14,7 +14,14 @@ export function fail(name, detail, hint) {
   if (hint) console.log(`  hint: ${hint}`);
 }
 
-export function summary(passed, failed) {
+// A check that cannot run yet, through no fault of the reader.
+export function skip(name, detail, hint) {
+  console.log(`SKIP ${name}: ${detail ?? 'no detail'}`);
+  if (hint) console.log(`  hint: ${hint}`);
+}
+
+export function summary(passed, failed, skipped = 0) {
   console.log('');
-  console.log(`${passed} passed, ${failed} failed`);
+  const extra = skipped > 0 ? `, ${skipped} skipped` : '';
+  console.log(`${passed} passed, ${failed} failed${extra}`);
 }

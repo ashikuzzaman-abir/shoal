@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "status": "placeholder",
+  "labels": ["Plan", "Explore", "Edit", "Verify", "Steer"],
+  "pass_ratio": 0.8,
+  "transcripts": [
+    {
+      "id": "session",
+      "file": "transcripts/ch02-session.txt",
+      "blocks": {}
+    }
+  ]
+}

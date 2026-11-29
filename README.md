@@ -88,9 +88,10 @@ seed command opens the database.
 | `npm test` | Vitest unit and integration tests | Node only |
 | `npm run typecheck` | TypeScript type check, no output files | Node only |
 | `npm run smoke` | One browser test against the installed Chrome | Chrome (skips if absent) |
+| `npm run test:checkpoints` | Unit tests for the checkpoint scripts' own logic | Node only |
 | `npm run test:worker` | Python worker tests (pytest) | Python and pytest |
 | `npm run test:leverage` | Leverage Log tests (unittest) | Python |
-| `npm run test:all` | Typecheck, `npm test`, worker and Leverage Log tests | Node, Python and pytest |
+| `npm run test:all` | Typecheck, `npm test`, checkpoint, worker and Leverage Log tests | Node, Python and pytest |
 
 The worker tests need pytest, which `npm install` does not provide. Install
 it once with `python -m pip install --user -r worker/requirements-dev.txt`.
@@ -101,9 +102,10 @@ your machine and skips cleanly if there is none.
 
 ## Checkpoints and tags
 
-Each chapter that changes Shoal has two tags, `chNN-start` and `chNN-end`. The
-start tag is the state a reader begins from, and the end tag is the state after
-the chapter's work. Check out a tag with `git checkout chNN-start`.
+Every chapter has two tags, `chNN-start` and `chNN-end`. The start tag is the
+state a reader begins from, and the end tag is the state after the chapter's
+work. Check out a tag with `git checkout chNN-start`. When a chapter does not
+change Shoal itself, both tags name the same commit.
 
 Each chapter also has a checkpoint: a script that tests the behaviour the
 chapter asks for, not the exact code you wrote.
@@ -113,8 +115,10 @@ npm run checkpoint 01
 ```
 
 It prints one PASS or FAIL line per check and exits with 0 only if every check
-passes. Some checkpoints accept flags, which go after `--`, for example
-`npm run checkpoint 07 -- --mutate`.
+passes. A checkpoint can also print SKIP for something the book has not
+supplied yet. It then exits with 3, which means "not available yet", and
+counts as neither a pass nor your mistake. Some checkpoints accept flags, which
+go after `--`, for example `npm run checkpoint 07 -- --mutate`.
 
 ## Working on the code
 
@@ -138,6 +142,8 @@ passes. Some checkpoints accept flags, which go after `--`, for example
 | `migrations/` | New, unreleased migrations |
 | `fixtures/issues.json` | Seed data: about sixty issues about Shoal itself |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
+| `transcripts/` | Session transcripts that chapters ask you to read |
+| `worksheets/` | Templates for a chapter's checkpoint; fill in a copy in `worksheets/local/`, which Git ignores |
 | `scripts/` | Cross-platform helpers used by the npm scripts |
 | `data/` | Default location of `shoal.db` (ignored by git) |
 | `BACKLOG.md` | Practice tasks, each tagged by chapter, difficulty and risk |
