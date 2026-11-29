@@ -22,12 +22,20 @@ Terminal and a Linux shell.
 ## Quick start
 
 ```text
-git clone <shoal-repo-url> shoal
+git clone --branch ch01-start --single-branch https://github.com/ashikuzzaman-abir/shoal.git shoal
 cd shoal
-git checkout ch01-start
+git remote remove origin
 npm install
 npm test
 ```
+
+Clone only the tag you are starting from, then remove the remote. A plain
+clone also fetches every later tag, and each `chNN-end` tag holds that
+chapter's finished code; with the remote in place, that code is one
+`git fetch` away from you and from the agent you are measuring. Each
+chapter's exercise says how to add the remote back when you want the
+solution. Git prints a note about a detached HEAD after the clone; that is
+expected, because a tag is a fixed point, not a branch.
 
 At `ch01-start`, `npm test` reports exactly two failing tests. Chapter 1
 explains why. The `main` branch holds the latest state of the project.
