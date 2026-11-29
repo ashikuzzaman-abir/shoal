@@ -1,0 +1,1305 @@
+{
+  "version": 1,
+  "issues": [
+    {
+      "title": "Export has no header row when there are no issues",
+      "body": "Steps:\n1. Start with an empty database.\n2. Run the export.\n\nExpected: a header line.\nActual: a zero-byte file.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-04T09:10:00.000Z",
+      "updated_at": "2026-08-06T17:45:00.000Z",
+      "closed_at": "2026-08-06T17:45:00.000Z",
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "Reproduced on a fresh database, same on Linux.",
+          "created_at": "2026-08-04T10:02:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "Confirmed. Thanks for the clear steps.",
+          "created_at": "2026-08-06T16:58:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Web list filter links do not show which filter is active",
+      "body": "On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\n\nA bold weight or an aria-current attribute would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-05T11:30:00.000Z",
+      "updated_at": "2026-08-09T09:20:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Priya",
+          "body": "Same on a narrow window, the links wrap.",
+          "created_at": "2026-08-05T14:12:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Bold weight is enough for me.",
+          "created_at": "2026-08-09T09:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Show the closed date on the detail page next to the status",
+      "body": "Once an issue is closed I want to see when it happened without reading the raw data. The API already returns closed_at, so this is only a display change.",
+      "status": "open",
+      "due_date": "2026-12-18",
+      "created_at": "2026-08-06T09:20:00.000Z",
+      "updated_at": "2026-08-14T10:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Dario",
+          "body": "Yes, and a relative label would be nice.",
+          "created_at": "2026-08-12T10:30:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Relative label too, please.",
+          "created_at": "2026-08-13T09:15:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "Would be a one-line change, I think.",
+          "created_at": "2026-08-14T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Long titles are cut in the middle of a word in shoal list",
+      "body": "`shoal list` truncates long titles, but it cuts between two letters of a word, so the title ends in a fragment. Breaking at the last space before the limit reads better.\n\nLanguages with long compounds suffer most.",
+      "status": "open",
+      "due_date": "2026-11-22",
+      "created_at": "2026-08-10T13:05:00.000Z",
+      "updated_at": "2026-08-13T17:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Lars",
+          "body": "German compounds make this worse.",
+          "created_at": "2026-08-11T08:30:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Good example, I have hit it twice.",
+          "created_at": "2026-08-12T10:00:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Words over twenty letters are the worst case.",
+          "created_at": "2026-08-13T17:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Delete an issue from the web view",
+      "body": "The web view has no delete button. I would rather not switch to a terminal to remove a duplicate I made by mistake. Ask for confirmation first.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-12T16:20:00.000Z",
+      "updated_at": "2026-08-14T15:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Tomas",
+          "body": "Confirmation step, yes. Not a one-click thing.",
+          "created_at": "2026-08-14T15:00:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Second this. Duplicates are common for me.",
+          "created_at": "2026-08-13T08:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Empty export on Windows gives a file with zero bytes",
+      "body": "Same as the earlier export report, but on Windows 11 with Git Bash. The file exists and has no bytes at all.\n\nSame steps as the earlier one.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-06T12:18:00.000Z",
+      "updated_at": "2026-08-07T09:00:00.000Z",
+      "closed_at": "2026-08-07T09:00:00.000Z",
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "Looks like a duplicate of the empty export one.",
+          "created_at": "2026-08-06T12:40:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "Same steps, same result.",
+          "created_at": "2026-08-06T13:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Keep my text when the new-issue form shows an error",
+      "body": "I wrote a long body, forgot the title, and lost everything after the error page. Please keep the values in the form.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-13T09:30:00.000Z",
+      "updated_at": "2026-08-14T11:00:00.000Z",
+      "closed_at": "2026-08-14T11:00:00.000Z",
+      "comments": [
+        {
+          "author": "Dario",
+          "body": "Yes please, I lost a long body last time.",
+          "created_at": "2026-08-13T10:10:00.000Z"
+        },
+        {
+          "author": "Zoë",
+          "body": "Values stay in place now, thanks.",
+          "created_at": "2026-08-14T10:45:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Status badges are hard to read in dark mode",
+      "body": "With the system in dark mode the in_progress badge text is almost the same colour as its background. The closed badge is fine.",
+      "status": "open",
+      "due_date": "2026-12-02",
+      "created_at": "2026-08-17T14:40:00.000Z",
+      "updated_at": "2026-08-19T12:40:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Mei",
+          "body": "Confirmed on macOS with the default browser.",
+          "created_at": "2026-08-18T09:05:00.000Z"
+        },
+        {
+          "author": "Zoë",
+          "body": "The open badge in light mode looks fine to me.",
+          "created_at": "2026-08-18T11:20:00.000Z"
+        },
+        {
+          "author": "Kwame",
+          "body": "Only the badge text needs a change, the background is fine.",
+          "created_at": "2026-08-19T12:40:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Focus the comment box with a keyboard shortcut",
+      "body": "On a long issue the comment box sits at the bottom. A single key that jumps to it would save scrolling. It should not fire while I am typing in another field.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-19T10:12:00.000Z",
+      "updated_at": "2026-08-21T08:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Lars",
+          "body": "Maybe, but it needs script and we keep the page script-free.",
+          "created_at": "2026-08-19T13:00:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Would love it for the search form too.",
+          "created_at": "2026-08-20T09:40:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Skip it unless it is trivial.",
+          "created_at": "2026-08-21T08:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "How is the median close time calculated for an even count?",
+      "body": "The weekly report shows a median that does not match my arithmetic when a week has two closures. Could the docs say which two values are averaged?",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-24T15:00:00.000Z",
+      "updated_at": "2026-08-26T10:30:00.000Z",
+      "closed_at": "2026-08-26T10:30:00.000Z",
+      "comments": [
+        {
+          "author": "Tomas",
+          "body": "The mean of the two middle values, I believe.",
+          "created_at": "2026-08-25T09:10:00.000Z"
+        },
+        {
+          "author": "Ines",
+          "body": "Added to the worker notes, closing.",
+          "created_at": "2026-08-26T10:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Reject a --limit above 200 in the CLI with a clear message",
+      "body": "The API caps the page size at 200. The CLI silently returns 200 when I ask for 500, which hid a bug in my script. An error message would be clearer.",
+      "status": "in_progress",
+      "due_date": "2026-12-08",
+      "created_at": "2026-08-27T08:40:00.000Z",
+      "updated_at": "2026-08-28T16:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Kwame",
+          "body": "I am on it this week.",
+          "created_at": "2026-08-28T11:15:00.000Z"
+        },
+        {
+          "author": "Ines",
+          "body": "Silently clamping is the worst option.",
+          "created_at": "2026-08-28T16:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Sort the web list by due date",
+      "body": "I want to sort by due date so the soonest deadline is on top. A sort link in the header row would do.",
+      "status": "open",
+      "due_date": "2026-11-27",
+      "created_at": "2026-08-31T09:50:00.000Z",
+      "updated_at": "2026-09-03T11:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Dario",
+          "body": "Sorting by due would be my first pick.",
+          "created_at": "2026-09-02T10:00:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "Server-side sort, please. No client code.",
+          "created_at": "2026-09-03T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Running the seed command twice doubles every issue",
+      "body": "I ran the seed command twice by accident and now the list has 120 issues. Please make the second run stop.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-01T10:05:00.000Z",
+      "updated_at": "2026-09-01T15:30:00.000Z",
+      "closed_at": "2026-09-01T15:30:00.000Z",
+      "comments": [
+        {
+          "author": "Priya",
+          "body": "Happened to me too.",
+          "created_at": "2026-09-01T10:40:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Works as designed now: it refuses unless --reset is given.",
+          "created_at": "2026-09-01T15:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Seed should not run a second time over existing data",
+      "body": "Same story as the double seed report. Refusing when data exists would prevent it. Reset must stay explicit.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-03T14:00:00.000Z",
+      "updated_at": "2026-09-03T14:20:00.000Z",
+      "closed_at": "2026-09-03T14:20:00.000Z",
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "Closing as a duplicate of the double seed report.",
+          "created_at": "2026-09-03T14:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Show comment count in the CLI list output",
+      "body": "The CLI list shows id, status, due and title. A comments column would help me see which discussions are live. Keep the table within 80 columns.",
+      "status": "in_progress",
+      "due_date": "2026-12-11",
+      "created_at": "2026-09-04T10:20:00.000Z",
+      "updated_at": "2026-09-08T09:10:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Dario",
+          "body": "I started on it, the column fits if the title is shorter.",
+          "created_at": "2026-09-07T16:45:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Also a count in the header line, please.",
+          "created_at": "2026-09-08T09:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Store a link to the related branch on an issue",
+      "body": "Work on an issue usually happens on a branch. A field for the branch name would make it easy to find later. Plain text is enough.",
+      "status": "open",
+      "due_date": "2026-11-18",
+      "created_at": "2026-09-07T09:00:00.000Z",
+      "updated_at": "2026-09-09T10:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Kwame",
+          "body": "Free text is fine, no link checking needed.",
+          "created_at": "2026-09-08T14:00:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "A branch name, not a URL, is what I need.",
+          "created_at": "2026-09-09T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Timestamps look off by an hour for me in the web view",
+      "body": "The created and updated dates on the detail page do not match what I see on my own clock. I am on a different time zone.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-08T17:30:00.000Z",
+      "updated_at": "2026-09-10T09:45:00.000Z",
+      "closed_at": "2026-09-10T09:45:00.000Z",
+      "comments": [
+        {
+          "author": "Zoë",
+          "body": "The page shows UTC. Could we label it?",
+          "created_at": "2026-09-09T08:50:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "Labelled as UTC in the notes. The behaviour is intentional.",
+          "created_at": "2026-09-10T09:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Label the date column in the list page as UTC",
+      "body": "If the dates are UTC, say so next to the column heading. It avoids the question entirely.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-10T10:00:00.000Z",
+      "updated_at": "2026-09-14T10:15:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Mei",
+          "body": "Yes, a small change.",
+          "created_at": "2026-09-14T10:15:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "Also the due date column, if it has none.",
+          "created_at": "2026-09-11T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Read the body from standard input in the CLI",
+      "body": "I would like to pipe a long note into the create command instead of quoting it on the command line. Reading stdin when no body flag is given keeps the change small.",
+      "status": "in_progress",
+      "due_date": "2026-12-02",
+      "created_at": "2026-09-14T08:05:00.000Z",
+      "updated_at": "2026-09-18T09:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Lars",
+          "body": "Should work on Windows PowerShell too. Check the encoding.",
+          "created_at": "2026-09-15T12:00:00.000Z"
+        },
+        {
+          "author": "Zoë",
+          "body": "The table width matters on narrow terminals too.",
+          "created_at": "2026-09-16T10:00:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Add a flag to force reading from stdin as well.",
+          "created_at": "2026-09-18T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Export options: choose columns for the CSV",
+      "body": "The CSV export always writes the same eight columns. A flag that picks columns would make it easier to feed the output into a spreadsheet.",
+      "status": "open",
+      "due_date": "2026-12-14",
+      "created_at": "2026-09-15T11:25:00.000Z",
+      "updated_at": "2026-09-18T10:40:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Kwame",
+          "body": "Keep the default order, please.",
+          "created_at": "2026-09-16T09:40:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "Comma-separated list, not repeated flags.",
+          "created_at": "2026-09-17T09:00:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Column names should match the header row.",
+          "created_at": "2026-09-18T10:40:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Does the weekly report handle the 53rd ISO week?",
+      "body": "2026 has a week 53 under ISO numbering. I want to know how the weekly report labels the last days of December before I trust it at year end.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-17T09:15:00.000Z",
+      "updated_at": "2026-09-19T10:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Tomas",
+          "body": "Let us check the week labels around 2026-W53.",
+          "created_at": "2026-09-18T10:20:00.000Z"
+        },
+        {
+          "author": "Kwame",
+          "body": "Please add a test for the boundary week.",
+          "created_at": "2026-09-19T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Comments are listed newest first on the detail page",
+      "body": "The comments appear in reverse order. I expected the discussion to read top to bottom.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-21T10:40:00.000Z",
+      "updated_at": "2026-09-21T16:10:00.000Z",
+      "closed_at": "2026-09-21T16:10:00.000Z",
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "Reproduced in the last build.",
+          "created_at": "2026-09-21T11:00:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Fixed, oldest first again.",
+          "created_at": "2026-09-21T16:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Pagination links for the list page",
+      "body": "When there are more than 50 issues I cannot reach the rest from the web view. Previous and next links would fix it without changing the API.",
+      "status": "open",
+      "due_date": "2026-12-09",
+      "created_at": "2026-09-22T09:00:00.000Z",
+      "updated_at": "2026-09-25T09:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Priya",
+          "body": "Would also like a page size control.",
+          "created_at": "2026-09-23T10:10:00.000Z"
+        },
+        {
+          "author": "Kwame",
+          "body": "Total pages would need a count query.",
+          "created_at": "2026-09-23T15:10:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Ten per page might be too few for me.",
+          "created_at": "2026-09-25T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Warn when a due date is already past on create",
+      "body": "If I create an issue with a due date that is already past, I want a visible note so I do not set it by mistake.",
+      "status": "in_progress",
+      "due_date": "2026-12-03",
+      "created_at": "2026-09-24T14:00:00.000Z",
+      "updated_at": "2026-09-26T11:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Tomas",
+          "body": "Good idea, the form can show it under the field.",
+          "created_at": "2026-09-25T09:30:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Only on create, or on edits too?",
+          "created_at": "2026-09-26T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Server exits with a stack trace on Node 20",
+      "body": "On Node 20 the server prints a stack trace that mentions an unsupported syntax. The README should say which Node version is needed.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-28T08:30:00.000Z",
+      "updated_at": "2026-10-02T12:00:00.000Z",
+      "closed_at": "2026-10-02T12:00:00.000Z",
+      "comments": [
+        {
+          "author": "Mei",
+          "body": "Confirmed with Node 20.11.",
+          "created_at": "2026-09-28T09:00:00.000Z"
+        },
+        {
+          "author": "Kwame",
+          "body": "Docs updated with the minimum version.",
+          "created_at": "2026-10-02T11:40:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Add a short CLI example to the README",
+      "body": "Three commands would show a new reader what the CLI does: create, list and close. A single screen is enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-29T16:20:00.000Z",
+      "updated_at": "2026-10-02T08:45:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Dario",
+          "body": "Please include the --json output too.",
+          "created_at": "2026-10-01T09:50:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "Three commands on one screen, agreed.",
+          "created_at": "2026-10-02T08:45:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Windows: the seed path with backslashes is not found",
+      "body": "On Windows I passed a file path with backslashes and got file not found. Forward slashes work. Please accept both.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-01T10:00:00.000Z",
+      "updated_at": "2026-10-05T14:30:00.000Z",
+      "closed_at": "2026-10-05T14:30:00.000Z",
+      "comments": [
+        {
+          "author": "Priya",
+          "body": "Same with the database path.",
+          "created_at": "2026-10-01T10:30:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "Path handling now uses the platform separator, checked on Windows.",
+          "created_at": "2026-10-05T14:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Explain the Scripts folder PATH warning on Windows",
+      "body": "The install prints a warning that the leverage command is not on PATH. The README should say what to do and mention the module form as a fallback.",
+      "status": "open",
+      "due_date": "2026-11-10",
+      "created_at": "2026-10-03T09:40:00.000Z",
+      "updated_at": "2026-10-05T17:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Zoë",
+          "body": "I hit this today.",
+          "created_at": "2026-10-05T17:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Add a read-only share link for the web view",
+      "body": "A link I can give the team to look at issues without the ability to change them. It could be a flag when the server starts.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-05T10:10:00.000Z",
+      "updated_at": "2026-10-07T13:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Kwame",
+          "body": "A flag is simpler than accounts.",
+          "created_at": "2026-10-06T09:30:00.000Z"
+        },
+        {
+          "author": "Ines",
+          "body": "Plain text tokens are not secure, so no.",
+          "created_at": "2026-10-06T11:00:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "Read-only should also hide the comment form.",
+          "created_at": "2026-10-07T13:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Crash when an issue body contains a null character",
+      "body": "Pasting text with a null byte made the CLI exit with an error. It should store the text or refuse it with a clear message.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-06T13:20:00.000Z",
+      "updated_at": "2026-10-07T10:00:00.000Z",
+      "closed_at": "2026-10-07T10:00:00.000Z",
+      "comments": [
+        {
+          "author": "Tomas",
+          "body": "Reproduced, the error comes from the database driver.",
+          "created_at": "2026-10-06T14:00:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Now rejected with a message.",
+          "created_at": "2026-10-07T09:55:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Mark an issue as a duplicate of another issue",
+      "body": "A duplicate status, or a link to the original, would keep the list clean. I would still want the issue kept so the discussion survives.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-07T09:10:00.000Z",
+      "updated_at": "2026-10-09T09:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "Labels might cover this, see the label request.",
+          "created_at": "2026-10-08T10:40:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Yes please, I keep making duplicates.",
+          "created_at": "2026-10-09T09:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Make the list page load quickly with many comments",
+      "body": "With about 400 issues and several comments on most of them, the list page takes several seconds to load. Scrolling is fine. The first paint is what hurts.",
+      "status": "in_progress",
+      "due_date": "2026-12-15",
+      "created_at": "2026-10-08T08:50:00.000Z",
+      "updated_at": "2026-10-14T10:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Kwame",
+          "body": "Measured on the fixture data, around two seconds.",
+          "created_at": "2026-10-09T15:20:00.000Z"
+        },
+        {
+          "author": "Zoë",
+          "body": "I can take a look next week.",
+          "created_at": "2026-10-12T11:05:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "The per-row count is my first guess.",
+          "created_at": "2026-10-14T10:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Remember my author name between comments on the web view",
+      "body": "The author field is empty every time I open the page. A cookie with my last author name would save typing. It is a convenience, not a login.",
+      "status": "open",
+      "due_date": "2026-12-21",
+      "created_at": "2026-10-13T09:00:00.000Z",
+      "updated_at": "2026-10-15T09:10:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Dario",
+          "body": "Please keep it optional, some people share machines.",
+          "created_at": "2026-10-13T12:30:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "A cookie is fine, no account needed.",
+          "created_at": "2026-10-15T09:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Issue title with accents shows wrong in the CSV",
+      "body": "A title with Café in it came out as Caf? in the spreadsheet. I think the file is not UTF-8.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-14T09:30:00.000Z",
+      "updated_at": "2026-10-16T11:00:00.000Z",
+      "closed_at": "2026-10-16T11:00:00.000Z",
+      "comments": [
+        {
+          "author": "Zoë",
+          "body": "Happens with my town's name too.",
+          "created_at": "2026-10-14T10:00:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "Writer uses UTF-8 without a byte order mark, now checked by a test.",
+          "created_at": "2026-10-16T10:40:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Support a plus-one-month form in the due date field",
+      "body": "A relative form such as +1m would be handy for monthly reviews. The day and week forms already work well.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-15T14:30:00.000Z",
+      "updated_at": "2026-10-18T11:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "Could go in the same parser as the day form.",
+          "created_at": "2026-10-17T08:40:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Months are fuzzy, maybe skip it.",
+          "created_at": "2026-10-18T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Add a changelog file",
+      "body": "Readers want to know what changed between tags. A CHANGELOG.md with one entry per tag would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-16T10:00:00.000Z",
+      "updated_at": "2026-10-18T10:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Tomas",
+          "body": "Yes, one entry per tag please.",
+          "created_at": "2026-10-17T09:00:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Use the same date format as the rest of the project.",
+          "created_at": "2026-10-18T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Status buttons send me back to the top of the page",
+      "body": "Each status button takes me to the top of the page, and the comments are far below. Could the redirect keep my place?",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-19T16:10:00.000Z",
+      "updated_at": "2026-10-20T12:20:00.000Z",
+      "closed_at": "2026-10-20T12:20:00.000Z",
+      "comments": [
+        {
+          "author": "Mei",
+          "body": "Happens in every browser I tried.",
+          "created_at": "2026-10-19T17:00:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Added an anchor to the comments heading. Fine now.",
+          "created_at": "2026-10-20T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Undo the last status change from the CLI",
+      "body": "I closed the wrong issue. Reopening it works but adds noise. An undo command for the last change would be clearer.",
+      "status": "open",
+      "due_date": "2026-11-24",
+      "created_at": "2026-10-21T09:45:00.000Z",
+      "updated_at": "2026-10-22T10:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Kwame",
+          "body": "Risky with no history. Maybe an audit log first.",
+          "created_at": "2026-10-22T10:00:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Undo would need the previous status stored somewhere.",
+          "created_at": "2026-10-22T08:50:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Keep an audit trail of status changes",
+      "body": "Every status change should leave a row with who changed it and when. The detail page could list them under the comments.",
+      "status": "in_progress",
+      "due_date": "2026-12-01",
+      "created_at": "2026-10-22T11:00:00.000Z",
+      "updated_at": "2026-10-24T10:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "Starting on the schema first. I will open a note before migrating.",
+          "created_at": "2026-10-23T09:15:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "The changer should be the CLI user name too.",
+          "created_at": "2026-10-24T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Empty comment text prints a long error instead of a usage message",
+      "body": "Running the comment command with an empty string printed a long error. A usage message would be friendlier.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-23T15:30:00.000Z",
+      "updated_at": "2026-10-26T09:50:00.000Z",
+      "closed_at": "2026-10-26T09:50:00.000Z",
+      "comments": [
+        {
+          "author": "Zoë",
+          "body": "Easy to hit by accident.",
+          "created_at": "2026-10-23T16:00:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Usage message now, thanks.",
+          "created_at": "2026-10-26T09:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Make titles searchable from the CLI",
+      "body": "A search subcommand would be the obvious name. Plain substring matching is enough for now. Full text can wait.",
+      "status": "open",
+      "due_date": "2026-12-18",
+      "created_at": "2026-10-26T10:00:00.000Z",
+      "updated_at": "2026-10-28T09:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Priya",
+          "body": "Plus a --json output, as usual.",
+          "created_at": "2026-10-27T10:00:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Search the comments too, please.",
+          "created_at": "2026-10-28T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Show the overdue count at the top of the list page",
+      "body": "A small line such as Three issues are overdue at the top of the list would be a quick way to see trouble.",
+      "status": "in_progress",
+      "due_date": "2026-12-05",
+      "created_at": "2026-10-27T13:20:00.000Z",
+      "updated_at": "2026-10-28T09:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Tomas",
+          "body": "Good, I started a branch yesterday.",
+          "created_at": "2026-10-28T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Issue due today reads due in 0 days on the detail page",
+      "body": "An issue due today shows due in 0 days. It should say due today, like the list does.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-28T08:40:00.000Z",
+      "updated_at": "2026-10-28T15:15:00.000Z",
+      "closed_at": "2026-10-28T15:15:00.000Z",
+      "comments": [
+        {
+          "author": "Mei",
+          "body": "Seen on a due-today issue.",
+          "created_at": "2026-10-28T09:10:00.000Z"
+        },
+        {
+          "author": "Ines",
+          "body": "Fixed, the label now says due today.",
+          "created_at": "2026-10-28T15:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Bulk close several issues from a list of ids",
+      "body": "I finished a batch of work and want to close eight issues at once. A command that takes several ids would be enough.",
+      "status": "open",
+      "due_date": "2026-12-07",
+      "created_at": "2026-10-29T10:00:00.000Z",
+      "updated_at": "2026-10-31T14:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Lars",
+          "body": "Needs a rule about comments on many closed issues.",
+          "created_at": "2026-10-30T09:30:00.000Z"
+        },
+        {
+          "author": "Ines",
+          "body": "Please add a dry run flag before any bulk change.",
+          "created_at": "2026-10-31T14:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Server fails with a long message when port 3000 is busy",
+      "body": "When port 3000 is busy the server exits with a long message. A hint to set PORT would help.",
+      "status": "open",
+      "due_date": "2026-11-20",
+      "created_at": "2026-11-02T09:00:00.000Z",
+      "updated_at": "2026-11-04T11:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Dario",
+          "body": "Setting PORT to another value works.",
+          "created_at": "2026-11-03T10:00:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Please print the port number it tried.",
+          "created_at": "2026-11-04T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Comments with only spaces are accepted in the web form",
+      "body": "I typed three spaces as the comment and it posted an empty-looking comment.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-03T12:00:00.000Z",
+      "updated_at": "2026-11-03T14:45:00.000Z",
+      "closed_at": "2026-11-03T14:45:00.000Z",
+      "comments": [
+        {
+          "author": "Zoë",
+          "body": "Spaces only should be rejected.",
+          "created_at": "2026-11-03T12:40:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Trimmed before the check now.",
+          "created_at": "2026-11-03T14:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Show the number of open issues in the page title",
+      "body": "The browser tab title is always the same. Including the count would help when several tabs are open.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-04T11:30:00.000Z",
+      "updated_at": "2026-11-06T10:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Priya",
+          "body": "Only the list page, please.",
+          "created_at": "2026-11-05T09:20:00.000Z"
+        },
+        {
+          "author": "Kwame",
+          "body": "Count only, no extra words.",
+          "created_at": "2026-11-05T16:00:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "Could be a small helper in the layout.",
+          "created_at": "2026-11-06T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Export only the issues opened since a date",
+      "body": "The CSV export always includes every issue. A since option with a date would let me share the weekly list without the whole history.",
+      "status": "open",
+      "due_date": "2026-12-08",
+      "created_at": "2026-11-05T08:50:00.000Z",
+      "updated_at": "2026-11-06T10:10:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Kwame",
+          "body": "Date in YYYY-MM-DD, same as the due dates.",
+          "created_at": "2026-11-06T10:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Visiting an issue with a letter in its id shows an error page",
+      "body": "Opening an address with a letter after the number gave an error page without the usual navigation. A not-found page would be right.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-06T09:00:00.000Z",
+      "updated_at": "2026-11-06T11:10:00.000Z",
+      "closed_at": "2026-11-06T11:10:00.000Z",
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "Reproduced, it is a server error page.",
+          "created_at": "2026-11-06T09:30:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "Now a not-found page.",
+          "created_at": "2026-11-06T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Add a stats command with totals per status",
+      "body": "Counts per status in one line would answer how the backlog looks without a full list. Keep the output plain text.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-09T10:30:00.000Z",
+      "updated_at": "2026-11-11T09:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Lars",
+          "body": "Could reuse the report from the worker.",
+          "created_at": "2026-11-09T16:00:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "Rows per status and a total is enough.",
+          "created_at": "2026-11-10T09:20:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Per status and a total, nothing else please.",
+          "created_at": "2026-11-11T09:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Filter the list by the author of a comment",
+      "body": "I want to see only the issues where a given person commented. Pick a name from the comment authors. Names such as Zoë or Jörg should match with or without the accents.",
+      "status": "in_progress",
+      "due_date": "2026-12-03",
+      "created_at": "2026-11-10T09:40:00.000Z",
+      "updated_at": "2026-11-13T11:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Zoë",
+          "body": "Good for standups.",
+          "created_at": "2026-11-11T08:45:00.000Z"
+        },
+        {
+          "author": "Ines",
+          "body": "Use the same names as the comment form, please.",
+          "created_at": "2026-11-13T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Do closed issues still count as overdue?",
+      "body": "The list marks an issue overdue when its date has passed. I want to be sure closed issues never show overdue before I trust the page.",
+      "status": "in_progress",
+      "due_date": null,
+      "created_at": "2026-11-11T15:00:00.000Z",
+      "updated_at": "2026-11-12T09:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Priya",
+          "body": "Not yet, I want the rule written down first.",
+          "created_at": "2026-11-11T15:20:00.000Z"
+        },
+        {
+          "author": "Ines",
+          "body": "Yes, write it into the README too.",
+          "created_at": "2026-11-12T09:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Accept a due date such as friday in the new form",
+      "body": "Typing friday would be easier than a calendar date. Only a few plain words, nothing fuzzy.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-12T10:10:00.000Z",
+      "updated_at": "2026-11-12T13:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Kwame",
+          "body": "Too fuzzy for me. I would keep the current forms.",
+          "created_at": "2026-11-12T11:00:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "Agree with Kwame, keep the dates.",
+          "created_at": "2026-11-12T13:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Line breaks in the body disappear on the detail page",
+      "body": "A list I typed on separate lines shows as one paragraph. The body should keep its line breaks.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-13T09:00:00.000Z",
+      "updated_at": "2026-11-13T13:20:00.000Z",
+      "closed_at": "2026-11-13T13:20:00.000Z",
+      "comments": [
+        {
+          "author": "Mei",
+          "body": "Lines collapse in the detail view.",
+          "created_at": "2026-11-13T09:30:00.000Z"
+        },
+        {
+          "author": "Dario",
+          "body": "Fixed with pre-wrap. Checked with a long list.",
+          "created_at": "2026-11-13T13:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "A body with a script tag must show as plain text",
+      "body": "I wrote the literal text <script>alert(1)</script> into a body to see what happens. It should show as plain text and never run. Please add a check for this.",
+      "status": "open",
+      "due_date": "2026-11-26",
+      "created_at": "2026-11-16T10:00:00.000Z",
+      "updated_at": "2026-11-17T09:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Lars",
+          "body": "Shows as text in my build.",
+          "created_at": "2026-11-16T12:00:00.000Z"
+        },
+        {
+          "author": "Tomas",
+          "body": "Good idea, add it to the smoke test too.",
+          "created_at": "2026-11-17T09:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Send a due date reminder by email",
+      "body": "A short email the morning an issue is due would help. Email is only a request for now, with no account system behind it.",
+      "status": "open",
+      "due_date": "2026-11-25",
+      "created_at": "2026-11-16T14:15:00.000Z",
+      "updated_at": "2026-11-17T10:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Dario",
+          "body": "Needs a sending service, which we do not have.",
+          "created_at": "2026-11-17T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Add a rate limit to the comment endpoint",
+      "body": "A script can flood one issue with comments. A limit per client would protect the database and keep the list usable.",
+      "status": "in_progress",
+      "due_date": "2026-12-11",
+      "created_at": "2026-11-17T09:30:00.000Z",
+      "updated_at": "2026-11-19T15:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Ines",
+          "body": "We need a client key first.",
+          "created_at": "2026-11-18T14:00:00.000Z"
+        },
+        {
+          "author": "Lars",
+          "body": "What rate is reasonable for a tracker this size?",
+          "created_at": "2026-11-18T10:30:00.000Z"
+        },
+        {
+          "author": "Mei",
+          "body": "A limit per minute, not per day.",
+          "created_at": "2026-11-19T15:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Stale issues report for issues untouched for 30 days",
+      "body": "A report of open issues with no activity in thirty days would help me clear the backlog. Output as text and as CSV.",
+      "status": "in_progress",
+      "due_date": "2026-12-16",
+      "created_at": "2026-11-18T10:20:00.000Z",
+      "updated_at": "2026-11-19T11:30:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Priya",
+          "body": "Could share code with the weekly metrics.",
+          "created_at": "2026-11-19T11:30:00.000Z"
+        },
+        {
+          "author": "Kwame",
+          "body": "Thirty days is a good default. Make it a flag.",
+          "created_at": "2026-11-19T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Add labels to issues",
+      "body": "Labels such as docs, api and cli would let me group work. One label per issue is enough to start.",
+      "status": "open",
+      "due_date": "2027-01-15",
+      "created_at": "2026-11-19T09:45:00.000Z",
+      "updated_at": "2026-11-21T09:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Mei",
+          "body": "Please keep the names lowercase.",
+          "created_at": "2026-11-20T10:00:00.000Z"
+        },
+        {
+          "author": "Kwame",
+          "body": "Agreed, we should decide the set first.",
+          "created_at": "2026-11-20T10:30:00.000Z"
+        },
+        {
+          "author": "Priya",
+          "body": "Start with five labels and see what sticks.",
+          "created_at": "2026-11-21T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "Document how the seed file is structured",
+      "body": "A reader who wants their own seed data needs the field list and the rule about due days. A short section in the docs would do.",
+      "status": "in_progress",
+      "due_date": "2026-12-02",
+      "created_at": "2026-11-23T10:00:00.000Z",
+      "updated_at": "2026-11-25T14:00:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Tomas",
+          "body": "I am writing it now, will link it from the README.",
+          "created_at": "2026-11-24T09:00:00.000Z"
+        },
+        {
+          "author": "Ines",
+          "body": "Please include the due day rule, people miss it.",
+          "created_at": "2026-11-25T14:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}

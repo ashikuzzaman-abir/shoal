@@ -1,0 +1,125 @@
+import { DueDateError, parseDueDate } from './dates.ts';
+import { isStatus } from './types.ts';
+import type { Status } from './types.ts';
+
+export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+export interface NewIssue {
+  title: string;
+  body: string;
+  status: Status;
+  due_date: string | null;
+}
+
+export type IssuePatch = Partial<NewIssue>;
+
+const MAX_TITLE = 200;
+const MAX_BODY = 20_000;
+const BAD_STATUS = 'status must be one of open, in_progress, closed';
+
+type Fields = Record<string, unknown>;
+
+function asObject(input: unknown): Fields | null {
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+    return null;
+  }
+  return input as Fields;
+}
+
+function fail(error: string): { ok: false; error: string } {
+  return { ok: false, error };
+}
+
+function checkTitle(raw: unknown): Result<string> {
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    return fail('title is required');
+  }
+  const title = raw.trim();
+  if (title.length > MAX_TITLE) {
+    return fail(`title must be at most ${MAX_TITLE} characters`);
+  }
+  return { ok: true, value: title };
+}
+
+function checkBody(raw: unknown): Result<string> {
+  if (typeof raw !== 'string') return fail('body must be a string');
+  if (raw.length > MAX_BODY) {
+    return fail(`body must be at most ${MAX_BODY} characters`);
+  }
+  return { ok: true, value: raw };
+}
+
+function checkStatus(raw: unknown): Result<Status> {
+  if (typeof raw !== 'string' || !isStatus(raw)) return fail(BAD_STATUS);
+  return { ok: true, value: raw };
+}
+
+function checkDue(raw: unknown, today: string): Result<string | null> {
+  if (raw === null) return { ok: true, value: null };
+  if (typeof raw !== 'string') return fail('due_date must be a string or null');
+  try {
+    return { ok: true, value: parseDueDate(raw, today) };
+  } catch (err) {
+    if (err instanceof DueDateError) return fail(err.message);
+    throw err;
+  }
+}
+
+// Reads the optional fields shared by create and patch.
+function readOptional(
+  fields: Fields,
+  today: string,
+): Result<IssuePatch> {
+  const out: IssuePatch = {};
+  if (fields.body !== undefined) {
+    const r = checkBody(fields.body);
+    if (!r.ok) return r;
+    out.body = r.value;
+  }
+  if (fields.status !== undefined) {
+    const r = checkStatus(fields.status);
+    if (!r.ok) return r;
+    out.status = r.value;
+  }
+  if (fields.due_date !== undefined) {
+    const r = checkDue(fields.due_date, today);
+    if (!r.ok) return r;
+    out.due_date = r.value;
+  }
+  return { ok: true, value: out };
+}
+
+export function validateNewIssue(
+  input: unknown,
+  today: string,
+): Result<NewIssue> {
+  const fields = asObject(input);
+  if (!fields) return fail('request body must be a JSON object');
+  const title = checkTitle(fields.title);
+  if (!title.ok) return title;
+  const rest = readOptional(fields, today);
+  if (!rest.ok) return rest;
+  return {
+    ok: true,
+    value: {
+      title: title.value,
+      body: rest.value.body ?? '',
+      status: rest.value.status ?? 'open',
+      due_date: rest.value.due_date ?? null,
+    },
+  };
+}
+
+export function validateIssuePatch(
+  input: unknown,
+  today: string,
+): Result<IssuePatch> {
+  const fields = asObject(input);
+  if (!fields) return fail('request body must be a JSON object');
+  const rest = readOptional(fields, today);
+  if (!rest.ok) return rest;
+  if (fields.title === undefined) return rest;
+  const title = checkTitle(fields.title);
+  if (!title.ok) return title;
+  return { ok: true, value: { ...rest.value, title: title.value } };
+}

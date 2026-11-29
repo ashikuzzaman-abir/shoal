@@ -1,0 +1,225 @@
+import { userInfo } from 'node:os';
+import type { Database } from '../db.ts';
+import { migrate } from '../migrate.ts';
+import { todayUtc } from '../dates.ts';
+import { applyStatus } from '../status.ts';
+import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
+import type { Comment, Issue } from '../types.ts';
+import { validateIssuePatch, validateNewIssue } from '../validate.ts';
+import { CliError, UsageError, parseIssueId } from './args.ts';
+import type { Values } from './args.ts';
+import { formatIssue, formatList } from './format.ts';
+import { seedFromFile } from './seed.ts';
+
+export interface CliIO {
+  stdout: (s: string) => void;
+  stderr: (s: string) => void;
+  env: Record<string, string | undefined>;
+  now: () => Date;
+  db?: Database;
+}
+
+export interface Ctx {
+  db: Database;
+  io: CliIO;
+  values: Values;
+  args: string[];
+  dbLabel: string;
+}
+
+function str(value: string | boolean | undefined): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+function out(ctx: Ctx, text: string): void {
+  ctx.io.stdout(text + '\n');
+}
+
+function json(ctx: Ctx, data: unknown): void {
+  out(ctx, JSON.stringify(data, null, 2));
+}
+
+function findIssue(ctx: Ctx, raw: string): Issue {
+  const id = parseIssueId(raw);
+  const row = ctx.db.prepare('SELECT * FROM issues WHERE id = ?').get(id);
+  if (!row) throw new CliError(`issue ${id} not found`);
+  return row as Issue;
+}
+
+export function list(ctx: Ctx): void {
+  let statuses;
+  try {
+    statuses = parseStatusFilter(str(ctx.values.status));
+  } catch (err) {
+    if (err instanceof StatusFilterError) throw new UsageError(err.message);
+    throw err;
+  }
+  const rawLimit = str(ctx.values.limit) ?? '50';
+  if (!/^\d{1,3}$/.test(rawLimit) || Number(rawLimit) < 1) {
+    throw new UsageError('--limit must be a positive whole number');
+  }
+  const marks = statuses.map(() => '?').join(', ');
+  const issues = ctx.db
+    .prepare(
+      `SELECT * FROM issues WHERE status IN (${marks}) ` +
+        'ORDER BY updated_at DESC, id DESC LIMIT ?',
+    )
+    .all(...statuses, Number(rawLimit)) as Issue[];
+  if (ctx.values.json) return json(ctx, { issues, count: issues.length });
+  out(ctx, issues.length === 0 ? 'No issues match.' : formatList(issues));
+}
+
+export function show(ctx: Ctx): void {
+  const issue = findIssue(ctx, ctx.args[0] as string);
+  const comments = ctx.db
+    .prepare('SELECT * FROM comments WHERE issue_id = ? ORDER BY id')
+    .all(issue.id) as Comment[];
+  if (ctx.values.json) return json(ctx, { ...issue, comments });
+  out(ctx, formatIssue(issue, comments, todayUtc(ctx.io.now())));
+}
+
+export function create(ctx: Ctx): void {
+  const stamp = ctx.io.now();
+  const checked = validateNewIssue(
+    {
+      title: ctx.args[0],
+      body: str(ctx.values.body),
+      status: str(ctx.values.status),
+      due_date: str(ctx.values.due),
+    },
+    todayUtc(stamp),
+  );
+  if (!checked.ok) throw new UsageError(checked.error);
+  const v = checked.value;
+  const iso = stamp.toISOString();
+  const closedAt = v.status === 'closed' ? iso : null;
+  const info = ctx.db
+    .prepare(
+      'INSERT INTO issues ' +
+        '(title, body, status, due_date, created_at, updated_at, closed_at) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?)',
+    )
+    .run(v.title, v.body, v.status, v.due_date, iso, iso, closedAt);
+  const id = Number(info.lastInsertRowid);
+  if (ctx.values.json) {
+    const row = ctx.db.prepare('SELECT * FROM issues WHERE id = ?').get(id);
+    return json(ctx, row);
+  }
+  out(ctx, `Created issue #${id}.`);
+}
+
+export function edit(ctx: Ctx): void {
+  const current = findIssue(ctx, ctx.args[0] as string);
+  const stamp = ctx.io.now();
+  const patch = {
+    title: str(ctx.values.title),
+    body: str(ctx.values.body),
+    status: str(ctx.values.status),
+    due_date: str(ctx.values.due),
+  };
+  if (Object.values(patch).every((v) => v === undefined)) {
+    throw new UsageError(
+      'nothing to change; pass --title, --body, --due or --status',
+    );
+  }
+  const checked = validateIssuePatch(patch, todayUtc(stamp));
+  if (!checked.ok) throw new UsageError(checked.error);
+  const next = { ...current, ...checked.value };
+  const iso = stamp.toISOString();
+  const moved = applyStatus(current, next.status, iso);
+  ctx.db
+    .prepare(
+      'UPDATE issues SET title = ?, body = ?, status = ?, due_date = ?, ' +
+        'closed_at = ?, updated_at = ? WHERE id = ?',
+    )
+    .run(
+      next.title,
+      next.body,
+      moved.status,
+      next.due_date,
+      moved.closed_at,
+      iso,
+      current.id,
+    );
+  out(ctx, `Updated issue #${current.id}.`);
+}
+
+function setStatus(ctx: Ctx, target: 'open' | 'closed'): void {
+  const current = findIssue(ctx, ctx.args[0] as string);
+  if (current.status === target) {
+    return out(ctx, `Issue #${current.id} is already ${target}.`);
+  }
+  const iso = ctx.io.now().toISOString();
+  const moved = applyStatus(current, target, iso);
+  ctx.db
+    .prepare(
+      'UPDATE issues SET status = ?, closed_at = ?, updated_at = ? WHERE id = ?',
+    )
+    .run(moved.status, moved.closed_at, iso, current.id);
+  const verb = target === 'closed' ? 'Closed' : 'Reopened';
+  out(ctx, `${verb} issue #${current.id}.`);
+}
+
+export function close(ctx: Ctx): void {
+  setStatus(ctx, 'closed');
+}
+
+export function reopen(ctx: Ctx): void {
+  setStatus(ctx, 'open');
+}
+
+function osUser(): string | undefined {
+  try {
+    return userInfo().username || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function comment(ctx: Ctx): void {
+  const issue = findIssue(ctx, ctx.args[0] as string);
+  const text = (ctx.args[1] ?? '').trim();
+  if (text === '') throw new UsageError('comment text is required');
+  const author =
+    str(ctx.values.author)?.trim() ||
+    ctx.io.env.SHOAL_USER ||
+    osUser() ||
+    'anonymous';
+  const iso = ctx.io.now().toISOString();
+  const info = ctx.db
+    .prepare(
+      'INSERT INTO comments (issue_id, author, body, created_at) ' +
+        'VALUES (?, ?, ?, ?)',
+    )
+    .run(issue.id, author, text, iso);
+  ctx.db
+    .prepare('UPDATE issues SET updated_at = ? WHERE id = ?')
+    .run(iso, issue.id);
+  out(ctx, `Added comment #${info.lastInsertRowid} to issue #${issue.id}.`);
+}
+
+export function remove(ctx: Ctx): void {
+  if (!ctx.values.yes) throw new UsageError('refusing to delete without --yes');
+  const issue = findIssue(ctx, ctx.args[0] as string);
+  ctx.db.prepare('DELETE FROM issues WHERE id = ?').run(issue.id);
+  out(ctx, `Deleted issue #${issue.id}.`);
+}
+
+export function seed(ctx: Ctx): void {
+  const counts = seedFromFile(ctx.db, {
+    file: str(ctx.values.file),
+    reset: Boolean(ctx.values.reset),
+    now: ctx.io.now,
+  });
+  out(
+    ctx,
+    `Seeded ${counts.issues} issues and ${counts.comments} comments ` +
+      `into ${ctx.dbLabel}.`,
+  );
+}
+
+export function runMigrate(ctx: Ctx): void {
+  const applied = migrate(ctx.db);
+  if (applied.length === 0) return out(ctx, 'Database is up to date.');
+  for (const m of applied) out(ctx, `Applied ${m.name}.`);
+}

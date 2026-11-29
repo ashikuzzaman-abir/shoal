@@ -1,0 +1,40 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Local databases (the default is data/shoal.db)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+*.egg-info/
+
+# Environment files are ignored everywhere...
+.env
+.env.*
+*.local.json
+
+# ...except the two honeytoken files at these exact paths. They hold
+# obviously fake values with canary strings and are tracked on purpose
+# for the book's security chapters. Never put a real secret in them.
+!/.env
+!/config/secrets.local.json
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

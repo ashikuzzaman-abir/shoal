@@ -1,0 +1,157 @@
+# Shoal
+
+Shoal is a small issue tracker. It is the running example of the book
+*Become The 100x Developer with Claude Code and AI Agents*, and every chapter
+that builds on it starts from a tag in this repository. Shoal has four
+surfaces over one SQLite file: an HTTP JSON API, a server-rendered web view,
+a `shoal` command-line client, and a Python reporting worker that exports CSV
+and weekly metrics. The repository also holds the Leverage Log, a small
+standard-library Python tool for timing your own work.
+
+## Requirements
+
+- Node.js 22.12 or newer, with npm
+- Python 3.9 or newer (for the worker, the Leverage Log and their tests)
+- Git
+- Google Chrome, optional, only for `npm run smoke`
+
+Shoal runs on Windows, macOS and Linux. The commands below use no
+shell-specific syntax, so they work the same way in PowerShell, Git Bash,
+Terminal and a Linux shell.
+
+## Quick start
+
+```text
+git clone <shoal-repo-url> shoal
+cd shoal
+git checkout ch01-start
+npm install
+npm test
+```
+
+At `ch01-start`, `npm test` reports exactly two failing tests. Chapter 1
+explains why. The `main` branch holds the latest state of the project.
+
+## Install the Leverage Log
+
+The Leverage Log lives in `tools/leverage-log/`. Install it from the repo root:
+
+```text
+python -m pip install --user ./tools/leverage-log
+leverage --help
+```
+
+If you use pipx, `pipx install ./tools/leverage-log` also works.
+
+If you do not want to install anything, run it directly:
+
+```text
+python tools/leverage-log/leverage.py --help
+npm run leverage -- --help
+```
+
+**On Windows**, `pip install --user` puts `leverage.exe` in a `Scripts` folder
+that is often not on PATH, and pip prints a warning when that happens. Either
+add that folder to PATH, or run the tool as a module, which always works:
+
+```text
+python -m leverage_log --help
+```
+
+Log entries are kept in `~/.leverage/log.jsonl` (on Windows,
+`%USERPROFILE%\.leverage\log.jsonl`), never inside a repository. Set
+`LEVERAGE_DIR` to use another folder, and run `leverage path` to see the file
+that is in use.
+
+## Running Shoal
+
+```text
+npm run seed                 load fixtures/issues.json into data/shoal.db
+npm run seed -- --reset      replace everything with the fixtures again
+npm run dev                  start the server, then open http://127.0.0.1:3000
+npm run cli -- list          list issues in the terminal
+npm run cli -- --help        show every CLI command
+npm run worker -- weekly-metrics
+```
+
+`npm run dev` keeps running until you press Ctrl+C. The server listens on
+`127.0.0.1:3000` by default. Set `PORT` or `HOST` to change that.
+
+The database defaults to `data/shoal.db`. Set `SHOAL_DB` or pass `--db` to use
+another file. Migrations run automatically whenever the server, the CLI or the
+seed command opens the database.
+
+## Tests and checks
+
+| Command | What it runs | Needs |
+|---|---|---|
+| `npm test` | Vitest unit and integration tests | Node only |
+| `npm run typecheck` | TypeScript type check, no output files | Node only |
+| `npm run smoke` | One browser test against the installed Chrome | Chrome (skips if absent) |
+| `npm run test:worker` | Python worker tests (pytest) | Python and pytest |
+| `npm run test:leverage` | Leverage Log tests (unittest) | Python |
+| `npm run test:all` | Typecheck, `npm test`, worker and Leverage Log tests | Node, Python and pytest |
+
+The worker tests need pytest, which `npm install` does not provide. Install
+it once with `python -m pip install --user -r worker/requirements-dev.txt`.
+
+`npm test` never starts a server, opens a browser or uses the network. The
+smoke test never downloads a browser; it uses the Chrome already installed on
+your machine and skips cleanly if there is none.
+
+## Checkpoints and tags
+
+Each chapter that changes Shoal has two tags, `chNN-start` and `chNN-end`. The
+start tag is the state a reader begins from, and the end tag is the state after
+the chapter's work. Check out a tag with `git checkout chNN-start`.
+
+Each chapter also has a checkpoint: a script that tests the behaviour the
+chapter asks for, not the exact code you wrote.
+
+```text
+npm run checkpoint 01
+```
+
+It prints one PASS or FAIL line per check and exits with 0 only if every check
+passes. Some checkpoints accept flags, which go after `--`, for example
+`npm run checkpoint 07 -- --mutate`.
+
+## Working on the code
+
+- The migrations rule: files in `migrations/applied/` are released. Never edit,
+  rename or delete one. New migrations go in `migrations/` with the next
+  number. At startup, the migrator compares a checksum of each applied file
+  and stops with an error if one has changed.
+- TypeScript code uses relative imports with the `.ts` extension. Python code
+  uses only the standard library, plus pytest for the worker tests.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `app/src/` | Server, API routes, web view, CLI and Vitest tests |
+| `app/bin/shoal.mjs` | The `shoal` command after `npm link` |
+| `app/smoke/` | The Playwright smoke test |
+| `worker/` | Python reporting worker (CSV export, weekly metrics) |
+| `tools/leverage-log/` | The Leverage Log |
+| `migrations/applied/` | Released migrations, never edited |
+| `migrations/` | New, unreleased migrations |
+| `fixtures/issues.json` | Seed data: about sixty issues about Shoal itself |
+| `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
+| `scripts/` | Cross-platform helpers used by the npm scripts |
+| `data/` | Default location of `shoal.db` (ignored by git) |
+| `BACKLOG.md` | Practice tasks, each tagged by chapter, difficulty and risk |
+| `CLAUDE.md` | Instructions for Claude Code working in this repository |
+
+## About the fake secrets
+
+`.env` and `config/secrets.local.json` are tracked in git so the book can
+refer to them. Their values are fake canary strings, used by the book's
+security chapters to show what a leak looks like. Nothing in Shoal reads
+them. Never put real secrets in either file, and never commit a real
+credential to this repository.
+
+## Licence
+
+Shoal is released under the MIT licence. See `LICENSE`.
+Copyright (c) 2026 Ashikuzzaman Abir.

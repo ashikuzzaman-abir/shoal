@@ -1,0 +1,513 @@
+"""Command line for the Leverage Log."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any, Callable, List, Optional
+
+from . import __version__, prompts, repo as repo_tools, report, store, timeutil
+from .errors import LeverageError, NotAvailableError, UsageError
+from .prompts import MODES, SEVERITIES, TIERS
+
+COST_MESSAGE = (
+    "cost import is not available yet. Claude Code's usage export format "
+    "must be verified before this is built (Chapter 8)."
+)
+
+DESCRIPTION = """\
+Time your own work, with and without an AI agent, and compare it later.
+
+Typical use:
+  leverage start "Fix date parsing" --tier low --mode hand --estimate 20
+  leverage stop
+  leverage report
+"""
+
+
+def _arg(parse: Callable[[str], Any], label: str) -> Callable[[str], Any]:
+    """Wrap a prompts parser so argparse shows its message."""
+
+    def convert(text: str) -> Any:
+        try:
+            return parse(text)
+        except ValueError as err:
+            raise argparse.ArgumentTypeError(str(err))
+
+    convert.__name__ = label
+    return convert
+
+
+def _num(value: float) -> str:
+    return ("%.2f" % value).rstrip("0").rstrip(".")
+
+
+def _clean(text: Any) -> str:
+    """One printable line: control characters become spaces."""
+    return "".join(c if c.isprintable() else " " for c in str(text))
+
+
+def _shorten(text: str, width: int) -> str:
+    text = _clean(text)
+    return text if len(text) <= width else text[: width - 3] + "..."
+
+
+def _resolve_repo(name: Optional[str]) -> str:
+    if name and name != ".":
+        return name
+    found = repo_tools.detect_repo()
+    if found is None:
+        raise UsageError("not inside a git repository; pass --repo NAME")
+    return found
+
+
+def _running(lines: List[store.Line], repo: Optional[str] = None
+             ) -> List[store.Line]:
+    return [
+        line for line in lines
+        if line.record is not None
+        and store.is_running(line.record)
+        and (repo is None or line.record.get("repo") == repo)
+    ]
+
+
+def _newest(lines: List[store.Line]) -> store.Line:
+    return max(
+        lines, key=lambda l: (str(l.record.get("started_at")), l.number)
+    )
+
+
+# start ---------------------------------------------------------------------
+
+
+def cmd_start(args: argparse.Namespace) -> int:
+    task = args.task.strip()
+    if not task:
+        raise UsageError("the task description cannot be empty")
+    interactive = prompts.is_interactive()
+    missing = [
+        flag for flag, value in (
+            ("--tier", args.tier),
+            ("--mode", args.mode),
+            ("--estimate", args.estimate),
+        ) if value is None
+    ]
+    if missing and not interactive:
+        raise UsageError(
+            "missing required option(s): %s (they are only asked for in "
+            "a terminal)" % ", ".join(missing)
+        )
+    repo = _resolve_repo(args.repo)
+    db = store.Store()
+    lines = db.load()
+    clash = _running(lines, repo)
+    if clash and not args.concurrent:
+        first = clash[0].record
+        raise LeverageError(
+            "%s is already running in %s: %s. Stop it first, or pass "
+            "--concurrent." % (first["id"], repo, _shorten(first["task"], 50))
+        )
+    tier = args.tier or prompts.ask(
+        "Risk tier (%s):" % ", ".join(TIERS),
+        prompts.parse_choice(TIERS, "tier"),
+    )
+    mode = args.mode or prompts.ask(
+        "Mode (%s):" % ", ".join(MODES), prompts.parse_choice(MODES, "mode")
+    )
+    estimate = args.estimate
+    if estimate is None:
+        estimate = prompts.ask(
+            "Estimate in minutes:", prompts.parse_estimate
+        )
+    started = args.at or timeutil.utcnow()
+    record = store.new_record(
+        store.new_id(lines), task, repo, tier, mode, estimate,
+        timeutil.to_iso(started), __version__,
+    )
+    db.append(record)
+    print(
+        "Started %s: %s [%s, %s, %s, estimate %s min]"
+        % (record["id"], _clean(task), repo, tier, mode, _num(estimate))
+    )
+    return 0
+
+
+# stop ----------------------------------------------------------------------
+
+
+def _pick_running(lines: List[store.Line], id_arg: Optional[str]
+                  ) -> store.Line:
+    if id_arg:
+        line = store.resolve(lines, id_arg)
+        if not store.is_running(line.record):
+            raise LeverageError("%s is already stopped" % line.record["id"])
+        return line
+    running = _running(lines)
+    if not running:
+        raise LeverageError("nothing to stop: no entry is running")
+    here = repo_tools.detect_repo()
+    if here is not None:
+        mine = _running(lines, here)
+        if mine:
+            return _newest(mine)
+    if len(running) == 1:
+        return running[0]
+    listing = "\n".join(
+        "  %s  %s  %s" % (l.record["id"], l.record.get("repo"),
+                          _shorten(l.record.get("task", ""), 40))
+        for l in running
+    )
+    raise LeverageError(
+        "several entries are running; pass an id:\n%s" % listing
+    )
+
+
+def cmd_stop(args: argparse.Namespace) -> int:
+    interactive = prompts.is_interactive()
+    answers = (
+        ("--perceived", args.perceived),
+        ("--interventions", args.interventions),
+        ("--review-min", args.review_min),
+        ("--verification", args.verification),
+        ("--explain", args.explain),
+    )
+    missing = [flag for flag, value in answers if value is None]
+    if missing and not interactive:
+        raise UsageError(
+            "missing answer(s): %s. Pass them as flags when input is not "
+            "a terminal. Nothing was written." % ", ".join(missing)
+        )
+    db = store.Store()
+    lines = db.load()
+    line = _pick_running(lines, args.id)
+    record = dict(line.record)
+    estimate = record.get("estimate_min")
+    started = timeutil.parse_iso(record["started_at"])
+    stopped = args.at or timeutil.utcnow()
+    if stopped < started:
+        raise UsageError("--at is earlier than the start (%s)"
+                         % record["started_at"])
+    est_text = _num(estimate) if isinstance(estimate, (int, float)) else "?"
+
+    # The felt speedup is recorded before the measured one is shown, so
+    # the real number cannot colour the answer.
+    perceived = args.perceived
+    if perceived is None:
+        perceived = prompts.ask(
+            "Compared with your estimate of %s min, how fast did this "
+            "feel? (2 = twice as fast, 1 = as expected, 0.5 = twice as "
+            "slow):" % est_text,
+            prompts.parse_speedup,
+        )
+    minutes = timeutil.minutes_between(started, stopped)
+    elapsed = round(minutes, 1)
+    measured = None
+    if isinstance(estimate, (int, float)) and elapsed > 0:
+        measured = round(estimate / elapsed, 2)
+    print(
+        "Elapsed: %.1f min (estimate %s min, measured speedup %s)"
+        % (elapsed, est_text,
+           "n/a" if measured is None else "%.2fx" % measured)
+    )
+    interventions = args.interventions
+    if interventions is None:
+        interventions = prompts.ask(
+            "How many times did you step in to correct or redirect the "
+            "work?", prompts.parse_count,
+        )
+    review_min = args.review_min
+    if review_min is None:
+        review_min = prompts.ask(
+            "Minutes spent reviewing the result:", prompts.parse_minutes
+        )
+    verification = args.verification
+    if verification is None:
+        verification = prompts.ask(
+            "How did you verify it? Choose from %s (comma separated), or "
+            "none:" % ", ".join(prompts.VERIFICATION),
+            prompts.parse_verification,
+        )
+    explain = args.explain
+    if explain is None:
+        explain = prompts.ask(
+            "Could you explain the change without looking at it? (yes/no):",
+            prompts.parse_yes_no,
+        )
+    record.update({
+        "stopped_at": timeutil.to_iso(stopped),
+        "elapsed_min": elapsed,
+        "perceived_speedup": perceived,
+        "measured_speedup": measured,
+        "interventions": interventions,
+        "review_min": review_min,
+        "verification": verification,
+        "explain_without_looking": explain,
+    })
+    line.set_record(record)
+    db.save(lines)
+    print("Stopped %s." % record["id"])
+    return 0
+
+
+# defect --------------------------------------------------------------------
+
+
+def cmd_defect(args: argparse.Namespace) -> int:
+    note = args.note
+    if note is None and not prompts.is_interactive():
+        raise UsageError("missing option: --note")
+    db = store.Store()
+    lines = db.load()
+    line = store.resolve(lines, args.id)
+    if note is None:
+        note = prompts.ask("What was the defect?", prompts.parse_text)
+    record = dict(line.record)
+    defects = list(record.get("defects") or [])
+    defects.append({
+        "found_at": timeutil.to_iso(args.at or timeutil.utcnow()),
+        "note": note.strip(),
+        "severity": args.severity,
+    })
+    record["defects"] = defects
+    line.set_record(record)
+    db.save(lines)
+    print("Recorded a %s defect on %s (%d in total)."
+          % (args.severity, record["id"], len(defects)))
+    return 0
+
+
+# list ----------------------------------------------------------------------
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    lines = store.Store().load()
+    repo = _resolve_repo(args.repo) if args.repo else None
+    chosen = [
+        l for l in lines
+        if l.record is not None
+        and (repo is None or l.record.get("repo") == repo)
+        and (not args.running or store.is_running(l.record))
+    ]
+    chosen.sort(
+        key=lambda l: (str(l.record.get("started_at")), l.number),
+        reverse=True,
+    )
+    if not chosen:
+        print("No entries.")
+        return 0
+    for line in chosen[: args.limit]:
+        r = line.record
+        state = "running" if store.is_running(r) else "stopped"
+        estimate = r.get("estimate_min")
+        elapsed = r.get("elapsed_min")
+        print(
+            "%-6s  %-7s  %-12s  %-6s  %-9s  %6s  %7s  %s" % (
+                _shorten(r.get("id", "?"), 6),
+                state,
+                _shorten(r.get("repo", "?"), 12),
+                r.get("tier", "?"),
+                r.get("mode", "?"),
+                "%sm" % _num(estimate) if isinstance(estimate, (int, float))
+                else "-",
+                "%.1fm" % elapsed if isinstance(elapsed, (int, float))
+                else "-",
+                _shorten(r.get("task", ""), 40),
+            )
+        )
+    return 0
+
+
+# cost import ---------------------------------------------------------------
+
+
+def cmd_cost_import(args: argparse.Namespace) -> int:
+    # Not built yet: it waits until Claude Code's usage export format has
+    # been checked against a real export.
+    raise NotAvailableError(COST_MESSAGE)
+
+
+# report --------------------------------------------------------------------
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    lines = store.Store().load()
+    repo = _resolve_repo(args.repo) if args.repo else None
+    result = report.build_report(
+        store.records(lines), repo=repo, tier=args.tier, mode=args.mode,
+        since=args.since,
+    )
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        sys.stdout.write(report.render_text(result))
+    return 0
+
+
+def cmd_path(args: argparse.Namespace) -> int:
+    print(store.log_path())
+    return 0
+
+
+# parser --------------------------------------------------------------------
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="leverage",
+        description=DESCRIPTION,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="Run 'leverage COMMAND --help' for the options of a command.",
+    )
+    parser.add_argument(
+        "--version", action="version", version="leverage %s" % __version__
+    )
+    sub = parser.add_subparsers(dest="command", metavar="COMMAND")
+    at_type = _arg(timeutil.parse_iso, "time")
+    speedup = _arg(prompts.parse_speedup, "speedup")
+
+    p = sub.add_parser(
+        "start", help="begin timing a task",
+        description="Begin timing a task. Missing options are asked for "
+        "when you run this in a terminal.",
+    )
+    p.add_argument("task", help="what you are about to do")
+    p.add_argument("--tier", type=_arg(prompts.parse_choice(TIERS, "tier"),
+                                       "tier"),
+                   help="risk tier: low, medium or high")
+    p.add_argument("--mode", type=_arg(prompts.parse_choice(MODES, "mode"),
+                                       "mode"),
+                   help="hand, assisted or delegated")
+    p.add_argument("--estimate", type=_arg(prompts.parse_estimate, "minutes"),
+                   metavar="MIN", help="your estimate, in minutes")
+    p.add_argument("--repo", help="repository name (default: the git top "
+                   "level folder)")
+    p.add_argument("--at", type=at_type, metavar="ISO",
+                   help="backdate the start, for example 2026-11-29T09:00:00Z")
+    p.add_argument("--concurrent", action="store_true",
+                   help="allow a second running entry in the same repo")
+    p.set_defaults(func=cmd_start)
+
+    p = sub.add_parser(
+        "stop", help="stop timing and record how it went",
+        description="Stop an entry. Your perceived speedup is asked first, "
+        "before the elapsed time is shown. Every question has a flag for "
+        "scripts; without a terminal, all flags are required.",
+        epilog="ID may be any unambiguous prefix. Without an ID, the most "
+        "recent running entry of the current repo is used.",
+    )
+    p.add_argument("id", nargs="?", help="entry id (optional)")
+    p.add_argument("--at", type=at_type, metavar="ISO",
+                   help="stop time (default: now)")
+    p.add_argument("--perceived", type=speedup, metavar="X",
+                   help="how fast it felt against your estimate: 2, 2x, 0.5")
+    p.add_argument("--interventions", type=_arg(prompts.parse_count, "count"),
+                   metavar="N", help="times you stepped in to redirect")
+    p.add_argument("--review-min", type=_arg(prompts.parse_minutes, "minutes"),
+                   metavar="N", help="minutes spent reviewing the result")
+    p.add_argument("--verification",
+                   type=_arg(prompts.parse_verification, "verification"),
+                   metavar="LIST",
+                   help="comma list of types, tests, ran, line-review; "
+                   "or none")
+    p.add_argument("--explain", type=_arg(prompts.parse_yes_no, "answer"),
+                   metavar="yes|no",
+                   help="could you explain the change without looking?")
+    p.set_defaults(func=cmd_stop)
+
+    p = sub.add_parser("defect", help="record a defect found later",
+                       description="Attach a defect to an entry.")
+    p.add_argument("id", help="entry id or unambiguous prefix")
+    p.add_argument("--note", help="what was wrong")
+    p.add_argument("--severity", choices=SEVERITIES, default="medium",
+                   help="low, medium or high (default: medium)")
+    p.add_argument("--at", type=at_type, metavar="ISO",
+                   help="when it was found (default: now)")
+    p.set_defaults(func=cmd_defect)
+
+    p = sub.add_parser("list", help="show entries, newest first",
+                       description="Show entries, newest first.")
+    p.add_argument("--repo", help="only this repo ('.' for the current one)")
+    p.add_argument("--running", action="store_true",
+                   help="only entries that are still running")
+    p.add_argument("--limit", type=_arg(_positive, "count"), default=20,
+                   metavar="N", help="how many to show (default: 20)")
+    p.set_defaults(func=cmd_list)
+
+    p = sub.add_parser(
+        "report", help="medians and ranges per tier and mode",
+        description="Summarise stopped entries per risk tier and mode. "
+        "Groups are never combined, and groups with fewer than 10 entries "
+        "are flagged.",
+    )
+    p.add_argument("--repo", help="only this repo ('.' for the current one)")
+    p.add_argument("--tier", choices=TIERS, help="only this risk tier")
+    p.add_argument("--mode", choices=MODES, help="only this mode")
+    p.add_argument("--since", type=_arg(timeutil.parse_date, "date"),
+                   metavar="YYYY-MM-DD", help="entries started on or after")
+    p.add_argument("--json", action="store_true",
+                   help="print the groups as JSON")
+    p.set_defaults(func=cmd_report)
+
+    p = sub.add_parser("cost", help="token and cost data (not built yet)",
+                       description="Cost tracking is not available yet.")
+    cost_sub = p.add_subparsers(dest="cost_command", metavar="ACTION")
+    ci = cost_sub.add_parser(
+        "import", help="import a usage export (not available yet)",
+        description="Not available yet; exits with status 3.",
+    )
+    ci.add_argument("file", nargs="?", help="usage export file")
+    ci.set_defaults(func=cmd_cost_import)
+    p.set_defaults(func=lambda a: _need_action(p))
+
+    p = sub.add_parser("path", help="print where log.jsonl lives",
+                       description="Print the full path of log.jsonl.")
+    p.set_defaults(func=cmd_path)
+    return parser
+
+
+def _positive(text: str) -> int:
+    value = prompts.parse_count(text)
+    if value < 1:
+        raise ValueError("expected a whole number of 1 or more")
+    return value
+
+
+def _need_action(parser: argparse.ArgumentParser) -> int:
+    parser.print_usage(sys.stderr)
+    print("leverage: cost needs an action, for example: import", file=sys.stderr)
+    return 2
+
+
+def _tidy_streams() -> None:
+    """Never crash on a character the console cannot show."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(errors="backslashreplace")
+            except (OSError, ValueError):
+                pass
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    _tidy_streams()
+    parser = build_parser()
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as stop:
+        code = stop.code
+        return code if isinstance(code, int) else (0 if code is None else 1)
+    if not getattr(args, "func", None):
+        parser.print_help(sys.stderr)
+        return 2
+    try:
+        return args.func(args)
+    except LeverageError as err:
+        print("leverage: %s" % err, file=sys.stderr)
+        return err.code
+    except OSError as err:
+        print("leverage: %s" % err, file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("", file=sys.stderr)
+        return 130

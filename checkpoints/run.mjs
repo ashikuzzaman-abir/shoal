@@ -1,0 +1,94 @@
+// Checkpoint runner: `npm run checkpoint 01` (flags go after `--`).
+// Each checkpoint lives in checkpoints/NN/check.mjs and exports a title
+// and a list of checks. Plain JavaScript, so it runs even if tsx breaks.
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { exec } from './lib/exec.mjs';
+import { repoName } from './lib/git.mjs';
+import { readEntries } from './lib/leverage.mjs';
+import { fail, pass, summary, title } from './lib/output.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const KNOWN_FLAGS = ['--mutate', '--live', '--json'];
+
+function available() {
+  return readdirSync(here, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^\d{2}$/.test(d.name))
+    .filter((d) => existsSync(join(here, d.name, 'check.mjs')))
+    .map((d) => d.name)
+    .sort();
+}
+
+function usage(code) {
+  const list = available();
+  const out = code === 0 ? console.log : console.error;
+  out('usage: npm run checkpoint NN [-- --mutate|--live|--json]');
+  out(`available checkpoints: ${list.length ? list.join(', ') : 'none'}`);
+  return code;
+}
+
+async function main(argv) {
+  const flags = argv.filter((a) => a.startsWith('-'));
+  const words = argv.filter((a) => !a.startsWith('-'));
+  if (flags.includes('--help') || flags.includes('-h')) return usage(0);
+  if (words.length !== 1 || !/^\d{1,2}$/.test(words[0])) return usage(2);
+  const unknown = flags.filter((f) => !KNOWN_FLAGS.includes(f));
+  if (unknown.length > 0) {
+    console.error(`unknown flag: ${unknown.join(' ')}`);
+    return usage(2);
+  }
+
+  const number = words[0].padStart(2, '0');
+  if (!available().includes(number)) {
+    console.error(`no checkpoint ${number}`);
+    return usage(2);
+  }
+  const file = pathToFileURL(join(here, number, 'check.mjs')).href;
+  const mod = await import(file);
+
+  const used = new Set(mod.flags ?? []);
+  const json = flags.includes('--json');
+  const ctx = {
+    root,
+    flags: Object.fromEntries(flags.map((f) => [f.slice(2), true])),
+    cache: new Map(),
+    exec: (cmd, args) => exec(root, cmd, args),
+    leverageEntries: () => readEntries(),
+    repoName: () => repoName(root),
+  };
+
+  if (!json) title(`Checkpoint ${number}: ${mod.title}`);
+  for (const flag of flags) {
+    if (flag !== '--json' && !used.has(flag.slice(2)) && !json) {
+      console.log(`note: ${flag} is ignored by checkpoint ${number}`);
+    }
+  }
+
+  const results = [];
+  for (const check of mod.checks) {
+    let result;
+    try {
+      result = await check.run(ctx);
+    } catch (err) {
+      result = { ok: false, detail: `check crashed: ${err.message}` };
+    }
+    results.push({ name: check.name, ...result });
+    if (!json) {
+      if (result.ok) pass(check.name, result.detail);
+      else fail(check.name, result.detail, result.hint);
+    }
+  }
+
+  const passed = results.filter((r) => r.ok).length;
+  const failed = results.length - passed;
+  if (json) {
+    console.log(JSON.stringify({ checkpoint: number, results }, null, 2));
+  } else {
+    summary(passed, failed);
+  }
+  return failed === 0 ? 0 : 1;
+}
+
+process.exitCode = await main(process.argv.slice(2));
