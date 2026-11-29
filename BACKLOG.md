@@ -60,7 +60,7 @@ Done when:
 
 ## SH-005 Add a priority field to issues
 
-chapter: 5 | difficulty: moderate | tier: medium | area: api, cli, web, migration
+chapter: 5 | difficulty: moderate | tier: medium | area: api, cli, web, migration | status: done (ch05)
 
 Issues need a priority of low, normal, high or urgent. The default is normal.
 The field is stored in a new migration, shown in every surface and accepted by

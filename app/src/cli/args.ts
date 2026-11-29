@@ -37,9 +37,16 @@ export const COMMANDS: CommandSpec[] = [
     name: 'list',
     summary: 'List issues (default: open and in_progress)',
     usage:
-      'shoal list [--status FILTER] [--label NAME] [--limit N] [--json] ' +
-      '[--db PATH]',
-    options: { status: TEXT, label: TEXT, limit: TEXT, json: JSON_FLAG, db: DB },
+      'shoal list [--status FILTER] [--label NAME] [--priority P] ' +
+      '[--limit N] [--json] [--db PATH]',
+    options: {
+      status: TEXT,
+      label: TEXT,
+      priority: TEXT,
+      limit: TEXT,
+      json: JSON_FLAG,
+      db: DB,
+    },
     min: 0,
     max: 0,
   },
@@ -56,8 +63,15 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'Create an issue',
     usage:
       'shoal create <title> [--body TEXT] [--due DATE] [--status S] ' +
-      '[--json] [--db PATH]',
-    options: { body: TEXT, due: TEXT, status: TEXT, json: JSON_FLAG, db: DB },
+      '[--priority P] [--json] [--db PATH]',
+    options: {
+      body: TEXT,
+      due: TEXT,
+      status: TEXT,
+      priority: TEXT,
+      json: JSON_FLAG,
+      db: DB,
+    },
     min: 1,
     max: 1,
   },
@@ -66,8 +80,15 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'Change an issue (--due none clears the date)',
     usage:
       'shoal edit <id> [--title T] [--body T] [--due D] [--status S] ' +
-      '[--db PATH]',
-    options: { title: TEXT, body: TEXT, due: TEXT, status: TEXT, db: DB },
+      '[--priority P] [--db PATH]',
+    options: {
+      title: TEXT,
+      body: TEXT,
+      due: TEXT,
+      status: TEXT,
+      priority: TEXT,
+      db: DB,
+    },
     min: 1,
     max: 1,
   },

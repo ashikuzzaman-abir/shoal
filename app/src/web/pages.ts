@@ -5,6 +5,8 @@ import type { Database } from '../db.ts';
 import { todayUtc } from '../dates.ts';
 import { formatDueLabel, isOverdue } from '../due-labels.ts';
 import { LabelError, groupLabels, normaliseLabel } from '../labels.ts';
+import { DEFAULT_PRIORITY, PRIORITIES, isPriority } from '../priority.ts';
+import type { Priority } from '../priority.ts';
 import { applyStatus } from '../status.ts';
 import {
   FILTERS,
@@ -59,6 +61,26 @@ function statusTag(status: Status): Html {
   }</span>`;
 }
 
+function priorityClass(priority: Priority): string {
+  return `priority priority-${priority}`;
+}
+
+function priorityTag(priority: Priority): Html {
+  return html`<span class="${priorityClass(priority)}"
+    data-testid="issue-priority">${priority}</span>`;
+}
+
+// The options of the new-issue form's priority field. A value that is not
+// a priority (from a refused form) falls back to the default.
+function priorityOptions(raw: string | undefined): Html {
+  const chosen = isPriority(raw) ? raw : DEFAULT_PRIORITY;
+  const options = PRIORITIES.map(
+    (p) => html`<option value="${p}" ${p === chosen ? 'selected' : ''}
+      >${p}</option>`,
+  );
+  return html`${options}`;
+}
+
 async function readForm(c: Context): Promise<Fields> {
   const raw = await c.req.parseBody();
   const out: Fields = {};
@@ -86,6 +108,9 @@ ${errorBox}
   <label>Due date
     <input name="due_date" value="${values.due_date ?? ''}"
       placeholder="2026-12-15, today, tomorrow, +3d, +2w">
+  </label>
+  <label>Priority
+    <select name="priority">${priorityOptions(values.priority)}</select>
   </label>
   <div class="actions"><button type="submit">Create issue</button></div>
 </form>`,
@@ -139,6 +164,7 @@ export function webRoutes(db: Database, now: () => Date): Hono {
       html`<h1 data-testid="issue-title">${issue.title}</h1>
 <p>
   ${statusTag(issue.status)}
+  <span>Priority: ${priorityTag(issue.priority)}</span>
   <span data-testid="issue-due">Due: ${
     issue.due_date === null ? 'none' : dueLabel(issue, today)
   }</span>
@@ -235,6 +261,9 @@ ${errorBox}
   <td><a href="/issues/${issue.id}">${issue.title}</a></td>
   <td class="labels">${labelLinks(labelsByIssue.get(issue.id) ?? [], '')}</td>
   <td>${statusTag(issue.status)}</td>
+  <td class="${priorityClass(issue.priority)}" data-testid="issue-priority">${
+    issue.priority
+  }</td>
   <td>${dueLabel(issue, today)}</td>
   <td>${count}</td>
   <td>${issue.updated_at.slice(0, 10)}</td>
@@ -255,7 +284,8 @@ ${labelNote}
 <div class="table-wrap">
 <table data-testid="issue-list">
   <thead><tr>
-    <th>ID</th><th>Title</th><th>Labels</th><th>Status</th><th>Due</th>
+    <th>ID</th><th>Title</th><th>Labels</th><th>Status</th><th>Priority</th>
+    <th>Due</th>
     <th>Comments</th><th>Updated</th>
   </tr></thead>
   <tbody>${rows}</tbody>
@@ -272,7 +302,12 @@ ${empty}`,
     const form = await readForm(c);
     const today = todayUtc(now());
     const checked = validateNewIssue(
-      { title: form.title, body: form.body, due_date: form.due_date },
+      {
+        title: form.title,
+        body: form.body,
+        due_date: form.due_date,
+        priority: form.priority,
+      },
       today,
     );
     if (!checked.ok) return c.html(formPage(form, checked.error), 400);
@@ -280,11 +315,19 @@ ${empty}`,
     const iso = now().toISOString();
     const info = db
       .prepare(
-        'INSERT INTO issues ' +
-          '(title, body, status, due_date, created_at, updated_at, closed_at) ' +
-          'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO issues (title, body, status, priority, due_date, ' +
+          'created_at, updated_at, closed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       )
-      .run(v.title, v.body, v.status, v.due_date, iso, iso, null);
+      .run(
+        v.title,
+        v.body,
+        v.status,
+        v.priority ?? DEFAULT_PRIORITY,
+        v.due_date,
+        iso,
+        iso,
+        null,
+      );
     return c.redirect(`/issues/${info.lastInsertRowid}`, 303);
   });
 

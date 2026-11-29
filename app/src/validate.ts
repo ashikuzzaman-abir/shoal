@@ -1,4 +1,6 @@
 import { DueDateError, parseDueDate } from './dates.ts';
+import { BAD_PRIORITY, isPriority } from './priority.ts';
+import type { Priority } from './priority.ts';
 import { isStatus } from './types.ts';
 import type { Status } from './types.ts';
 
@@ -9,6 +11,8 @@ export interface NewIssue {
   body: string;
   status: Status;
   due_date: string | null;
+  // Left out when the input has none; the database default is normal.
+  priority?: Priority;
 }
 
 export type IssuePatch = Partial<NewIssue>;
@@ -54,6 +58,11 @@ function checkStatus(raw: unknown): Result<Status> {
   return { ok: true, value: raw };
 }
 
+function checkPriority(raw: unknown): Result<Priority> {
+  if (!isPriority(raw)) return fail(BAD_PRIORITY);
+  return { ok: true, value: raw };
+}
+
 function checkDue(raw: unknown, today: string): Result<string | null> {
   if (raw === null) return { ok: true, value: null };
   if (typeof raw !== 'string') return fail('due_date must be a string or null');
@@ -86,6 +95,11 @@ function readOptional(
     if (!r.ok) return r;
     out.due_date = r.value;
   }
+  if (fields.priority !== undefined) {
+    const r = checkPriority(fields.priority);
+    if (!r.ok) return r;
+    out.priority = r.value;
+  }
   return { ok: true, value: out };
 }
 
@@ -106,6 +120,9 @@ export function validateNewIssue(
       body: rest.value.body ?? '',
       status: rest.value.status ?? 'open',
       due_date: rest.value.due_date ?? null,
+      ...(rest.value.priority === undefined
+        ? {}
+        : { priority: rest.value.priority }),
     },
   };
 }

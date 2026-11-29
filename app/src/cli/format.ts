@@ -42,6 +42,7 @@ export function formatIssue(
   const lines = [
     `#${issue.id} ${issue.title}`,
     `Status:  ${issue.status}`,
+    `Priority: ${issue.priority}`,
     issue.due_date
       ? `Due:     ${issue.due_date} (${formatDueLabel(issue.due_date, today)})`
       : 'Due:     none',

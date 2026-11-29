@@ -5,6 +5,8 @@ import { todayUtc } from '../dates.ts';
 import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
 import { LabelError, MAX_LABELS, groupLabels, normaliseLabel } from '../labels.ts';
+import { DEFAULT_PRIORITY, PriorityError, parsePriority } from '../priority.ts';
+import type { Priority } from '../priority.ts';
 import type { Comment, Issue } from '../types.ts';
 import { validateIssuePatch, validateNewIssue } from '../validate.ts';
 import { CliError, UsageError, parseIssueId } from './args.ts';
@@ -38,6 +40,16 @@ function out(ctx: Ctx, text: string): void {
 
 function json(ctx: Ctx, data: unknown): void {
   out(ctx, JSON.stringify(data, null, 2));
+}
+
+// A priority from the command line; a bad one is a usage mistake.
+function priorityValue(raw: string): Priority {
+  try {
+    return parsePriority(raw);
+  } catch (err) {
+    if (err instanceof PriorityError) throw new UsageError(err.message);
+    throw err;
+  }
 }
 
 // A label name from the command line; a bad one is a usage mistake.
@@ -82,20 +94,26 @@ export function list(ctx: Ctx): void {
   }
   const rawLabel = str(ctx.values.label);
   const only = rawLabel === undefined ? null : labelName(rawLabel);
+  const rawPriority = str(ctx.values.priority);
+  const priority =
+    rawPriority === undefined ? null : priorityValue(rawPriority);
   const marks = statuses.map(() => '?').join(', ');
   const onLabel =
     only === null
       ? ''
       : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
         'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
+  const onPriority = priority === null ? '' : 'AND priority = ? ';
   const issues = ctx.db
     .prepare(
       `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
+        onPriority +
         'ORDER BY updated_at DESC, id DESC LIMIT ?',
     )
     .all(
       ...statuses,
       ...(only === null ? [] : [only]),
+      ...(priority === null ? [] : [priority]),
       Number(rawLimit),
     ) as Issue[];
   if (ctx.values.json) {
@@ -136,6 +154,7 @@ export function create(ctx: Ctx): void {
       body: str(ctx.values.body),
       status: str(ctx.values.status),
       due_date: str(ctx.values.due),
+      priority: str(ctx.values.priority),
     },
     todayUtc(stamp),
   );
@@ -145,11 +164,19 @@ export function create(ctx: Ctx): void {
   const closedAt = v.status === 'closed' ? iso : null;
   const info = ctx.db
     .prepare(
-      'INSERT INTO issues ' +
-        '(title, body, status, due_date, created_at, updated_at, closed_at) ' +
-        'VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO issues (title, body, status, priority, due_date, ' +
+        'created_at, updated_at, closed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     )
-    .run(v.title, v.body, v.status, v.due_date, iso, iso, closedAt);
+    .run(
+      v.title,
+      v.body,
+      v.status,
+      v.priority ?? DEFAULT_PRIORITY,
+      v.due_date,
+      iso,
+      iso,
+      closedAt,
+    );
   const id = Number(info.lastInsertRowid);
   if (ctx.values.json) {
     const row = ctx.db.prepare('SELECT * FROM issues WHERE id = ?').get(id);
@@ -166,10 +193,11 @@ export function edit(ctx: Ctx): void {
     body: str(ctx.values.body),
     status: str(ctx.values.status),
     due_date: str(ctx.values.due),
+    priority: str(ctx.values.priority),
   };
   if (Object.values(patch).every((v) => v === undefined)) {
     throw new UsageError(
-      'nothing to change; pass --title, --body, --due or --status',
+      'nothing to change; pass --title, --body, --due, --status or --priority',
     );
   }
   const checked = validateIssuePatch(patch, todayUtc(stamp));
@@ -179,13 +207,14 @@ export function edit(ctx: Ctx): void {
   const moved = applyStatus(current, next.status, iso);
   ctx.db
     .prepare(
-      'UPDATE issues SET title = ?, body = ?, status = ?, due_date = ?, ' +
-        'closed_at = ?, updated_at = ? WHERE id = ?',
+      'UPDATE issues SET title = ?, body = ?, status = ?, priority = ?, ' +
+        'due_date = ?, closed_at = ?, updated_at = ? WHERE id = ?',
     )
     .run(
       next.title,
       next.body,
       moved.status,
+      next.priority,
       next.due_date,
       moved.closed_at,
       iso,

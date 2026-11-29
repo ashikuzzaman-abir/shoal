@@ -77,6 +77,9 @@ th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
 .status-open { color: var(--open); }
 .status-in_progress { color: var(--progress); }
 .status-closed { color: var(--closed); }
+.priority { font-size: 0.85rem; }
+.priority-high { font-weight: 600; }
+.priority-urgent { color: var(--danger); font-weight: 600; }
 .overdue { color: var(--danger); font-weight: 600; }
 .muted { color: var(--muted); }
 .labels a {

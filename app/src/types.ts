@@ -1,3 +1,5 @@
+import type { Priority } from './priority.ts';
+
 export const STATUSES = ['open', 'in_progress', 'closed'] as const;
 export type Status = (typeof STATUSES)[number];
 export const DEFAULT_STATUSES: readonly Status[] = ['open', 'in_progress'];
@@ -7,6 +9,7 @@ export interface Issue {
   title: string;
   body: string;
   status: Status;
+  priority: Priority;
   due_date: string | null;
   created_at: string;
   updated_at: string;

@@ -4,6 +4,8 @@ import type { Database } from '../db.ts';
 import { todayUtc } from '../dates.ts';
 import { HttpError, NotFoundError } from '../errors.ts';
 import { LabelError, groupLabels, normaliseLabel } from '../labels.ts';
+import { DEFAULT_PRIORITY, PriorityError, parsePriority } from '../priority.ts';
+import type { Priority } from '../priority.ts';
 import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
 import type { Comment, Issue, LabelledIssue } from '../types.ts';
@@ -83,20 +85,35 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
         throw err;
       }
     }
+    const rawPriority = c.req.query('priority');
+    let priority: Priority | null = null;
+    if (rawPriority !== undefined) {
+      try {
+        priority = parsePriority(rawPriority);
+      } catch (err) {
+        if (err instanceof PriorityError) {
+          throw new HttpError(400, 'invalid_priority', err.message);
+        }
+        throw err;
+      }
+    }
     const marks = statuses.map(() => '?').join(', ');
     const onLabel =
       label === null
         ? ''
         : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
           'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
+    const onPriority = priority === null ? '' : 'AND priority = ? ';
     const found = db
       .prepare(
         `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
+          onPriority +
           'ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?',
       )
       .all(
         ...statuses,
         ...(label === null ? [] : [label]),
+        ...(priority === null ? [] : [priority]),
         limit,
         offset,
       ) as Issue[];
@@ -114,11 +131,19 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
     const closedAt = v.status === 'closed' ? iso : null;
     const info = db
       .prepare(
-        'INSERT INTO issues ' +
-          '(title, body, status, due_date, created_at, updated_at, closed_at) ' +
-          'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO issues (title, body, status, priority, due_date, ' +
+          'created_at, updated_at, closed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       )
-      .run(v.title, v.body, v.status, v.due_date, iso, iso, closedAt);
+      .run(
+        v.title,
+        v.body,
+        v.status,
+        v.priority ?? DEFAULT_PRIORITY,
+        v.due_date,
+        iso,
+        iso,
+        closedAt,
+      );
     return c.json(present(find(Number(info.lastInsertRowid))), 201);
   });
 
@@ -139,12 +164,13 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
     const next = { ...current, ...checked.value };
     const moved = applyStatus(current, next.status, iso);
     db.prepare(
-      'UPDATE issues SET title = ?, body = ?, status = ?, due_date = ?, ' +
-        'closed_at = ?, updated_at = ? WHERE id = ?',
+      'UPDATE issues SET title = ?, body = ?, status = ?, priority = ?, ' +
+        'due_date = ?, closed_at = ?, updated_at = ? WHERE id = ?',
     ).run(
       next.title,
       next.body,
       moved.status,
+      next.priority,
       next.due_date,
       moved.closed_at,
       iso,

@@ -30,14 +30,14 @@ export function addIssue(db: Database, seed: IssueSeed = {}): number {
   const status = seed.status ?? 'open';
   const info = db
     .prepare(
-      'INSERT INTO issues ' +
-        '(title, body, status, due_date, created_at, updated_at, closed_at) ' +
-        'VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO issues (title, body, status, priority, due_date, ' +
+        'created_at, updated_at, closed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     )
     .run(
       seed.title ?? 'A test issue',
       seed.body ?? '',
       status,
+      seed.priority ?? 'normal',
       seed.due_date ?? null,
       created,
       seed.updated_at ?? created,
