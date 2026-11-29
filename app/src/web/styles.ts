@@ -79,6 +79,15 @@ th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
 .status-closed { color: var(--closed); }
 .overdue { color: var(--danger); font-weight: 600; }
 .muted { color: var(--muted); }
+.labels a {
+  display: inline-block;
+  margin: 0 0.25rem 0.25rem 0;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
 .card {
   background: var(--panel);
   border: 1px solid var(--line);

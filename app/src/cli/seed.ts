@@ -102,10 +102,13 @@ export function seedFromFile(
   let comments = 0;
   db.transaction(() => {
     if (reset) {
+      db.exec('DELETE FROM issue_labels');
+      db.exec('DELETE FROM labels');
       db.exec('DELETE FROM comments');
       db.exec('DELETE FROM issues');
       db.exec(
-        "DELETE FROM sqlite_sequence WHERE name IN ('issues', 'comments')",
+        'DELETE FROM sqlite_sequence WHERE name IN ' +
+          "('issues', 'comments', 'labels')",
       );
     }
     const addIssue = db.prepare(

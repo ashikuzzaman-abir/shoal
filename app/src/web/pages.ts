@@ -4,6 +4,7 @@ import { html } from 'hono/html';
 import type { Database } from '../db.ts';
 import { todayUtc } from '../dates.ts';
 import { formatDueLabel, isOverdue } from '../due-labels.ts';
+import { LabelError, groupLabels, normaliseLabel } from '../labels.ts';
 import { applyStatus } from '../status.ts';
 import {
   FILTERS,
@@ -38,6 +39,17 @@ function dueLabel(issue: Issue, today: string): Html {
   const label = formatDueLabel(issue.due_date, today);
   const late = isOverdue(issue.due_date, today, issue.status);
   return html`<span class="${late ? 'overdue' : ''}">${label}</span>`;
+}
+
+// One link per label, each to the list filtered by that label.
+function labelLinks(names: string[], none: Html | string): Html {
+  if (names.length === 0) return html`${none}`;
+  const links = names.map(
+    (name) => html`<a data-testid="label" href="/issues?label=${
+      encodeURIComponent(name)
+    }">${name}</a> `,
+  );
+  return html`${links}`;
 }
 
 function statusTag(status: Status): Html {
@@ -97,6 +109,13 @@ export function webRoutes(db: Database, now: () => Date): Hono {
     const comments = db
       .prepare('SELECT * FROM comments WHERE issue_id = ? ORDER BY id')
       .all(issue.id) as Comment[];
+    const labelRows = db
+      .prepare(
+        'SELECT l.name FROM labels l ' +
+          'JOIN issue_labels il ON il.label_id = l.id ' +
+          'WHERE il.issue_id = ? ORDER BY l.name',
+      )
+      .all(issue.id) as { name: string }[];
     const items = comments.map(
       (cm) => html`<li data-testid="comment">
   <strong>${cm.author}</strong>
@@ -124,6 +143,10 @@ export function webRoutes(db: Database, now: () => Date): Hono {
     issue.due_date === null ? 'none' : dueLabel(issue, today)
   }</span>
 </p>
+<p class="labels" data-testid="issue-labels">Labels: ${labelLinks(
+  labelRows.map((r) => r.name),
+  html`<span class="muted">none</span>`,
+)}</p>
 <div class="card body-text">${issue.body || '(no description)'}</div>
 <p class="muted">Created ${issue.created_at} - updated ${issue.updated_at}</p>
 <form class="actions" method="post" action="/issues/${issue.id}/status">
@@ -157,14 +180,44 @@ ${errorBox}
       }
       throw err;
     }
+    const rawLabel = c.req.query('label');
+    let only: string | null = null;
+    if (rawLabel !== undefined) {
+      try {
+        only = normaliseLabel(rawLabel);
+      } catch (err) {
+        if (err instanceof LabelError) {
+          return c.html(messagePage('Bad filter', err.message), 400);
+        }
+        throw err;
+      }
+    }
     const today = todayUtc(now());
     const marks = statuses.map(() => '?').join(', ');
+    const onLabel =
+      only === null
+        ? ''
+        : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
+          'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
     const issues = db
       .prepare(
-        `SELECT * FROM issues WHERE status IN (${marks}) ` +
+        `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
           'ORDER BY updated_at DESC, id DESC LIMIT 200',
       )
-      .all(...statuses) as Issue[];
+      .all(...statuses, ...(only === null ? [] : [only])) as Issue[];
+    const ids = issues.map((i) => i.id);
+    const labelMarks = ids.map(() => '?').join(', ');
+    const labelRows =
+      ids.length === 0
+        ? []
+        : (db
+            .prepare(
+              'SELECT il.issue_id AS issue_id, l.name AS name ' +
+                'FROM issue_labels il JOIN labels l ON l.id = il.label_id ' +
+                `WHERE il.issue_id IN (${labelMarks}) ORDER BY l.name`,
+            )
+            .all(...ids) as { issue_id: number; name: string }[]);
+    const labelsByIssue = groupLabels(labelRows);
     const current = currentFilter(raw);
     const links = FILTERS.map((f) => {
       const page = f.key === current ? 'page' : 'false';
@@ -180,6 +233,7 @@ ${errorBox}
       return html`<tr data-testid="issue-row" data-issue-id="${issue.id}">
   <td>${issue.id}</td>
   <td><a href="/issues/${issue.id}">${issue.title}</a></td>
+  <td class="labels">${labelLinks(labelsByIssue.get(issue.id) ?? [], '')}</td>
   <td>${statusTag(issue.status)}</td>
   <td>${dueLabel(issue, today)}</td>
   <td>${count}</td>
@@ -187,15 +241,21 @@ ${errorBox}
 </tr>`;
     });
     const empty = issues.length === 0 ? html`<p>No issues match.</p>` : '';
+    const labelNote =
+      only === null
+        ? ''
+        : html`<p class="muted" data-testid="label-filter">Label: ${only}
+  - <a href="/issues">show every label</a></p>`;
     return c.html(
       layout(
         'Issues',
         html`<h1>Issues</h1>
 <nav class="filters" aria-label="Filter by status">${links}</nav>
+${labelNote}
 <div class="table-wrap">
 <table data-testid="issue-list">
   <thead><tr>
-    <th>ID</th><th>Title</th><th>Status</th><th>Due</th>
+    <th>ID</th><th>Title</th><th>Labels</th><th>Status</th><th>Due</th>
     <th>Comments</th><th>Updated</th>
   </tr></thead>
   <tbody>${rows}</tbody>

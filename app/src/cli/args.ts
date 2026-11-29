@@ -36,8 +36,10 @@ export const COMMANDS: CommandSpec[] = [
   {
     name: 'list',
     summary: 'List issues (default: open and in_progress)',
-    usage: 'shoal list [--status FILTER] [--limit N] [--json] [--db PATH]',
-    options: { status: TEXT, limit: TEXT, json: JSON_FLAG, db: DB },
+    usage:
+      'shoal list [--status FILTER] [--label NAME] [--limit N] [--json] ' +
+      '[--db PATH]',
+    options: { status: TEXT, label: TEXT, limit: TEXT, json: JSON_FLAG, db: DB },
     min: 0,
     max: 0,
   },
@@ -92,6 +94,16 @@ export const COMMANDS: CommandSpec[] = [
     options: { author: TEXT, db: DB },
     min: 2,
     max: 2,
+  },
+  {
+    name: 'label',
+    summary: 'Add, remove or list labels',
+    usage:
+      'shoal label add <id> <name> | shoal label remove <id> <name> | ' +
+      'shoal label list [<id>] [--json] [--db PATH]',
+    options: { json: JSON_FLAG, db: DB },
+    min: 1,
+    max: 3,
   },
   {
     name: 'delete',

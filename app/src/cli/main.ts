@@ -25,6 +25,7 @@ const HANDLERS: Record<string, Handler> = {
   close: commands.close,
   reopen: commands.reopen,
   comment: commands.comment,
+  label: commands.label,
   delete: commands.remove,
   seed: commands.seed,
   migrate: commands.runMigrate,

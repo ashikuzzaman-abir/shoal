@@ -4,6 +4,7 @@ import { migrate } from '../migrate.ts';
 import { todayUtc } from '../dates.ts';
 import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
+import { LabelError, MAX_LABELS, groupLabels, normaliseLabel } from '../labels.ts';
 import type { Comment, Issue } from '../types.ts';
 import { validateIssuePatch, validateNewIssue } from '../validate.ts';
 import { CliError, UsageError, parseIssueId } from './args.ts';
@@ -39,6 +40,27 @@ function json(ctx: Ctx, data: unknown): void {
   out(ctx, JSON.stringify(data, null, 2));
 }
 
+// A label name from the command line; a bad one is a usage mistake.
+function labelName(raw: string): string {
+  try {
+    return normaliseLabel(raw);
+  } catch (err) {
+    if (err instanceof LabelError) throw new UsageError(err.message);
+    throw err;
+  }
+}
+
+function labelsOf(ctx: Ctx, id: number): string[] {
+  const rows = ctx.db
+    .prepare(
+      'SELECT l.name FROM labels l ' +
+        'JOIN issue_labels il ON il.label_id = l.id ' +
+        'WHERE il.issue_id = ? ORDER BY l.name',
+    )
+    .all(id) as { name: string }[];
+  return rows.map((r) => r.name);
+}
+
 function findIssue(ctx: Ctx, raw: string): Issue {
   const id = parseIssueId(raw);
   const row = ctx.db.prepare('SELECT * FROM issues WHERE id = ?').get(id);
@@ -58,14 +80,41 @@ export function list(ctx: Ctx): void {
   if (!/^\d{1,3}$/.test(rawLimit) || Number(rawLimit) < 1) {
     throw new UsageError('--limit must be a positive whole number');
   }
+  const rawLabel = str(ctx.values.label);
+  const only = rawLabel === undefined ? null : labelName(rawLabel);
   const marks = statuses.map(() => '?').join(', ');
+  const onLabel =
+    only === null
+      ? ''
+      : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
+        'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
   const issues = ctx.db
     .prepare(
-      `SELECT * FROM issues WHERE status IN (${marks}) ` +
+      `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
         'ORDER BY updated_at DESC, id DESC LIMIT ?',
     )
-    .all(...statuses, Number(rawLimit)) as Issue[];
-  if (ctx.values.json) return json(ctx, { issues, count: issues.length });
+    .all(
+      ...statuses,
+      ...(only === null ? [] : [only]),
+      Number(rawLimit),
+    ) as Issue[];
+  if (ctx.values.json) {
+    const ids = issues.map((i) => i.id);
+    const marksIds = ids.map(() => '?').join(', ');
+    const rows =
+      ids.length === 0
+        ? []
+        : (ctx.db
+            .prepare(
+              'SELECT il.issue_id AS issue_id, l.name AS name ' +
+                'FROM issue_labels il JOIN labels l ON l.id = il.label_id ' +
+                `WHERE il.issue_id IN (${marksIds}) ORDER BY l.name`,
+            )
+            .all(...ids) as { issue_id: number; name: string }[]);
+    const names = groupLabels(rows);
+    const items = issues.map((i) => ({ ...i, labels: names.get(i.id) ?? [] }));
+    return json(ctx, { issues: items, count: items.length });
+  }
   out(ctx, issues.length === 0 ? 'No issues match.' : formatList(issues));
 }
 
@@ -74,8 +123,9 @@ export function show(ctx: Ctx): void {
   const comments = ctx.db
     .prepare('SELECT * FROM comments WHERE issue_id = ? ORDER BY id')
     .all(issue.id) as Comment[];
-  if (ctx.values.json) return json(ctx, { ...issue, comments });
-  out(ctx, formatIssue(issue, comments, todayUtc(ctx.io.now())));
+  const labels = labelsOf(ctx, issue.id);
+  if (ctx.values.json) return json(ctx, { ...issue, labels, comments });
+  out(ctx, formatIssue(issue, comments, todayUtc(ctx.io.now()), labels));
 }
 
 export function create(ctx: Ctx): void {
@@ -196,6 +246,106 @@ export function comment(ctx: Ctx): void {
     .prepare('UPDATE issues SET updated_at = ? WHERE id = ?')
     .run(iso, issue.id);
   out(ctx, `Added comment #${info.lastInsertRowid} to issue #${issue.id}.`);
+}
+
+function labelAdd(ctx: Ctx, args: string[]): void {
+  if (args.length !== 2) {
+    throw new UsageError('usage: shoal label add <id> <name>');
+  }
+  const id = parseIssueId(args[0] as string);
+  const name = labelName(args[1] as string);
+  const issue = findIssue(ctx, String(id));
+  const attached = ctx.db
+    .prepare(
+      'SELECT 1 FROM issue_labels il JOIN labels l ON l.id = il.label_id ' +
+        'WHERE il.issue_id = ? AND l.name = ?',
+    )
+    .get(issue.id, name);
+  if (attached) {
+    return out(ctx, `Issue #${issue.id} already has label ${name}.`);
+  }
+  if (labelsOf(ctx, issue.id).length >= MAX_LABELS) {
+    throw new CliError(`issue ${issue.id} already has ${MAX_LABELS} labels`);
+  }
+  const iso = ctx.io.now().toISOString();
+  ctx.db.transaction(() => {
+    ctx.db
+      .prepare('INSERT OR IGNORE INTO labels (name, created_at) VALUES (?, ?)')
+      .run(name, iso);
+    const row = ctx.db
+      .prepare('SELECT id FROM labels WHERE name = ?')
+      .get(name) as { id: number };
+    ctx.db
+      .prepare(
+        'INSERT INTO issue_labels (issue_id, label_id, created_at) ' +
+          'VALUES (?, ?, ?)',
+      )
+      .run(issue.id, row.id, iso);
+    ctx.db
+      .prepare('UPDATE issues SET updated_at = ? WHERE id = ?')
+      .run(iso, issue.id);
+  })();
+  out(ctx, `Added label ${name} to issue #${issue.id}.`);
+}
+
+function labelRemove(ctx: Ctx, args: string[]): void {
+  if (args.length !== 2) {
+    throw new UsageError('usage: shoal label remove <id> <name>');
+  }
+  const id = parseIssueId(args[0] as string);
+  const name = labelName(args[1] as string);
+  const issue = findIssue(ctx, String(id));
+  const iso = ctx.io.now().toISOString();
+  const removed = ctx.db.transaction(() => {
+    const info = ctx.db
+      .prepare(
+        'DELETE FROM issue_labels WHERE issue_id = ? AND label_id IN ' +
+          '(SELECT id FROM labels WHERE name = ?)',
+      )
+      .run(issue.id, name);
+    if (info.changes === 0) return false;
+    ctx.db
+      .prepare('UPDATE issues SET updated_at = ? WHERE id = ?')
+      .run(iso, issue.id);
+    return true;
+  })();
+  if (!removed) throw new CliError(`issue ${issue.id} has no label ${name}`);
+  out(ctx, `Removed label ${name} from issue #${issue.id}.`);
+}
+
+function labelList(ctx: Ctx, args: string[]): void {
+  if (args.length > 1) throw new UsageError('usage: shoal label list [<id>]');
+  if (args.length === 1) {
+    const issue = findIssue(ctx, args[0] as string);
+    const names = labelsOf(ctx, issue.id);
+    if (ctx.values.json) return json(ctx, { labels: names });
+    if (names.length === 0) {
+      return out(ctx, `Issue #${issue.id} has no labels.`);
+    }
+    return out(ctx, names.join('\n'));
+  }
+  const labels = ctx.db
+    .prepare(
+      'SELECT l.name AS name, COUNT(il.issue_id) AS issue_count ' +
+        'FROM labels l LEFT JOIN issue_labels il ON il.label_id = l.id ' +
+        'GROUP BY l.id ORDER BY l.name',
+    )
+    .all() as { name: string; issue_count: number }[];
+  if (ctx.values.json) return json(ctx, { labels, count: labels.length });
+  if (labels.length === 0) return out(ctx, 'No labels yet.');
+  const width = Math.max(5, ...labels.map((l) => l.name.length));
+  const rows = labels.map((l) => `${l.name.padEnd(width)}  ${l.issue_count}`);
+  out(ctx, [`${'LABEL'.padEnd(width)}  ISSUES`, ...rows].join('\n'));
+}
+
+export function label(ctx: Ctx): void {
+  const [sub, ...rest] = ctx.args;
+  if (sub === 'add') return labelAdd(ctx, rest);
+  if (sub === 'remove') return labelRemove(ctx, rest);
+  if (sub === 'list') return labelList(ctx, rest);
+  throw new UsageError(
+    `unknown label command: ${sub} (use add, remove or list)`,
+  );
 }
 
 export function remove(ctx: Ctx): void {

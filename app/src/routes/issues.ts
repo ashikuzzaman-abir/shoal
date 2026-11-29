@@ -2,10 +2,11 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import type { Database } from '../db.ts';
 import { todayUtc } from '../dates.ts';
-import { NotFoundError } from '../errors.ts';
+import { HttpError, NotFoundError } from '../errors.ts';
+import { LabelError, groupLabels, normaliseLabel } from '../labels.ts';
 import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
-import type { Comment, Issue } from '../types.ts';
+import type { Comment, Issue, LabelledIssue } from '../types.ts';
 import { validateIssuePatch, validateNewIssue } from '../validate.ts';
 
 function parseId(raw: string): number {
@@ -35,6 +36,23 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
     return row as Issue;
   }
 
+  function labelsOf(ids: number[]): Map<number, string[]> {
+    if (ids.length === 0) return new Map();
+    const marks = ids.map(() => '?').join(', ');
+    const rows = db
+      .prepare(
+        'SELECT il.issue_id AS issue_id, l.name AS name FROM issue_labels il ' +
+          'JOIN labels l ON l.id = il.label_id ' +
+          `WHERE il.issue_id IN (${marks}) ORDER BY l.name`,
+      )
+      .all(...ids) as { issue_id: number; name: string }[];
+    return groupLabels(rows);
+  }
+
+  function present(issue: Issue): LabelledIssue {
+    return { ...issue, labels: labelsOf([issue.id]).get(issue.id) ?? [] };
+  }
+
   routes.get('/', (c) => {
     let statuses;
     try {
@@ -53,13 +71,37 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
     if (offset === null) {
       return c.json({ error: 'offset must be 0 or more' }, 400);
     }
+    const rawLabel = c.req.query('label');
+    let label: string | null = null;
+    if (rawLabel !== undefined) {
+      try {
+        label = normaliseLabel(rawLabel);
+      } catch (err) {
+        if (err instanceof LabelError) {
+          throw new HttpError(400, 'invalid_label', err.message);
+        }
+        throw err;
+      }
+    }
     const marks = statuses.map(() => '?').join(', ');
-    const issues = db
+    const onLabel =
+      label === null
+        ? ''
+        : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
+          'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
+    const found = db
       .prepare(
-        `SELECT * FROM issues WHERE status IN (${marks}) ` +
+        `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
           'ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?',
       )
-      .all(...statuses, limit, offset) as Issue[];
+      .all(
+        ...statuses,
+        ...(label === null ? [] : [label]),
+        limit,
+        offset,
+      ) as Issue[];
+    const names = labelsOf(found.map((i) => i.id));
+    const issues = found.map((i) => ({ ...i, labels: names.get(i.id) ?? [] }));
     return c.json({ issues, count: issues.length });
   });
 
@@ -77,7 +119,7 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
           'VALUES (?, ?, ?, ?, ?, ?, ?)',
       )
       .run(v.title, v.body, v.status, v.due_date, iso, iso, closedAt);
-    return c.json(find(Number(info.lastInsertRowid)), 201);
+    return c.json(present(find(Number(info.lastInsertRowid))), 201);
   });
 
   routes.get('/:id', (c) => {
@@ -85,7 +127,7 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
     const comments = db
       .prepare('SELECT * FROM comments WHERE issue_id = ? ORDER BY id')
       .all(issue.id) as Comment[];
-    return c.json({ ...issue, comments });
+    return c.json({ ...present(issue), comments });
   });
 
   routes.patch('/:id', async (c) => {
@@ -108,7 +150,7 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
       iso,
       current.id,
     );
-    return c.json(find(current.id));
+    return c.json(present(find(current.id)));
   });
 
   routes.post('/:id/close', (c) => {
@@ -118,7 +160,7 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
     db.prepare(
       'UPDATE issues SET status = ?, closed_at = ?, updated_at = ? WHERE id = ?',
     ).run(moved.status, moved.closed_at, iso, current.id);
-    return c.json(find(current.id));
+    return c.json(present(find(current.id)));
   });
 
   routes.post('/:id/reopen', (c) => {
@@ -128,7 +170,7 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
     db.prepare(
       'UPDATE issues SET status = ?, closed_at = ?, updated_at = ? WHERE id = ?',
     ).run(moved.status, moved.closed_at, iso, current.id);
-    return c.json(find(current.id));
+    return c.json(present(find(current.id)));
   });
 
   routes.delete('/:id', (c) => {

@@ -13,6 +13,10 @@ export interface Issue {
   closed_at: string | null;
 }
 
+export interface LabelledIssue extends Issue {
+  labels: string[];
+}
+
 export interface Comment {
   id: number;
   issue_id: number;

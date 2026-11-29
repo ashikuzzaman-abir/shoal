@@ -37,6 +37,7 @@ export function formatIssue(
   issue: Issue,
   comments: Comment[],
   today: string,
+  labels: string[] = [],
 ): string {
   const lines = [
     `#${issue.id} ${issue.title}`,
@@ -48,6 +49,7 @@ export function formatIssue(
     `Updated: ${issue.updated_at}`,
   ];
   if (issue.closed_at) lines.push(`Closed:  ${issue.closed_at}`);
+  lines.push(`Labels: ${labels.length === 0 ? 'none' : labels.join(', ')}`);
   lines.push('', issue.body === '' ? '(no description)' : issue.body);
   lines.push('', `Comments (${comments.length}):`);
   for (const cm of comments) {

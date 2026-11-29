@@ -5,6 +5,10 @@ Local practice tasks for Shoal. Each task is tagged with the chapter it fits
 the code it touches. Pick one, work it on a branch, and check your work with
 the tests and, where a chapter names one, its checkpoint.
 
+A task that a chapter has already built carries `status: done (chNN)` on its
+tag line. Leave those alone: the code exists, and starting them again would
+redo or change finished work.
+
 ## SH-001 Show the closed date on the detail page
 
 chapter: any | difficulty: easy | tier: low | area: web
@@ -31,7 +35,7 @@ Done when:
 
 ## SH-003 Add labels to issues
 
-chapter: 4 | difficulty: moderate | tier: medium | area: api, cli, web, migration
+chapter: 4 | difficulty: moderate | tier: medium | area: api, cli, web, migration | status: done (ch04)
 
 I want to group issues with short labels such as docs, api and cli. A label is a
 lowercase word, and an issue can carry several. Labels need their own table and
