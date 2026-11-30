@@ -1,7 +1,9 @@
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { userInfo } from 'node:os';
+import { join } from 'node:path';
 import type { Database } from '../db.ts';
 import { migrate } from '../migrate.ts';
-import { todayUtc } from '../dates.ts';
+import { TzOffsetError, parseTzOffset, todayAt } from '../dates.ts';
 import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
 import { LabelError, MAX_LABELS, normaliseLabel } from '../labels.ts';
@@ -26,6 +28,13 @@ import {
   labelsFor,
   labelsOf,
 } from '../repo/labels.ts';
+import {
+  formatReminders,
+  isCalendarDate,
+  reminderFiles,
+  sentSummary,
+} from '../reminders.ts';
+import { dueBy, recordSent } from '../repo/reminders.ts';
 import { searchIssues } from '../search.ts';
 import type { Issue, Status } from '../types.ts';
 import { validateIssuePatch, validateNewIssue } from '../validate.ts';
@@ -88,6 +97,16 @@ function labelName(raw: string): string {
     return normaliseLabel(raw);
   } catch (err) {
     if (err instanceof LabelError) throw new UsageError(err.message);
+    throw err;
+  }
+}
+
+// Today with SHOAL_TZ_OFFSET applied; a bad offset exits 1.
+function today(ctx: Ctx, stamp: Date = ctx.io.now()): string {
+  try {
+    return todayAt(stamp, parseTzOffset(ctx.io.env.SHOAL_TZ_OFFSET));
+  } catch (err) {
+    if (err instanceof TzOffsetError) throw new CliError(err.message);
     throw err;
   }
 }
@@ -165,7 +184,7 @@ export function show(ctx: Ctx): void {
   const comments = commentsOf(ctx.db, issue.id);
   const labels = labelsOf(ctx.db, issue.id);
   if (ctx.values.json) return json(ctx, { ...issue, labels, comments });
-  out(ctx, formatIssue(issue, comments, todayUtc(ctx.io.now()), labels));
+  out(ctx, formatIssue(issue, comments, today(ctx), labels));
 }
 
 export function create(ctx: Ctx): void {
@@ -178,7 +197,7 @@ export function create(ctx: Ctx): void {
       due_date: str(ctx.values.due),
       priority: str(ctx.values.priority),
     },
-    todayUtc(stamp),
+    today(ctx, stamp),
   );
   if (!checked.ok) throw new UsageError(checked.error);
   const v = checked.value;
@@ -211,7 +230,7 @@ export function edit(ctx: Ctx): void {
       'nothing to change; pass --title, --body, --due, --status or --priority',
     );
   }
-  const checked = validateIssuePatch(patch, todayUtc(stamp));
+  const checked = validateIssuePatch(patch, today(ctx, stamp));
   if (!checked.ok) throw new UsageError(checked.error);
   const next = { ...current, ...checked.value };
   const iso = stamp.toISOString();
@@ -356,11 +375,54 @@ export function remove(ctx: Ctx): void {
   out(ctx, `Deleted issue #${issue.id}.`);
 }
 
+export function reminders(ctx: Ctx): void {
+  const [sub] = ctx.args;
+  if (sub !== undefined && sub !== 'send') {
+    throw new UsageError(`unknown reminders command: ${sub} (use send)`);
+  }
+  const outbox = str(ctx.values.outbox);
+  if (sub === 'send' && outbox === undefined) {
+    throw new UsageError('reminders send needs --outbox DIR');
+  }
+  if (sub === undefined && outbox !== undefined) {
+    throw new UsageError('--outbox is only for reminders send');
+  }
+  const rawDate = str(ctx.values.date);
+  if (rawDate !== undefined && !isCalendarDate(rawDate)) {
+    throw new UsageError(`invalid date: ${rawDate}`);
+  }
+  const day = rawDate ?? today(ctx);
+  const due = dueBy(ctx.db, day);
+  if (outbox === undefined) {
+    if (ctx.values.json)
+      return json(ctx, { date: day, reminders: due, count: due.length });
+    return out(ctx, formatReminders(due, day));
+  }
+  const unsent = due.filter((r) => !r.sent);
+  if (unsent.length === 0) return out(ctx, `No reminders to send for ${day}.`);
+  const files = reminderFiles(unsent, day);
+  mkdirSync(outbox, { recursive: true });
+  for (const f of files) {
+    const path = join(outbox, f.file);
+    // A later run on the same day appends its message after a blank line.
+    if (existsSync(path)) appendFileSync(path, `\n${f.text}`, 'utf8');
+    else writeFileSync(path, f.text, 'utf8');
+  }
+  recordSent(
+    ctx.db,
+    unsent.map((r) => r.id),
+    day,
+    ctx.io.now().toISOString(),
+  );
+  out(ctx, sentSummary(files.length, unsent.length, outbox));
+}
+
 export function seed(ctx: Ctx): void {
   const counts = seedFromFile(ctx.db, {
     file: str(ctx.values.file),
     reset: Boolean(ctx.values.reset),
     now: ctx.io.now,
+    today: today(ctx),
   });
   out(
     ctx,

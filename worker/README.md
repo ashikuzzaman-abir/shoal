@@ -2,7 +2,8 @@
 
 A small reporting worker for Shoal, written in Python with the standard
 library only (Python 3.9 or newer). It reads the same SQLite file the app
-uses and never writes to it. Two commands: a CSV export and weekly metrics.
+uses and never writes to it. Three commands: a CSV export, weekly metrics
+and a stale-issue report.
 
 ## Run it
 
@@ -11,6 +12,7 @@ From the repository root:
 ```text
 npm run worker -- export-csv
 npm run worker -- weekly-metrics
+npm run worker -- stale-report
 ```
 
 `npm run worker` starts `python -m shoal_worker` through `scripts/py.mjs`,
@@ -101,3 +103,16 @@ virtual environment in place, `npm run test:worker` uses it, and so does
 | 0 | success |
 | 1 | runtime error (missing database, unwritable output file) |
 | 2 | usage error (unknown option, bad status name, bad date) |
+
+## stale-report
+
+```text
+npm run worker -- stale-report [--db PATH] [--days N] [--today D] [--json]
+```
+
+Lists the open and in-progress issues with no activity for `--days` days or
+more (default 30), oldest first. Last activity is the latest of the issue's
+`updated_at` and its comments' `created_at`, as a UTC date. `--today` sets
+the UTC date to count from. `--days` must be a whole number from 1 to 3650;
+anything else exits with status 2. `--json` prints `today`, `days`, the
+issues (with `last_activity` and `idle_days`) and `count`.

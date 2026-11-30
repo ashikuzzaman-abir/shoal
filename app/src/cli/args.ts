@@ -170,6 +170,16 @@ export const COMMANDS: CommandSpec[] = [
     max: 1,
   },
   {
+    name: 'reminders',
+    summary: 'List the issues due by a day, or write their reminders',
+    usage:
+      'shoal reminders [--date D] [--json] [--db PATH] | ' +
+      'shoal reminders send --outbox DIR [--date D] [--db PATH]',
+    options: { date: TEXT, json: JSON_FLAG, outbox: TEXT, db: DB },
+    min: 0,
+    max: 1,
+  },
+  {
     name: 'seed',
     summary: 'Load the sample issues from a JSON file',
     usage: 'shoal seed [--file PATH] [--reset] [--db PATH]',

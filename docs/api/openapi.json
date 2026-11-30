@@ -329,6 +329,20 @@
               }
             }
           },
+          "429": {
+            "description": "Too many comments from this client (SH-011); Retry-After says when to try again",
+            "headers": {
+              "Retry-After": {
+                "description": "Whole seconds to wait",
+                "schema": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CodedError" }
+              }
+            }
+          },
           "500": { "description": "A comment without an author (SH-014)" }
         }
       }
@@ -442,6 +456,42 @@
           "200": { "$ref": "#/components/responses/LabelNames" },
           "400": { "$ref": "#/components/responses/BadRequest" },
           "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/reminders": {
+      "get": {
+        "summary": "List the open issues due on or before a day (SH-010)",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "YYYY-MM-DD; without it, today with SHOAL_TZ_OFFSET applied",
+            "schema": { "$ref": "#/components/schemas/Date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The issues due, by due date then id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": { "$ref": "#/components/schemas/Date" },
+                    "reminders": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Reminder" }
+                    },
+                    "count": { "type": "integer" }
+                  },
+                  "required": ["date", "reminders", "count"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/CodedBadRequest" }
         }
       }
     }
@@ -607,6 +657,18 @@
           "created_at": { "$ref": "#/components/schemas/Timestamp" }
         },
         "required": ["id", "issue_id", "author", "body", "created_at"]
+      },
+      "Reminder": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "due_date": { "$ref": "#/components/schemas/Date" },
+          "assignee": { "type": ["string", "null"] },
+          "sent": { "type": "boolean" }
+        },
+        "required": ["id", "title", "status", "due_date", "assignee", "sent"]
       },
       "Health": {
         "type": "object",

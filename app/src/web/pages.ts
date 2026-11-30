@@ -149,7 +149,11 @@ ${errorBox}
   );
 }
 
-export function webRoutes(db: Database, now: () => Date): Hono {
+export function webRoutes(
+  db: Database,
+  now: () => Date,
+  todayNow: () => string = () => todayUtc(now()),
+): Hono {
   const routes = new Hono();
 
   function findIssue(raw: string): Issue | null {
@@ -161,7 +165,7 @@ export function webRoutes(db: Database, now: () => Date): Hono {
     issue: Issue,
     notice: { error: string; values: Fields } | null = null,
   ): Html {
-    const today = todayUtc(now());
+    const today = todayNow();
     const comments = commentsOf(db, issue.id);
     const labels = labelsOf(db, issue.id);
     const items = comments.map(
@@ -244,7 +248,7 @@ ${errorBox}
         throw err;
       }
     }
-    const today = todayUtc(now());
+    const today = todayNow();
     const q = c.req.query('q') ?? '';
     const filter = { statuses, label: only, limit: 200 };
     const issues =
@@ -307,7 +311,7 @@ ${empty}`,
 
   routes.post('/issues', async (c) => {
     const form = await readForm(c);
-    const today = todayUtc(now());
+    const today = todayNow();
     const checked = validateNewIssue(
       {
         title: form.title,

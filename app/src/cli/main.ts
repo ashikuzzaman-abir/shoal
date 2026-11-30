@@ -25,6 +25,7 @@ const HANDLERS: Record<string, Handler> = {
   assign: commands.assign,
   unassign: commands.unassign,
   delete: commands.remove,
+  reminders: commands.reminders,
   seed: commands.seed,
   migrate: commands.runMigrate,
 };

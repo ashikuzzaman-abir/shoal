@@ -5,7 +5,11 @@ import { openDatabase } from './db.ts';
 
 const config = loadConfig();
 const db = openDatabase(config.dbPath);
-const app = createApp({ db });
+const app = createApp({
+  db,
+  tzOffset: config.tzOffset,
+  rateLimit: config.rateLimit,
+});
 
 const server = serve(
   { fetch: app.fetch, port: config.port, hostname: config.host },

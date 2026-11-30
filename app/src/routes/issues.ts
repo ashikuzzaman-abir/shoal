@@ -41,7 +41,11 @@ async function readJson(c: Context): Promise<unknown> {
   }
 }
 
-export function issueRoutes(db: Database, now: () => Date): Hono {
+export function issueRoutes(
+  db: Database,
+  now: () => Date,
+  today: () => string = () => todayUtc(now()),
+): Hono {
   const routes = new Hono();
 
   function find(id: number): Issue {
@@ -112,7 +116,7 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
 
   routes.post('/', async (c) => {
     const stamp = now();
-    const checked = validateNewIssue(await readJson(c), todayUtc(stamp));
+    const checked = validateNewIssue(await readJson(c), today());
     if (!checked.ok) return c.json({ error: checked.error }, 400);
     const v = checked.value;
     const iso = stamp.toISOString();
@@ -136,7 +140,7 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
   routes.patch('/:id', async (c) => {
     const current = find(parseId(c.req.param('id')));
     const stamp = now();
-    const checked = validateIssuePatch(await readJson(c), todayUtc(stamp));
+    const checked = validateIssuePatch(await readJson(c), today());
     if (!checked.ok) return c.json({ error: checked.error }, 400);
     const iso = stamp.toISOString();
     const next = { ...current, ...checked.value };

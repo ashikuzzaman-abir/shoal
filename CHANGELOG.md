@@ -4,6 +4,23 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 14 (ch14-start, ch14-end), 2026-11-30
+
+- Due-date reminders (SH-010): migration `0007_create_reminders`,
+  `GET /api/reminders`, and `shoal reminders`, whose `send --outbox DIR`
+  writes one text file per assignee, once per issue and day. No mail is
+  sent.
+- `SHOAL_TZ_OFFSET` sets which day "today" is for reminders and for
+  relative due dates in the API, the CLI, the web view and the seed.
+- Comment rate limiting (SH-011): `SHOAL_RATE_LIMIT` (default `10/60`),
+  a sliding window per client in memory, `429` with `Retry-After`.
+- A stale-issue report in the worker (SH-012):
+  `npm run worker -- stale-report [--days N] [--today D] [--json]`.
+- The three specs, their acceptance suites, the review drill (four
+  prepared patches that are never merged, and their key), the review
+  worksheet and checkpoint 14, with `checkpoints/lib/python.mjs` for
+  standard-library unittest suites.
+
 ## Chapter 13 (ch13-start, ch13-end), 2026-11-30
 
 - The `shoal-toolkit` plugin in `plugins/shoal-toolkit/`, generated from

@@ -1,0 +1,9 @@
+{
+  "_note": "Test data for npm run verify:end 14, not measurements. Three feature runs (verify:end records one review minute on each) and the review drill.",
+  "entries": [
+    { "task": "sample: reminders, worktree A", "mode": "delegated", "tier": "medium" },
+    { "task": "sample: rate limiting, worktree B", "mode": "delegated", "tier": "medium" },
+    { "task": "sample: stale report, worktree C", "mode": "delegated", "tier": "low" },
+    { "task": "sample: review drill", "mode": "hand", "tier": "high" }
+  ]
+}

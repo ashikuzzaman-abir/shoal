@@ -21,6 +21,34 @@ export function todayUtc(now: Date): string {
   return now.toISOString().slice(0, 10);
 }
 
+// A bad SHOAL_TZ_OFFSET. The message is the one every surface shows.
+export class TzOffsetError extends Error {
+  constructor(raw: string) {
+    super(`invalid SHOAL_TZ_OFFSET: ${raw} (use +HH:MM or -HH:MM)`);
+    this.name = 'TzOffsetError';
+  }
+}
+
+// SHOAL_TZ_OFFSET as minutes east of UTC: +HH:MM or -HH:MM, from -12:00
+// to +14:00. Unset or empty is 0.
+export function parseTzOffset(raw: string | undefined): number {
+  if (raw === undefined || raw === '') return 0;
+  const match = /^([+-])(\d{2}):(\d{2})$/.exec(raw);
+  if (!match) throw new TzOffsetError(raw);
+  const minutes = Number(match[2]) * 60 + Number(match[3]);
+  const signed = match[1] === '-' ? -minutes : minutes;
+  if (Number(match[3]) > 59 || signed < -12 * 60 || signed > 14 * 60) {
+    throw new TzOffsetError(raw);
+  }
+  return signed;
+}
+
+// Today as the calendar date `offsetMinutes` east of UTC (D9: "today" is
+// the user's day, not the UTC one). Stored timestamps stay UTC.
+export function todayAt(now: Date, offsetMinutes: number): string {
+  return todayUtc(new Date(now.getTime() + offsetMinutes * 60_000));
+}
+
 export function addDays(date: string, days: number): string {
   const ms = (toDayNumber(date) + days) * DAY_MS;
   return new Date(ms).toISOString().slice(0, 10);

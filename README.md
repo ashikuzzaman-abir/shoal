@@ -84,11 +84,23 @@ npm run seed -- --reset      replace everything with the fixtures again
 npm run dev                  start the server, then open http://127.0.0.1:3000
 npm run cli -- list          list issues in the terminal
 npm run cli -- --help        show every CLI command
+npm run cli -- reminders     list the open issues due today or earlier
 npm run worker -- weekly-metrics
+npm run worker -- stale-report
 ```
 
 `npm run dev` keeps running until you press Ctrl+C. The server listens on
 `127.0.0.1:3000` by default. Set `PORT` or `HOST` to change that.
+
+`SHOAL_TZ_OFFSET`, for example `+06:00`, sets which day "today" is for due
+dates and reminders; the default is UTC. `shoal reminders send --outbox DIR`
+writes each person's reminders as a text file in DIR (no mail is sent), once
+per issue and day.
+
+`SHOAL_RATE_LIMIT` limits how many comments one client may post through the
+API: `10/60` (the default) is ten in any sixty seconds, and `off` turns the
+limit off. A client is named by the `X-Shoal-Client` header, else its
+address.
 
 The database defaults to `data/shoal.db`. Set `SHOAL_DB` or pass `--db` to use
 another file. Migrations run automatically whenever the server, the CLI or the
@@ -166,7 +178,7 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `app/src/` | Server, API routes, web view, CLI and Vitest tests |
 | `app/bin/shoal.mjs` | The `shoal` command after `npm link` |
 | `app/smoke/` | The Playwright smoke test |
-| `worker/` | Python reporting worker (CSV export, weekly metrics) |
+| `worker/` | Python reporting worker (CSV export, weekly metrics, stale-issue report) |
 | `tools/leverage-log/` | The Leverage Log |
 | `migrations/applied/` | Released migrations, never edited |
 | `migrations/` | New, unreleased migrations |

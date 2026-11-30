@@ -125,7 +125,7 @@ Done when:
 
 ## SH-010 Send a reminder email the morning an issue is due
 
-chapter: 14 | difficulty: hard | tier: medium | area: api, worker, cli
+chapter: 14 | difficulty: hard | tier: medium | area: api, worker, cli | status: done (ch14)
 
 An issue with a due date should trigger one reminder email on the morning it is
 due, to the assignee or a configured address. Reminders must not repeat for the
@@ -139,7 +139,7 @@ Done when:
 
 ## SH-011 Rate limit comment posting per client
 
-chapter: 14 | difficulty: moderate | tier: medium | area: api
+chapter: 14 | difficulty: moderate | tier: medium | area: api | status: done (ch14)
 
 A script can flood one issue with comments and fill the database. Limit how many
 comments one client can post in a minute. The limit should be a setting and the
@@ -152,7 +152,7 @@ Done when:
 
 ## SH-012 Build a stale-issue report
 
-chapter: 14 | difficulty: moderate | tier: low | area: cli, worker
+chapter: 14 | difficulty: moderate | tier: low | area: cli, worker | status: done (ch14)
 
 Open issues that nobody has touched for thirty days should be easy to find before
 a backlog review. Add a report, in text and as CSV, that lists them oldest first.

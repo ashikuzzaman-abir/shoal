@@ -23,6 +23,8 @@ export type Progress = (index: number) => void | Promise<void>;
 
 export interface BulkOptions {
   now?: () => Date;
+  // Today for relative due dates (SHOAL_TZ_OFFSET); default the UTC day.
+  today?: () => string;
   progress?: Progress;
 }
 
@@ -95,13 +97,13 @@ async function importOne(
 export async function importIssues(
   db: Database,
   items: readonly unknown[],
-  { now = () => new Date(), progress = nextTurn }: BulkOptions = {},
+  { now = () => new Date(), today, progress = nextTurn }: BulkOptions = {},
 ): Promise<{ results: ImportResult[]; created: number }> {
   const stamp = now();
   const run: ImportRun = {
     db,
     iso: stamp.toISOString(),
-    today: todayUtc(stamp),
+    today: today ? today() : todayUtc(stamp),
     seen: new Set(),
     progress,
   };

@@ -39,12 +39,16 @@ async function readList(c: Context, key: string): Promise<unknown[]> {
   return list;
 }
 
-export function bulkRoutes(db: Database, now: () => Date): Hono {
+export function bulkRoutes(
+  db: Database,
+  now: () => Date,
+  today?: () => string,
+): Hono {
   const routes = new Hono();
 
   routes.post('/import', async (c) => {
     const issues = await readList(c, 'issues');
-    return c.json(await importIssues(db, issues, { now }));
+    return c.json(await importIssues(db, issues, { now, today }));
   });
 
   routes.post('/bulk-label', async (c) => {

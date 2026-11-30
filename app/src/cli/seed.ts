@@ -29,6 +29,8 @@ export interface SeedOptions {
   file?: string | undefined;
   reset?: boolean;
   now?: () => Date;
+  // Today for the fixtures' relative dates (SHOAL_TZ_OFFSET); default UTC.
+  today?: string;
 }
 
 export interface SeedCounts {
@@ -83,10 +85,10 @@ function problem(issue: SeedIssue, today: string): string | null {
 // timestamps are kept; ids are assigned in file order.
 export function seedFromFile(
   db: Database,
-  { file, reset = false, now = () => new Date() }: SeedOptions = {},
+  { file, reset = false, now = () => new Date(), today: given }: SeedOptions = {},
 ): SeedCounts {
   const issues = readIssues(file ?? defaultSeedFile());
-  const today = todayUtc(now());
+  const today = given ?? todayUtc(now());
   issues.forEach((issue, index) => {
     const why = problem(issue, today);
     if (why) throw new CliError(`invalid issue at index ${index}: ${why}`);

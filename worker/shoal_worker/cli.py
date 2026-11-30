@@ -13,6 +13,7 @@ from . import __version__
 from .db import DatabaseNotFound, open_readonly, resolve_db_path
 from .export_csv import fetch_rows, parse_status_list, render_csv
 from .metrics import compute_weekly_metrics, format_table
+from .stale_report import DEFAULT_DAYS, MAX_DAYS, find_stale, format_report
 
 PROG = "shoal-worker"
 MAX_WEEKS = 520
@@ -39,6 +40,18 @@ def _week_count(text: str) -> int:
     if not 1 <= value <= MAX_WEEKS:
         raise argparse.ArgumentTypeError(
             f"must be a whole number from 1 to {MAX_WEEKS}: {text}"
+        )
+    return value
+
+
+def _day_window(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if not 1 <= value <= MAX_DAYS:
+        raise argparse.ArgumentTypeError(
+            f"must be a whole number from 1 to {MAX_DAYS}: {text}"
         )
     return value
 
@@ -75,6 +88,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="treat this UTC date as today (YYYY-MM-DD)",
     )
     metrics.add_argument(
+        "--json", action="store_true", help="print JSON instead of a table"
+    )
+
+    stale = commands.add_parser(
+        "stale-report", help="open issues with no activity for N days"
+    )
+    stale.add_argument("--db", help=db_help)
+    stale.add_argument(
+        "--days",
+        type=_day_window,
+        default=DEFAULT_DAYS,
+        help=f"idle days that make an issue stale ({DEFAULT_DAYS})",
+    )
+    stale.add_argument(
+        "--today",
+        type=_calendar_date,
+        help="treat this UTC date as today (YYYY-MM-DD)",
+    )
+    stale.add_argument(
         "--json", action="store_true", help="print JSON instead of a table"
     )
     return parser
@@ -114,6 +146,21 @@ def _run_metrics(args: argparse.Namespace, conn: sqlite3.Connection) -> None:
         _write_stdout(format_table(weeks))
 
 
+def _run_stale(args: argparse.Namespace, conn: sqlite3.Connection) -> None:
+    today = args.today or utc_today()
+    issues = find_stale(conn, today, args.days)
+    if args.json:
+        report = {
+            "today": today.isoformat(),
+            "days": args.days,
+            "issues": issues,
+            "count": len(issues),
+        }
+        _write_stdout(json.dumps(report, indent=2) + "\n")
+    else:
+        _write_stdout(format_report(issues, today, args.days))
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     try:
@@ -132,6 +179,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             if args.command == "export-csv":
                 _run_export(args, conn, statuses)
+            elif args.command == "stale-report":
+                _run_stale(args, conn)
             else:
                 _run_metrics(args, conn)
         finally:

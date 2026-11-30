@@ -1,30 +1,48 @@
 import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { parseTzOffset, todayAt } from './dates.ts';
 import type { Database } from './db.ts';
 import { HttpError } from './errors.ts';
+import { limitComments, parseRateLimit } from './rate-limit.ts';
 import { assigneeRoutes } from './routes/assignee.ts';
 import { bulkRoutes } from './routes/bulk.ts';
 import { commentRoutes } from './routes/comments.ts';
 import { healthRoutes } from './routes/health.ts';
 import { issueRoutes } from './routes/issues.ts';
 import { labelRoutes } from './routes/labels.ts';
+import { reminderRoutes } from './routes/reminders.ts';
 import { notFoundPage, webRoutes } from './web/pages.ts';
 
 export interface AppOptions {
   db: Database;
   now?: () => Date;
+  // SHOAL_TZ_OFFSET, such as +06:00; "today" is that day. Default UTC.
+  tzOffset?: string;
+  // SHOAL_RATE_LIMIT for comment posts, such as 10/60, or off. Without it
+  // there is no limit; the server passes the configured one.
+  rateLimit?: string;
 }
 
-export function createApp({ db, now = () => new Date() }: AppOptions): Hono {
+export function createApp({
+  db,
+  now = () => new Date(),
+  tzOffset = '+00:00',
+  rateLimit = 'off',
+}: AppOptions): Hono {
   const app = new Hono();
+  const offset = parseTzOffset(tzOffset);
+  const today = () => todayAt(now(), offset);
+  const limit = parseRateLimit(rateLimit);
 
+  if (limit) app.use('/api/issues/:id/comments', limitComments(limit, now));
   app.route('/api', healthRoutes());
-  app.route('/api/issues', bulkRoutes(db, now));
-  app.route('/api/issues', issueRoutes(db, now));
+  app.route('/api/issues', bulkRoutes(db, now, today));
+  app.route('/api/issues', issueRoutes(db, now, today));
   app.route('/api/issues', commentRoutes(db, now));
   app.route('/api', labelRoutes(db, now));
   app.route('/api', assigneeRoutes(db, now));
-  app.route('/', webRoutes(db, now));
+  app.route('/api/reminders', reminderRoutes(db, today));
+  app.route('/', webRoutes(db, now, today));
 
   app.notFound((c) => {
     if (c.req.path.startsWith('/api/')) {
