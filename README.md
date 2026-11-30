@@ -85,6 +85,7 @@ npm run dev                  start the server, then open http://127.0.0.1:3000
 npm run cli -- list          list issues in the terminal
 npm run cli -- --help        show every CLI command
 npm run cli -- reminders     list the open issues due today or earlier
+npm run cli -- webhooks list list the registered webhooks, secrets masked
 npm run worker -- weekly-metrics
 npm run worker -- stale-report
 ```
@@ -120,6 +121,7 @@ seed command opens the database.
 | `npm run mcp:contract` | The MCP server's contract client (Chapter 12) | Node only |
 | `npm run plugin:build` | Generates the `shoal-toolkit` plugin from `.claude/` (Chapter 13); `-- --check` reports drift | Node only |
 | `npm run audit` | The nightly audit (Chapter 15): one headless Claude Code run, report in `audit/reports/`; `-- --print-command` and `-- --replay FILE` need no key | Node, Claude Code and an API key (not for the two test options) |
+| `npm run loop` | The unattended backlog loop (Chapter 16): low-tier tasks on `loop/*` branches, gated by the typecheck and tests; refuses outside the devcontainer except `-- --dry-run` and `-- --print-config` | Node, git, and Claude Code with an API key (not for the two test options) |
 | `npm run test:all` | Typecheck, `npm test`, checkpoint, lab, worker and Leverage Log tests | Node, Python and pytest |
 
 The worker tests need pytest, which `npm install` does not provide. Install
@@ -191,6 +193,8 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `review-drill/` | Chapter 14's review drill: four pull requests prepared as patches, never merged |
 | `audit/` | Chapter 15's nightly audit: its prompt, the answer and report schemas; reports go in `audit/reports/` (ignored) |
 | `config/models.json` | The one file that names a model (Chapter 15) |
+| `docs/progress/` | Progress files for work that spans sessions (Chapter 16; format in `docs/specs/long-run.md`) |
+| `loop/` | The backlog loop's worktrees, report and `STOP` file (Chapter 16); ignored by git |
 | `docs/api/openapi.json` | The API description, written by hand; `app/src/openapi.test.ts` keeps it in step with the routes |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |

@@ -21,6 +21,7 @@ import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
 import type { Issue, LabelledIssue } from '../types.ts';
 import { validateIssuePatch, validateNewIssue } from '../validate.ts';
+import { changeEvent, emit } from '../webhooks/hooks.ts';
 import { checkedAssignee } from './assignee.ts';
 
 function parseId(raw: string): number {
@@ -120,15 +121,20 @@ export function issueRoutes(
     if (!checked.ok) return c.json({ error: checked.error }, 400);
     const v = checked.value;
     const iso = stamp.toISOString();
-    const id = insertIssue(db, {
-      title: v.title,
-      body: v.body,
-      status: v.status,
-      priority: v.priority ?? DEFAULT_PRIORITY,
-      due_date: v.due_date,
-      created_at: iso,
-      closed_at: v.status === 'closed' ? iso : null,
-    });
+    // The issue and its webhook deliveries are saved together or not at all.
+    const id = db.transaction(() => {
+      const id = insertIssue(db, {
+        title: v.title,
+        body: v.body,
+        status: v.status,
+        priority: v.priority ?? DEFAULT_PRIORITY,
+        due_date: v.due_date,
+        created_at: iso,
+        closed_at: v.status === 'closed' ? iso : null,
+      });
+      emit(db, 'issue.created', { issue: present(find(id)) }, iso);
+      return id;
+    })();
     return c.json(present(find(id)), 201);
   });
 
@@ -145,29 +151,43 @@ export function issueRoutes(
     const iso = stamp.toISOString();
     const next = { ...current, ...checked.value };
     const moved = applyStatus(current, next.status, iso);
-    updateIssue(db, current.id, {
-      title: next.title,
-      body: next.body,
-      status: moved.status,
-      priority: next.priority,
-      due_date: next.due_date,
-      closed_at: moved.closed_at,
-      updated_at: iso,
-    });
+    db.transaction(() => {
+      updateIssue(db, current.id, {
+        title: next.title,
+        body: next.body,
+        status: moved.status,
+        priority: next.priority,
+        due_date: next.due_date,
+        closed_at: moved.closed_at,
+        updated_at: iso,
+      });
+      const event = changeEvent(current.status, moved.status);
+      emit(db, event, { issue: present(find(current.id)) }, iso);
+    })();
     return c.json(present(find(current.id)));
   });
 
   routes.post('/:id/close', (c) => {
     const current = find(parseId(c.req.param('id')));
     const iso = now().toISOString();
-    setIssueStatus(db, current.id, applyStatus(current, 'closed', iso), iso);
+    const moved = applyStatus(current, 'closed', iso);
+    db.transaction(() => {
+      setIssueStatus(db, current.id, moved, iso);
+      const event = changeEvent(current.status, moved.status);
+      emit(db, event, { issue: present(find(current.id)) }, iso);
+    })();
     return c.json(present(find(current.id)));
   });
 
   routes.post('/:id/reopen', (c) => {
     const current = find(parseId(c.req.param('id')));
     const iso = now().toISOString();
-    setIssueStatus(db, current.id, applyStatus(current, 'open', iso), iso);
+    const moved = applyStatus(current, 'open', iso);
+    db.transaction(() => {
+      setIssueStatus(db, current.id, moved, iso);
+      const event = changeEvent(current.status, moved.status);
+      emit(db, event, { issue: present(find(current.id)) }, iso);
+    })();
     return c.json(present(find(current.id)));
   });
 

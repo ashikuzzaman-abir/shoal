@@ -24,6 +24,7 @@
     "mcp:contract": "node --import tsx mcp/src/client.ts",
     "plugin:build": "node scripts/build-plugin.mjs",
     "audit": "node scripts/audit.mjs",
+    "loop": "node scripts/backlog-loop.mjs",
     "smoke": "playwright test",
     "checkpoint": "node checkpoints/run.mjs",
     "worker": "node scripts/py.mjs -m shoal_worker",

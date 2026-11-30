@@ -2,6 +2,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseTzOffset } from './dates.ts';
 import { DEFAULT_RATE_LIMIT, parseRateLimit } from './rate-limit.ts';
+import { DEFAULT_ALLOWED_HOSTS } from './webhooks/hooks.ts';
 
 // The repository root, found from this file's location, not the cwd.
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -13,6 +14,7 @@ export interface Config {
   quiet: boolean;
   tzOffset: string;
   rateLimit: string;
+  webhookHosts: string;
 }
 
 export function defaultDbPath(): string {
@@ -37,5 +39,6 @@ export function loadConfig(
     quiet: env.SHOAL_QUIET === '1',
     tzOffset,
     rateLimit,
+    webhookHosts: env.SHOAL_WEBHOOK_ALLOWED_HOSTS || DEFAULT_ALLOWED_HOSTS,
   };
 }

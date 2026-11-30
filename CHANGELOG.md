@@ -4,6 +4,25 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 16 (ch16-start, ch16-end), 2026-12-01
+
+- Signed outbound webhooks (SH-013, `docs/specs/webhooks.md`): migration
+  `0008_create_webhooks`; a delivery row written in the same transaction
+  as each issue or comment change; `X-Shoal-Signature` (`t=`, `v1=`
+  HMAC-SHA-256 of `t.body`) checked by `verifySignature` in constant time
+  with a 300-second tolerance; `X-Shoal-Delivery` stable across retries;
+  retries after 1, 5, 30 and 120 minutes, then `dead`; hosts limited to
+  `SHOAL_WEBHOOK_ALLOWED_HOSTS` (default `127.0.0.1,localhost`); the
+  secret shown once. API `/api/webhooks`; CLI `shoal webhooks`.
+- `docs/progress/webhooks.json`, the progress file kept across sessions
+  (`docs/specs/long-run.md`).
+- The unattended backlog loop, `npm run loop` (`scripts/backlog-loop.mjs`,
+  `docs/specs/backlog-loop.md`): low-tier tasks only, one worktree branch
+  each, a typecheck-and-test gate, discard on failure, and stops at the
+  iteration cap, the budget cap, two failures in a row or `loop/STOP`.
+  Refuses outside the devcontainer except `--dry-run`. A sample report is
+  in `fixtures/recorded/ch16/`.
+
 ## Chapter 15 (ch15-start, ch15-end), 2026-12-01
 
 - The nightly audit, `npm run audit` (`scripts/audit.mjs`): one headless

@@ -1,0 +1,9 @@
+{
+  "_note": "Test data for npm run verify:end 16, not measurements. Three webhook sessions and the morning review of the loop.",
+  "entries": [
+    { "task": "sample: webhook session 1", "mode": "delegated", "tier": "high" },
+    { "task": "sample: webhook session 2", "mode": "delegated", "tier": "high" },
+    { "task": "sample: webhook session 3", "mode": "assisted", "tier": "high" },
+    { "task": "sample: loop review", "mode": "hand", "tier": "low" }
+  ]
+}

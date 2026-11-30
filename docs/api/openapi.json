@@ -58,7 +58,12 @@
           {
             "name": "limit",
             "in": "query",
-            "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
           },
           {
             "name": "offset",
@@ -494,6 +499,85 @@
           "400": { "$ref": "#/components/responses/CodedBadRequest" }
         }
       }
+    },
+    "/api/webhooks": {
+      "get": {
+        "summary": "List webhooks, oldest first, secrets masked (SH-013)",
+        "responses": {
+          "200": {
+            "description": "The webhooks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhooks": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Webhook" }
+                    },
+                    "count": { "type": "integer" }
+                  },
+                  "required": ["webhooks", "count"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Register a webhook; the reply holds the only full copy of its secret (SH-013)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "http or https; the host must be in SHOAL_WEBHOOK_ALLOWED_HOSTS"
+                  },
+                  "events": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": { "$ref": "#/components/schemas/WebhookEvent" }
+                  }
+                },
+                "required": ["url", "events"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created, with the full secret",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Webhook" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/CodedBadRequest" }
+        }
+      }
+    },
+    "/api/webhooks/{id}": {
+      "delete": {
+        "summary": "Delete a webhook with its deliveries (SH-013)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
     }
   },
   "components": {
@@ -559,6 +643,28 @@
       }
     },
     "schemas": {
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "url": { "type": "string" },
+          "events": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WebhookEvent" }
+          },
+          "active": { "type": "boolean" },
+          "created_at": { "$ref": "#/components/schemas/Timestamp" },
+          "secret": {
+            "type": "string",
+            "description": "Full (whsec_ and 64 hex characters) only in the reply to POST; masked as whsec_**** and the last four characters everywhere else"
+          }
+        },
+        "required": ["id", "url", "events", "active", "created_at", "secret"]
+      },
+      "WebhookEvent": {
+        "type": "string",
+        "enum": ["issue.created", "issue.updated", "issue.closed", "comment.created"]
+      },
       "Status": { "type": "string", "enum": ["open", "in_progress", "closed"] },
       "Priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] },
       "Date": { "type": "string", "format": "date" },
@@ -582,7 +688,10 @@
           "created_at": { "$ref": "#/components/schemas/Timestamp" },
           "updated_at": { "$ref": "#/components/schemas/Timestamp" },
           "closed_at": {
-            "oneOf": [{ "$ref": "#/components/schemas/Timestamp" }, { "type": "null" }]
+            "oneOf": [
+              { "$ref": "#/components/schemas/Timestamp" },
+              { "type": "null" }
+            ]
           },
           "labels": { "type": "array", "items": { "type": "string" } }
         },
@@ -618,7 +727,10 @@
       "IssueList": {
         "type": "object",
         "properties": {
-          "issues": { "type": "array", "items": { "$ref": "#/components/schemas/Issue" } },
+          "issues": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Issue" }
+          },
           "count": { "type": "integer" }
         },
         "required": ["issues", "count"]

@@ -9,6 +9,7 @@ const app = createApp({
   db,
   tzOffset: config.tzOffset,
   rateLimit: config.rateLimit,
+  webhookHosts: config.webhookHosts,
 });
 
 const server = serve(

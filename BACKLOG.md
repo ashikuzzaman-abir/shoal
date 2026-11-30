@@ -164,7 +164,7 @@ Done when:
 
 ## SH-013 Sign webhooks and retry failed deliveries
 
-chapter: 16 | difficulty: hard | tier: high | area: api, webhook
+chapter: 16 | difficulty: hard | tier: high | area: api, webhook | status: done (ch16)
 
 When an issue changes, Shoal should post a JSON event to each configured
 webhook address. Every request carries an HMAC signature of its body, and a

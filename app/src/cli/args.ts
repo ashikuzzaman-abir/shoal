@@ -180,6 +180,24 @@ export const COMMANDS: CommandSpec[] = [
     max: 1,
   },
   {
+    name: 'webhooks',
+    summary: 'Add, list or remove webhooks, and deliver their events',
+    usage:
+      'shoal webhooks add <url> --events E1,E2 [--json] | list [--json] | ' +
+      'remove <id> | deliver [--once] [--interval SEC] | ' +
+      'deliveries [--status S] [--json]  (each with [--db PATH])',
+    options: {
+      events: TEXT,
+      json: JSON_FLAG,
+      once: { type: 'boolean' },
+      interval: TEXT,
+      status: TEXT,
+      db: DB,
+    },
+    min: 1,
+    max: 2,
+  },
+  {
     name: 'seed',
     summary: 'Load the sample issues from a JSON file',
     usage: 'shoal seed [--file PATH] [--reset] [--db PATH]',

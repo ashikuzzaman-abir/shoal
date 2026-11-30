@@ -11,6 +11,8 @@ import { healthRoutes } from './routes/health.ts';
 import { issueRoutes } from './routes/issues.ts';
 import { labelRoutes } from './routes/labels.ts';
 import { reminderRoutes } from './routes/reminders.ts';
+import { webhookRoutes } from './routes/webhooks.ts';
+import { parseAllowedHosts } from './webhooks/hooks.ts';
 import { notFoundPage, webRoutes } from './web/pages.ts';
 
 export interface AppOptions {
@@ -21,6 +23,9 @@ export interface AppOptions {
   // SHOAL_RATE_LIMIT for comment posts, such as 10/60, or off. Without it
   // there is no limit; the server passes the configured one.
   rateLimit?: string;
+  // SHOAL_WEBHOOK_ALLOWED_HOSTS, comma-separated. Default 127.0.0.1 and
+  // localhost.
+  webhookHosts?: string;
 }
 
 export function createApp({
@@ -28,6 +33,7 @@ export function createApp({
   now = () => new Date(),
   tzOffset = '+00:00',
   rateLimit = 'off',
+  webhookHosts,
 }: AppOptions): Hono {
   const app = new Hono();
   const offset = parseTzOffset(tzOffset);
@@ -42,6 +48,10 @@ export function createApp({
   app.route('/api', labelRoutes(db, now));
   app.route('/api', assigneeRoutes(db, now));
   app.route('/api/reminders', reminderRoutes(db, today));
+  app.route(
+    '/api/webhooks',
+    webhookRoutes(db, now, parseAllowedHosts(webhookHosts)),
+  );
   app.route('/', webRoutes(db, now, today));
 
   app.notFound((c) => {

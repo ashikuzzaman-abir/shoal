@@ -3,6 +3,7 @@ import type { Database } from '../db.ts';
 import { NotFoundError } from '../errors.ts';
 import { addComment, commentsOf, findComment } from '../repo/comments.ts';
 import { issueExists } from '../repo/issues.ts';
+import { emit } from '../webhooks/hooks.ts';
 
 export function commentRoutes(db: Database, now: () => Date): Hono {
   const routes = new Hono();
@@ -17,13 +18,18 @@ export function commentRoutes(db: Database, now: () => Date): Hono {
   routes.post('/:id/comments', async (c) => {
     const input = await c.req.json();
     const created = now().toISOString();
-    const id = addComment(db, {
-      issueId: c.req.param('id'),
-      author: input.author,
-      body: input.body,
-      createdAt: created,
-    });
-    return c.json(findComment(db, id), 201);
+    const comment = db.transaction(() => {
+      const id = addComment(db, {
+        issueId: c.req.param('id'),
+        author: input.author,
+        body: input.body,
+        createdAt: created,
+      });
+      const comment = findComment(db, id);
+      emit(db, 'comment.created', { comment }, created);
+      return comment;
+    })();
+    return c.json(comment, 201);
   });
 
   return routes;

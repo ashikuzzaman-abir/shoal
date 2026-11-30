@@ -7,10 +7,11 @@ import { COMMANDS, UsageError, findCommand, parseCommand } from './args.ts';
 import type { CommandSpec } from './args.ts';
 import * as commands from './commands.ts';
 import type { CliIO, Ctx } from './commands.ts';
+import { webhooks } from './webhooks.ts';
 
 export type { CliIO };
 
-type Handler = (ctx: Ctx) => void;
+type Handler = (ctx: Ctx) => void | Promise<void>;
 
 const HANDLERS: Record<string, Handler> = {
   list: commands.list,
@@ -26,6 +27,7 @@ const HANDLERS: Record<string, Handler> = {
   unassign: commands.unassign,
   delete: commands.remove,
   reminders: commands.reminders,
+  webhooks,
   seed: commands.seed,
   migrate: commands.runMigrate,
 };
@@ -99,7 +101,7 @@ export async function run(
       defaultDbPath();
     db ??= openDatabase(dbLabel, { apply: name !== 'migrate' });
     const handler = HANDLERS[name] as Handler;
-    handler({ db, io, values, args: positionals, dbLabel });
+    await handler({ db, io, values, args: positionals, dbLabel });
     return 0;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

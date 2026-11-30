@@ -1,0 +1,83 @@
+{
+  "_note": "Reference copy from the Shoal builder, showing the format of docs/specs/long-run.md. The three sessions are how the builder split the work; they are not a timed record. Keep your own.",
+  "spec": "docs/specs/webhooks.md",
+  "features": [
+    {
+      "id": "W1",
+      "title": "Migration 0008: webhooks and webhook_deliveries",
+      "status": "done",
+      "test": "app/src/webhooks/hooks.test.ts > webhook tables migration 0008 creates webhooks and webhook_deliveries"
+    },
+    {
+      "id": "W2",
+      "title": "Signing: sign and verifySignature, constant time, 300-second tolerance",
+      "status": "done",
+      "test": "app/src/webhooks/sign.test.ts > webhook signing signs t.body with HMAC-SHA-256 and verifies it"
+    },
+    {
+      "id": "W3",
+      "title": "Outbox: a delivery row in the same transaction as the change",
+      "status": "done",
+      "test": "app/src/webhooks/hooks.test.ts > webhook outbox writes a delivery with the change, and rolls both back together"
+    },
+    {
+      "id": "W4",
+      "title": "Allowed hosts: loopback by default, checked at creation",
+      "status": "done",
+      "test": "app/src/webhooks/hooks.test.ts > webhook rules allows only listed hosts, loopback by default"
+    },
+    {
+      "id": "W5",
+      "title": "Secrets: shown once, masked afterwards",
+      "status": "done",
+      "test": "app/src/webhooks/hooks.test.ts > webhook rules shows a new secret once and masks it after"
+    },
+    {
+      "id": "W6",
+      "title": "Dispatcher: signed POST, any 2xx delivered, injected clock and fetch",
+      "status": "done",
+      "test": "app/src/webhooks/deliver.test.ts > webhook delivery sends a signed POST and marks it delivered"
+    },
+    {
+      "id": "W7",
+      "title": "Retries at 1, 5, 30 and 120 minutes, then dead; one delivery id",
+      "status": "done",
+      "test": "app/src/webhooks/deliver.test.ts > webhook delivery retries after 1, 5, 30 and 120 minutes, then dead"
+    },
+    {
+      "id": "W8",
+      "title": "Dispatcher re-checks the host and sends nothing to one no longer allowed",
+      "status": "done",
+      "test": "app/src/webhooks/deliver.test.ts > webhook delivery sends nothing to a host that is no longer allowed"
+    },
+    {
+      "id": "W9",
+      "title": "API: POST, GET and DELETE /api/webhooks",
+      "status": "done",
+      "test": "app/src/webhooks/hooks.test.ts > webhook API creates, lists and deletes webhooks, refusing bad input"
+    },
+    {
+      "id": "W10",
+      "title": "CLI: shoal webhooks add, list, remove, deliver, deliveries",
+      "status": "done",
+      "test": "app/src/webhooks/hooks.test.ts > shoal webhooks adds, lists, delivers once and lists deliveries"
+    }
+  ],
+  "sessions": [
+    {
+      "n": 1,
+      "summary": "Wrote this file from the spec. Added migration 0008, the repository functions and sign.ts with its tests (W1, W2).",
+      "next": "W3: write the outbox in the same transaction as each change, API routes first, then the CLI."
+    },
+    {
+      "n": 2,
+      "summary": "Outbox writes in every issue and comment route and CLI command; allowed hosts and secrets; the API (W3, W4, W5, W9).",
+      "next": "W6: the dispatcher with an injected clock and fetch, then the retry schedule."
+    },
+    {
+      "n": 3,
+      "summary": "Dispatcher, retry schedule and the host re-check; the CLI subcommands; OpenAPI updated; npm test and checkpoint 16's webhook suites green (W6, W7, W8, W10).",
+      "next": "Nothing: feature complete. Migration 0008 released to migrations/applied/."
+    }
+  ]
+}
