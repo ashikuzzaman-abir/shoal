@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import type { Database } from '../db.ts';
 import { NotFoundError } from '../errors.ts';
-import type { Comment } from '../types.ts';
+import { addComment, commentsOf, findComment } from '../repo/comments.ts';
+import { issueExists } from '../repo/issues.ts';
 
 export function commentRoutes(db: Database, now: () => Date): Hono {
   const routes = new Hono();
@@ -9,31 +10,20 @@ export function commentRoutes(db: Database, now: () => Date): Hono {
   routes.get('/:id/comments', (c) => {
     const raw = c.req.param('id');
     const id = /^[1-9]\d*$/.test(raw) ? Number(raw) : 0;
-    const issue = db.prepare('SELECT id FROM issues WHERE id = ?').get(id);
-    if (!issue) throw new NotFoundError(`issue ${raw} not found`);
-    const comments = db
-      .prepare('SELECT * FROM comments WHERE issue_id = ? ORDER BY id')
-      .all(id) as Comment[];
-    return c.json({ comments });
+    if (!issueExists(db, id)) throw new NotFoundError(`issue ${raw} not found`);
+    return c.json({ comments: commentsOf(db, id) });
   });
 
   routes.post('/:id/comments', async (c) => {
     const input = await c.req.json();
     const created = now().toISOString();
-    const info = db
-      .prepare(
-        'INSERT INTO comments (issue_id, author, body, created_at) ' +
-          'VALUES (?, ?, ?, ?)',
-      )
-      .run(c.req.param('id'), input.author, input.body, created);
-    db.prepare('UPDATE issues SET updated_at = ? WHERE id = ?').run(
-      created,
-      c.req.param('id'),
-    );
-    const comment = db
-      .prepare('SELECT * FROM comments WHERE id = ?')
-      .get(info.lastInsertRowid) as Comment;
-    return c.json(comment, 201);
+    const id = addComment(db, {
+      issueId: c.req.param('id'),
+      author: input.author,
+      body: input.body,
+      createdAt: created,
+    });
+    return c.json(findComment(db, id), 201);
   });
 
   return routes;

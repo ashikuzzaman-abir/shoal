@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { REPO_ROOT } from '../config.ts';
 import { todayUtc } from '../dates.ts';
 import type { Database } from '../db.ts';
+import { countIssues, loadSeed } from '../repo/issues.ts';
+import type { SeedRow } from '../repo/issues.ts';
 import { validateNewIssue } from '../validate.ts';
 import { CliError } from './args.ts';
 
@@ -90,53 +92,27 @@ export function seedFromFile(
     if (why) throw new CliError(`invalid issue at index ${index}: ${why}`);
   });
 
-  const existing = db.prepare('SELECT COUNT(*) AS n FROM issues').get() as {
-    n: number;
-  };
-  if (existing.n > 0 && !reset) {
+  const existing = countIssues(db);
+  if (existing > 0 && !reset) {
     throw new CliError(
-      `database already has ${existing.n} issues; use --reset to replace them`,
+      `database already has ${existing} issues; use --reset to replace them`,
     );
   }
 
-  let comments = 0;
-  db.transaction(() => {
-    if (reset) {
-      db.exec('DELETE FROM issue_labels');
-      db.exec('DELETE FROM labels');
-      db.exec('DELETE FROM comments');
-      db.exec('DELETE FROM issues');
-      db.exec(
-        'DELETE FROM sqlite_sequence WHERE name IN ' +
-          "('issues', 'comments', 'labels')",
-      );
-    }
-    const addIssue = db.prepare(
-      'INSERT INTO issues ' +
-        '(title, body, status, due_date, created_at, updated_at, closed_at) ' +
-        'VALUES (?, ?, ?, ?, ?, ?, ?)',
-    );
-    const addComment = db.prepare(
-      'INSERT INTO comments (issue_id, author, body, created_at) ' +
-        'VALUES (?, ?, ?, ?)',
-    );
-    for (const issue of issues) {
-      const v = validateNewIssue(issue, today);
-      if (!v.ok) throw new CliError(v.error);
-      const info = addIssue.run(
-        v.value.title,
-        v.value.body,
-        v.value.status,
-        v.value.due_date,
-        issue.created_at,
-        issue.updated_at,
-        issue.closed_at ?? null,
-      );
-      for (const cm of issue.comments ?? []) {
-        addComment.run(info.lastInsertRowid, cm.author, cm.body, cm.created_at);
-        comments += 1;
-      }
-    }
-  })();
+  const rows: SeedRow[] = issues.map((issue) => {
+    const v = validateNewIssue(issue, today);
+    if (!v.ok) throw new CliError(v.error);
+    return {
+      title: v.value.title,
+      body: v.value.body,
+      status: v.value.status,
+      due_date: v.value.due_date,
+      created_at: issue.created_at,
+      updated_at: issue.updated_at,
+      closed_at: issue.closed_at ?? null,
+      comments: issue.comments ?? [],
+    };
+  });
+  const comments = loadSeed(db, rows, reset);
   return { issues: issues.length, comments };
 }

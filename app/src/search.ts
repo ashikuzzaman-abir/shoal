@@ -5,9 +5,11 @@
 // The reader's query is never handed to SQLite as FTS5 syntax. It is cut
 // into words (runs of letters and digits) and phrases (words between two
 // double quotes), and each one is written back as a quoted FTS5 string, so
-// no character the reader types can act as an operator.
+// no character the reader types can act as an operator. The SQL itself is
+// in app/src/repo/search.ts.
 import type { Database } from './db.ts';
 import type { Priority } from './priority.ts';
+import { matchIssues } from './repo/search.ts';
 import type { Issue, Status } from './types.ts';
 
 export interface SearchOptions {
@@ -50,33 +52,13 @@ export function searchIssues(db: Database, options: SearchOptions): Issue[] {
   const terms = parseQuery(options.q);
   if (terms.length === 0) return [];
   const match = toMatchQuery(terms);
-  const { statuses, label = null, priority = null } = options;
-  const marks = statuses.map(() => '?').join(', ');
-  const onLabel =
-    label === null
-      ? ''
-      : 'AND issues.id IN (SELECT il.issue_id FROM issue_labels il ' +
-        'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
-  const onPriority = priority === null ? '' : 'AND issues.priority = ? ';
-  const rows = db
-    .prepare(
-      'SELECT issues.*, issues.id IN (SELECT rowid FROM issues_fts ' +
-        'WHERE issues_fts MATCH ?) AS in_title ' +
-        'FROM issues_fts JOIN issues ON issues.id = issues_fts.rowid ' +
-        `WHERE issues_fts MATCH ? AND issues.status IN (${marks}) ` +
-        onLabel +
-        onPriority +
-        'ORDER BY in_title DESC, bm25(issues_fts), issues.id ' +
-        'LIMIT ? OFFSET ?',
-    )
-    .all(
-      `{title} : (${match})`,
-      match,
-      ...statuses,
-      ...(label === null ? [] : [label]),
-      ...(priority === null ? [] : [priority]),
-      options.limit ?? 50,
-      options.offset ?? 0,
-    ) as (Issue & { in_title?: number })[];
-  return rows.map(({ in_title: _, ...issue }) => issue);
+  return matchIssues(db, {
+    match,
+    titleMatch: `{title} : (${match})`,
+    statuses: options.statuses,
+    label: options.label ?? null,
+    priority: options.priority ?? null,
+    limit: options.limit ?? 50,
+    offset: options.offset ?? 0,
+  });
 }

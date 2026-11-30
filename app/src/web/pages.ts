@@ -4,9 +4,17 @@ import { html } from 'hono/html';
 import type { Database } from '../db.ts';
 import { todayUtc } from '../dates.ts';
 import { formatDueLabel, isOverdue } from '../due-labels.ts';
-import { LabelError, groupLabels, normaliseLabel } from '../labels.ts';
+import { LabelError, normaliseLabel } from '../labels.ts';
 import { DEFAULT_PRIORITY, PRIORITIES, isPriority } from '../priority.ts';
 import type { Priority } from '../priority.ts';
+import { addComment, commentCounts, commentsOf } from '../repo/comments.ts';
+import {
+  findIssue as findById,
+  insertIssue,
+  listIssues,
+  setIssueStatus,
+} from '../repo/issues.ts';
+import { labelsFor, labelsOf } from '../repo/labels.ts';
 import { searchIssues } from '../search.ts';
 import { applyStatus } from '../status.ts';
 import {
@@ -17,7 +25,7 @@ import {
   parseStatusFilter,
 } from '../status-filter.ts';
 import { STATUSES, isStatus } from '../types.ts';
-import type { Comment, Issue, Status } from '../types.ts';
+import type { Issue, Status } from '../types.ts';
 import { validateNewIssue } from '../validate.ts';
 import { layout } from './layout.ts';
 import type { Html } from './layout.ts';
@@ -145,8 +153,7 @@ export function webRoutes(db: Database, now: () => Date): Hono {
 
   function findIssue(raw: string): Issue | null {
     if (!/^[1-9]\d*$/.test(raw)) return null;
-    const row = db.prepare('SELECT * FROM issues WHERE id = ?').get(Number(raw));
-    return (row as Issue | undefined) ?? null;
+    return findById(db, Number(raw));
   }
 
   function detailPage(
@@ -154,16 +161,8 @@ export function webRoutes(db: Database, now: () => Date): Hono {
     notice: { error: string; values: Fields } | null = null,
   ): Html {
     const today = todayUtc(now());
-    const comments = db
-      .prepare('SELECT * FROM comments WHERE issue_id = ? ORDER BY id')
-      .all(issue.id) as Comment[];
-    const labelRows = db
-      .prepare(
-        'SELECT l.name FROM labels l ' +
-          'JOIN issue_labels il ON il.label_id = l.id ' +
-          'WHERE il.issue_id = ? ORDER BY l.name',
-      )
-      .all(issue.id) as { name: string }[];
+    const comments = commentsOf(db, issue.id);
+    const labels = labelsOf(db, issue.id);
     const items = comments.map(
       (cm) => html`<li data-testid="comment">
   <strong>${cm.author}</strong>
@@ -193,7 +192,7 @@ export function webRoutes(db: Database, now: () => Date): Hono {
   }</span>
 </p>
 <p class="labels" data-testid="issue-labels">Labels: ${labelLinks(
-  labelRows.map((r) => r.name),
+  labels,
   html`<span class="muted">none</span>`,
 )}</p>
 <div class="card body-text">${issue.body || '(no description)'}</div>
@@ -243,34 +242,13 @@ ${errorBox}
     }
     const today = todayUtc(now());
     const q = c.req.query('q') ?? '';
-    const marks = statuses.map(() => '?').join(', ');
-    const onLabel =
-      only === null
-        ? ''
-        : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
-          'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
+    const filter = { statuses, label: only, limit: 200 };
     const issues =
-      q.trim() !== ''
-        ? searchIssues(db, { q, statuses, label: only, limit: 200 })
-        : (db
-            .prepare(
-              `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
-                'ORDER BY updated_at DESC, id DESC LIMIT 200',
-            )
-            .all(...statuses, ...(only === null ? [] : [only])) as Issue[]);
+      q.trim() !== '' ? searchIssues(db, { q, ...filter }) : listIssues(db, filter);
     const ids = issues.map((i) => i.id);
-    const labelMarks = ids.map(() => '?').join(', ');
-    const labelRows =
-      ids.length === 0
-        ? []
-        : (db
-            .prepare(
-              'SELECT il.issue_id AS issue_id, l.name AS name ' +
-                'FROM issue_labels il JOIN labels l ON l.id = il.label_id ' +
-                `WHERE il.issue_id IN (${labelMarks}) ORDER BY l.name`,
-            )
-            .all(...ids) as { issue_id: number; name: string }[]);
-    const labelsByIssue = groupLabels(labelRows);
+    const labelsByIssue = labelsFor(db, ids);
+    // One grouped query for every row's count, not one query per row.
+    const counts = commentCounts(db, ids);
     const current = currentFilter(raw);
     const links = FILTERS.map((f) => {
       const page = f.key === current ? 'page' : 'false';
@@ -278,11 +256,7 @@ ${errorBox}
         data-testid="filter-${f.key}">${f.label}</a>`;
     });
     const rows = issues.map((issue) => {
-      const count = (
-        db
-          .prepare('SELECT COUNT(*) AS n FROM comments WHERE issue_id = ?')
-          .get(issue.id) as { n: number }
-      ).n;
+      const count = counts.get(issue.id) ?? 0;
       return html`<tr data-testid="issue-row" data-issue-id="${issue.id}">
   <td>${issue.id}</td>
   <td><a href="/issues/${issue.id}">${issue.title}</a></td>
@@ -340,23 +314,16 @@ ${empty}`,
     );
     if (!checked.ok) return c.html(formPage(form, checked.error), 400);
     const v = checked.value;
-    const iso = now().toISOString();
-    const info = db
-      .prepare(
-        'INSERT INTO issues (title, body, status, priority, due_date, ' +
-          'created_at, updated_at, closed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      )
-      .run(
-        v.title,
-        v.body,
-        v.status,
-        v.priority ?? DEFAULT_PRIORITY,
-        v.due_date,
-        iso,
-        iso,
-        null,
-      );
-    return c.redirect(`/issues/${info.lastInsertRowid}`, 303);
+    const id = insertIssue(db, {
+      title: v.title,
+      body: v.body,
+      status: v.status,
+      priority: v.priority ?? DEFAULT_PRIORITY,
+      due_date: v.due_date,
+      created_at: now().toISOString(),
+      closed_at: null,
+    });
+    return c.redirect(`/issues/${id}`, 303);
   });
 
   routes.get('/issues/:id', (c) => {
@@ -374,10 +341,7 @@ ${empty}`,
       return c.html(messagePage('Bad status', `unknown status: ${next}`), 400);
     }
     const iso = now().toISOString();
-    const moved = applyStatus(issue, next, iso);
-    db.prepare(
-      'UPDATE issues SET status = ?, closed_at = ?, updated_at = ? WHERE id = ?',
-    ).run(moved.status, moved.closed_at, iso, issue.id);
+    setIssueStatus(db, issue.id, applyStatus(issue, next, iso), iso);
     return c.redirect(`/issues/${issue.id}`, 303);
   });
 
@@ -396,12 +360,8 @@ ${empty}`,
     if (problem) {
       return c.html(detailPage(issue, { error: problem, values: form }), 400);
     }
-    const iso = now().toISOString();
-    db.prepare(
-      'INSERT INTO comments (issue_id, author, body, created_at) ' +
-        'VALUES (?, ?, ?, ?)',
-    ).run(issue.id, author, body, iso);
-    db.prepare('UPDATE issues SET updated_at = ? WHERE id = ?').run(iso, issue.id);
+    const createdAt = now().toISOString();
+    addComment(db, { issueId: issue.id, author, body, createdAt });
     return c.redirect(`/issues/${issue.id}`, 303);
   });
 

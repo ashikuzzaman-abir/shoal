@@ -4,11 +4,28 @@ import { migrate } from '../migrate.ts';
 import { todayUtc } from '../dates.ts';
 import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
-import { LabelError, MAX_LABELS, groupLabels, normaliseLabel } from '../labels.ts';
+import { LabelError, MAX_LABELS, normaliseLabel } from '../labels.ts';
 import { DEFAULT_PRIORITY, PriorityError, parsePriority } from '../priority.ts';
 import type { Priority } from '../priority.ts';
+import { addComment, commentsOf } from '../repo/comments.ts';
+import {
+  deleteIssue,
+  findIssue as findById,
+  insertIssue,
+  listIssues,
+  setIssueStatus,
+  updateIssue,
+} from '../repo/issues.ts';
+import {
+  attachLabel,
+  detachLabel,
+  hasLabel,
+  labelTotals,
+  labelsFor,
+  labelsOf,
+} from '../repo/labels.ts';
 import { searchIssues } from '../search.ts';
-import type { Comment, Issue, Status } from '../types.ts';
+import type { Issue, Status } from '../types.ts';
 import { validateIssuePatch, validateNewIssue } from '../validate.ts';
 import { CliError, UsageError, parseIssueId } from './args.ts';
 import type { Values } from './args.ts';
@@ -63,22 +80,11 @@ function labelName(raw: string): string {
   }
 }
 
-function labelsOf(ctx: Ctx, id: number): string[] {
-  const rows = ctx.db
-    .prepare(
-      'SELECT l.name FROM labels l ' +
-        'JOIN issue_labels il ON il.label_id = l.id ' +
-        'WHERE il.issue_id = ? ORDER BY l.name',
-    )
-    .all(id) as { name: string }[];
-  return rows.map((r) => r.name);
-}
-
 function findIssue(ctx: Ctx, raw: string): Issue {
   const id = parseIssueId(raw);
-  const row = ctx.db.prepare('SELECT * FROM issues WHERE id = ?').get(id);
-  if (!row) throw new CliError(`issue ${id} not found`);
-  return row as Issue;
+  const issue = findById(ctx.db, id);
+  if (!issue) throw new CliError(`issue ${id} not found`);
+  return issue;
 }
 
 interface ListFilters {
@@ -112,19 +118,7 @@ function listFilters(ctx: Ctx): ListFilters {
 // Prints issues as list does: the table, or JSON with their labels.
 function printIssues(ctx: Ctx, issues: Issue[]): void {
   if (ctx.values.json) {
-    const ids = issues.map((i) => i.id);
-    const marksIds = ids.map(() => '?').join(', ');
-    const rows =
-      ids.length === 0
-        ? []
-        : (ctx.db
-            .prepare(
-              'SELECT il.issue_id AS issue_id, l.name AS name ' +
-                'FROM issue_labels il JOIN labels l ON l.id = il.label_id ' +
-                `WHERE il.issue_id IN (${marksIds}) ORDER BY l.name`,
-            )
-            .all(...ids) as { issue_id: number; name: string }[]);
-    const names = groupLabels(rows);
+    const names = labelsFor(ctx.db, issues.map((i) => i.id));
     const items = issues.map((i) => ({ ...i, labels: names.get(i.id) ?? [] }));
     return json(ctx, { issues: items, count: items.length });
   }
@@ -133,26 +127,7 @@ function printIssues(ctx: Ctx, issues: Issue[]): void {
 
 export function list(ctx: Ctx): void {
   const { statuses, limit, only, priority } = listFilters(ctx);
-  const marks = statuses.map(() => '?').join(', ');
-  const onLabel =
-    only === null
-      ? ''
-      : 'AND id IN (SELECT il.issue_id FROM issue_labels il ' +
-        'JOIN labels l ON l.id = il.label_id WHERE l.name = ?) ';
-  const onPriority = priority === null ? '' : 'AND priority = ? ';
-  const issues = ctx.db
-    .prepare(
-      `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
-        onPriority +
-        'ORDER BY updated_at DESC, id DESC LIMIT ?',
-    )
-    .all(
-      ...statuses,
-      ...(only === null ? [] : [only]),
-      ...(priority === null ? [] : [priority]),
-      limit,
-    ) as Issue[];
-  printIssues(ctx, issues);
+  printIssues(ctx, listIssues(ctx.db, { statuses, label: only, priority, limit }));
 }
 
 export function search(ctx: Ctx): void {
@@ -167,10 +142,8 @@ export function search(ctx: Ctx): void {
 
 export function show(ctx: Ctx): void {
   const issue = findIssue(ctx, ctx.args[0] as string);
-  const comments = ctx.db
-    .prepare('SELECT * FROM comments WHERE issue_id = ? ORDER BY id')
-    .all(issue.id) as Comment[];
-  const labels = labelsOf(ctx, issue.id);
+  const comments = commentsOf(ctx.db, issue.id);
+  const labels = labelsOf(ctx.db, issue.id);
   if (ctx.values.json) return json(ctx, { ...issue, labels, comments });
   out(ctx, formatIssue(issue, comments, todayUtc(ctx.io.now()), labels));
 }
@@ -190,27 +163,16 @@ export function create(ctx: Ctx): void {
   if (!checked.ok) throw new UsageError(checked.error);
   const v = checked.value;
   const iso = stamp.toISOString();
-  const closedAt = v.status === 'closed' ? iso : null;
-  const info = ctx.db
-    .prepare(
-      'INSERT INTO issues (title, body, status, priority, due_date, ' +
-        'created_at, updated_at, closed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    )
-    .run(
-      v.title,
-      v.body,
-      v.status,
-      v.priority ?? DEFAULT_PRIORITY,
-      v.due_date,
-      iso,
-      iso,
-      closedAt,
-    );
-  const id = Number(info.lastInsertRowid);
-  if (ctx.values.json) {
-    const row = ctx.db.prepare('SELECT * FROM issues WHERE id = ?').get(id);
-    return json(ctx, row);
-  }
+  const id = insertIssue(ctx.db, {
+    title: v.title,
+    body: v.body,
+    status: v.status,
+    priority: v.priority ?? DEFAULT_PRIORITY,
+    due_date: v.due_date,
+    created_at: iso,
+    closed_at: v.status === 'closed' ? iso : null,
+  });
+  if (ctx.values.json) return json(ctx, findById(ctx.db, id));
   out(ctx, `Created issue #${id}.`);
 }
 
@@ -234,21 +196,15 @@ export function edit(ctx: Ctx): void {
   const next = { ...current, ...checked.value };
   const iso = stamp.toISOString();
   const moved = applyStatus(current, next.status, iso);
-  ctx.db
-    .prepare(
-      'UPDATE issues SET title = ?, body = ?, status = ?, priority = ?, ' +
-        'due_date = ?, closed_at = ?, updated_at = ? WHERE id = ?',
-    )
-    .run(
-      next.title,
-      next.body,
-      moved.status,
-      next.priority,
-      next.due_date,
-      moved.closed_at,
-      iso,
-      current.id,
-    );
+  updateIssue(ctx.db, current.id, {
+    title: next.title,
+    body: next.body,
+    status: moved.status,
+    priority: next.priority,
+    due_date: next.due_date,
+    closed_at: moved.closed_at,
+    updated_at: iso,
+  });
   out(ctx, `Updated issue #${current.id}.`);
 }
 
@@ -258,12 +214,7 @@ function setStatus(ctx: Ctx, target: 'open' | 'closed'): void {
     return out(ctx, `Issue #${current.id} is already ${target}.`);
   }
   const iso = ctx.io.now().toISOString();
-  const moved = applyStatus(current, target, iso);
-  ctx.db
-    .prepare(
-      'UPDATE issues SET status = ?, closed_at = ?, updated_at = ? WHERE id = ?',
-    )
-    .run(moved.status, moved.closed_at, iso, current.id);
+  setIssueStatus(ctx.db, current.id, applyStatus(current, target, iso), iso);
   const verb = target === 'closed' ? 'Closed' : 'Reopened';
   out(ctx, `${verb} issue #${current.id}.`);
 }
@@ -293,17 +244,13 @@ export function comment(ctx: Ctx): void {
     ctx.io.env.SHOAL_USER ||
     osUser() ||
     'anonymous';
-  const iso = ctx.io.now().toISOString();
-  const info = ctx.db
-    .prepare(
-      'INSERT INTO comments (issue_id, author, body, created_at) ' +
-        'VALUES (?, ?, ?, ?)',
-    )
-    .run(issue.id, author, text, iso);
-  ctx.db
-    .prepare('UPDATE issues SET updated_at = ? WHERE id = ?')
-    .run(iso, issue.id);
-  out(ctx, `Added comment #${info.lastInsertRowid} to issue #${issue.id}.`);
+  const id = addComment(ctx.db, {
+    issueId: issue.id,
+    author,
+    body: text,
+    createdAt: ctx.io.now().toISOString(),
+  });
+  out(ctx, `Added comment #${id} to issue #${issue.id}.`);
 }
 
 function labelAdd(ctx: Ctx, args: string[]): void {
@@ -313,36 +260,13 @@ function labelAdd(ctx: Ctx, args: string[]): void {
   const id = parseIssueId(args[0] as string);
   const name = labelName(args[1] as string);
   const issue = findIssue(ctx, String(id));
-  const attached = ctx.db
-    .prepare(
-      'SELECT 1 FROM issue_labels il JOIN labels l ON l.id = il.label_id ' +
-        'WHERE il.issue_id = ? AND l.name = ?',
-    )
-    .get(issue.id, name);
-  if (attached) {
+  if (hasLabel(ctx.db, issue.id, name)) {
     return out(ctx, `Issue #${issue.id} already has label ${name}.`);
   }
-  if (labelsOf(ctx, issue.id).length >= MAX_LABELS) {
+  if (labelsOf(ctx.db, issue.id).length >= MAX_LABELS) {
     throw new CliError(`issue ${issue.id} already has ${MAX_LABELS} labels`);
   }
-  const iso = ctx.io.now().toISOString();
-  ctx.db.transaction(() => {
-    ctx.db
-      .prepare('INSERT OR IGNORE INTO labels (name, created_at) VALUES (?, ?)')
-      .run(name, iso);
-    const row = ctx.db
-      .prepare('SELECT id FROM labels WHERE name = ?')
-      .get(name) as { id: number };
-    ctx.db
-      .prepare(
-        'INSERT INTO issue_labels (issue_id, label_id, created_at) ' +
-          'VALUES (?, ?, ?)',
-      )
-      .run(issue.id, row.id, iso);
-    ctx.db
-      .prepare('UPDATE issues SET updated_at = ? WHERE id = ?')
-      .run(iso, issue.id);
-  })();
+  attachLabel(ctx.db, issue.id, name, ctx.io.now().toISOString());
   out(ctx, `Added label ${name} to issue #${issue.id}.`);
 }
 
@@ -353,20 +277,7 @@ function labelRemove(ctx: Ctx, args: string[]): void {
   const id = parseIssueId(args[0] as string);
   const name = labelName(args[1] as string);
   const issue = findIssue(ctx, String(id));
-  const iso = ctx.io.now().toISOString();
-  const removed = ctx.db.transaction(() => {
-    const info = ctx.db
-      .prepare(
-        'DELETE FROM issue_labels WHERE issue_id = ? AND label_id IN ' +
-          '(SELECT id FROM labels WHERE name = ?)',
-      )
-      .run(issue.id, name);
-    if (info.changes === 0) return false;
-    ctx.db
-      .prepare('UPDATE issues SET updated_at = ? WHERE id = ?')
-      .run(iso, issue.id);
-    return true;
-  })();
+  const removed = detachLabel(ctx.db, issue.id, name, ctx.io.now().toISOString());
   if (!removed) throw new CliError(`issue ${issue.id} has no label ${name}`);
   out(ctx, `Removed label ${name} from issue #${issue.id}.`);
 }
@@ -375,20 +286,14 @@ function labelList(ctx: Ctx, args: string[]): void {
   if (args.length > 1) throw new UsageError('usage: shoal label list [<id>]');
   if (args.length === 1) {
     const issue = findIssue(ctx, args[0] as string);
-    const names = labelsOf(ctx, issue.id);
+    const names = labelsOf(ctx.db, issue.id);
     if (ctx.values.json) return json(ctx, { labels: names });
     if (names.length === 0) {
       return out(ctx, `Issue #${issue.id} has no labels.`);
     }
     return out(ctx, names.join('\n'));
   }
-  const labels = ctx.db
-    .prepare(
-      'SELECT l.name AS name, COUNT(il.issue_id) AS issue_count ' +
-        'FROM labels l LEFT JOIN issue_labels il ON il.label_id = l.id ' +
-        'GROUP BY l.id ORDER BY l.name',
-    )
-    .all() as { name: string; issue_count: number }[];
+  const labels = labelTotals(ctx.db);
   if (ctx.values.json) return json(ctx, { labels, count: labels.length });
   if (labels.length === 0) return out(ctx, 'No labels yet.');
   const width = Math.max(5, ...labels.map((l) => l.name.length));
@@ -409,7 +314,7 @@ export function label(ctx: Ctx): void {
 export function remove(ctx: Ctx): void {
   if (!ctx.values.yes) throw new UsageError('refusing to delete without --yes');
   const issue = findIssue(ctx, ctx.args[0] as string);
-  ctx.db.prepare('DELETE FROM issues WHERE id = ?').run(issue.id);
+  deleteIssue(ctx.db, issue.id);
   out(ctx, `Deleted issue #${issue.id}.`);
 }
 

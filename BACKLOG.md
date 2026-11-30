@@ -99,7 +99,7 @@ Done when:
 
 ## SH-008 Move the SQL out of the handlers into a repository layer
 
-chapter: 8 | difficulty: hard | tier: medium | area: api, web, cli
+chapter: 8 | difficulty: hard | tier: medium | area: api, web, cli | status: done (ch08)
 
 Each route handler, page and command builds its own queries today. Put every
 query behind one module that the API, the web view and the CLI all call. The
