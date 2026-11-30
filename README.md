@@ -176,6 +176,7 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `transcripts/` | Session transcripts that chapters ask you to read |
 | `.claude/settings.json` | The committed Claude Code permission profile |
 | `.claude/skills/` | Project skills: `add-endpoint` and `release-notes` |
+| `.claude/hooks/` | Hooks: block edits to released migrations, format after each edit, run the tests before Claude stops |
 | `.prettierrc.json` | Prettier settings for the code; `.prettierignore` lists what it leaves alone |
 | `.devcontainer/` | The devcontainer for unattended runs and the labs |
 | `labs/` | Hazard labs, run inside the devcontainer with `npm run lab` |

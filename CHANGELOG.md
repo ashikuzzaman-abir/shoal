@@ -4,6 +4,16 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 10 (ch10-start, ch10-end), 2026-11-30
+
+- Three hooks in `.claude/hooks/`, wired in `.claude/settings.json`: a
+  block on changes to released migrations (`protect-applied-migrations`),
+  Prettier after each edit (`format-after-edit`), and the tests before
+  Claude stops, with a loop guard (`tests-on-stop`).
+- Prettier 3.10.1 and its settings; the code was formatted once at the
+  start tag.
+- Lab 2, a hook audit (`labs/hook-audit`), and checkpoint 10.
+
 ## Chapter 9 (ch09-start, ch09-end), 2026-11-30
 
 - Issues have an assignee (SH-009): migration `0006_add_assignee`,

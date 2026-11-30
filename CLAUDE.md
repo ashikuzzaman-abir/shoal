@@ -34,6 +34,7 @@ and a `shoal` CLI over one SQLite file, plus a Python reporting worker in
 - New migrations go in `migrations/`, named `NNNN_snake_case.sql` with the
   next free number across `migrations/` and `migrations/applied/`.
 - Never edit, rename or delete a file in `migrations/applied/`; add a new one.
+  The hook `.claude/hooks/protect-applied-migrations.mjs` now blocks it.
 - The release step is `git mv` from `migrations/` to `migrations/applied/`.
 
 ## Boundaries

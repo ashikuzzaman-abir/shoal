@@ -1,0 +1,4 @@
+{
+  "_note": "Test data for npm run verify:end 10, written to a temporary log. Not measurements.",
+  "entries": [{ "task": "sample: hook run 1", "mode": "delegated", "tier": "medium" }]
+}
