@@ -176,6 +176,8 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `docs/api/openapi.json` | The API description, written by hand; `app/src/openapi.test.ts` keeps it in step with the routes |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |
+| `mcp/` | Shoal's MCP server (`mcp/src/server.ts`) and its contract client |
+| `.mcp.json` | Starts Shoal's MCP server in Claude Code; writes stay off |
 | `.claude/settings.json` | The committed Claude Code permission profile |
 | `.claude/skills/` | Project skills: `add-endpoint` and `release-notes` |
 | `.claude/agents/` | Subagents: `shoal-reviewer`, a read-only reviewer |

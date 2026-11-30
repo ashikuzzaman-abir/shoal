@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "shoal": {
+      "command": "node",
+      "args": ["--import", "tsx", "mcp/src/server.ts"]
+    }
+  }
+}

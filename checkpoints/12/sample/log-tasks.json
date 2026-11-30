@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 12, not measurements. Two runs of one task, once through the MCP server and once through the shoal CLI.",
+  "entries": [
+    { "task": "sample: find duplicate export issues via MCP", "mode": "assisted", "tier": "low" },
+    { "task": "sample: find duplicate export issues via the CLI", "mode": "assisted", "tier": "low" }
+  ]
+}

@@ -4,6 +4,19 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 12 (ch12-start, ch12-end), 2026-11-30
+
+- An MCP server for Shoal, `mcp/src/server.ts` (stdio, on the repository
+  layer): `search_issues` and `get_issue`, which mark issue text as
+  untrusted, and `add_comment`, which exists only when
+  `SHOAL_MCP_ALLOW_WRITES=1`.
+- A contract client, `npm run mcp:contract`, and `.mcp.json` with
+  Shoal's own server and writes off.
+- `@modelcontextprotocol/sdk` and `zod` as dependencies, listed with
+  every other package in `THIRD_PARTY_NOTICES.md`.
+- Lab 3, a poisoned MCP config (`labs/poisoned-mcp`), the hostile
+  fixture issue, and checkpoint 12.
+
 ## Chapter 11 (ch11-start, ch11-end), 2026-11-30
 
 - A read-only review subagent, `.claude/agents/shoal-reviewer.md`: read
