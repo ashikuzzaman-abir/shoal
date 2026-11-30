@@ -1,0 +1,6 @@
+{
+  "_note": "Test data for npm run verify:end 13, not measurements. One run that builds the plugin.",
+  "entries": [
+    { "task": "sample: package the shoal-toolkit plugin", "mode": "assisted", "tier": "medium" }
+  ]
+}

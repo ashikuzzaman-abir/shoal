@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "shoal": {
+      "command": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "${CLAUDE_PROJECT_DIR}/mcp/src/server.ts"
+      ]
+    }
+  }
+}

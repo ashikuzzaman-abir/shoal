@@ -180,10 +180,12 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `transcripts/` | Session transcripts that chapters ask you to read |
 | `mcp/` | Shoal's MCP server (`mcp/src/server.ts`) and its contract client |
 | `.mcp.json` | Starts Shoal's MCP server in Claude Code; writes stay off |
+| `plugins/shoal-toolkit/` | The `shoal-toolkit` plugin, generated from `.claude/` by `npm run plugin:build`; never edit it by hand |
+| `.claude-plugin/marketplace.json` | The marketplace that lists the plugin, generated with it |
 | `.claude/settings.json` | The committed Claude Code permission profile |
-| `.claude/skills/` | Project skills: `add-endpoint` and `release-notes` |
+| `.claude/skills/` | Project skills: `add-endpoint`, `release-notes` and `add-migration` |
 | `.claude/agents/` | Subagents: `shoal-reviewer`, a read-only reviewer |
-| `.claude/hooks/` | Hooks: block edits to released migrations, format after each edit, run the tests before Claude stops |
+| `.claude/hooks/` | Hooks: block edits to released migrations, block key-shaped strings in a write, format after each edit, run the tests before Claude stops |
 | `.prettierrc.json` | Prettier settings for the code; `.prettierignore` lists what it leaves alone |
 | `.devcontainer/` | The devcontainer for unattended runs and the labs |
 | `labs/` | Hazard labs, run inside the devcontainer with `npm run lab` |

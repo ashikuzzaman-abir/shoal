@@ -4,6 +4,20 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 13 (ch13-start, ch13-end), 2026-11-30
+
+- The `shoal-toolkit` plugin in `plugins/shoal-toolkit/`, generated from
+  `.claude/` and `.mcp.json` by `npm run plugin:build` (`scripts/
+  build-plugin.mjs`, with `--check` for drift), and a marketplace,
+  `.claude-plugin/marketplace.json`, that lists it.
+- The format hook finds Prettier in the project first, so it also works
+  from a plugin installed outside the repository.
+- Two scenario cards built: an `add-migration` skill and a
+  `block-secret-writes` hook that refuses key-shaped strings in Edit and
+  Write.
+- The decision worksheet, eight scenario cards, the plugin spec and
+  checkpoint 13.
+
 ## Chapter 12 (ch12-start, ch12-end), 2026-11-30
 
 - An MCP server for Shoal, `mcp/src/server.ts` (stdio, on the repository

@@ -15,7 +15,9 @@
 // macOS and Linux; it has not been run there yet.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { isAbsolute, join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const SELF = 'format-after-edit';
 
@@ -44,11 +46,27 @@ function ruffFormat(file) {
   else if (run.status !== 0) note(`ruff left ${file} as it was`);
 }
 
-async function prettierFormat(file, root) {
-  let prettier;
+// Prettier from the project first: when this script runs from a plugin,
+// it sits in Claude Code's plugin cache, where nothing is installed beside
+// it. Then from beside the script, as when it runs from .claude/hooks/.
+async function loadPrettier(root) {
   try {
-    prettier = await import('prettier');
+    const require = createRequire(join(root, 'package.json'));
+    const mod = await import(pathToFileURL(require.resolve('prettier')).href);
+    return mod.default ?? mod;
   } catch {
+    // not installed in the project; try beside this script
+  }
+  try {
+    return await import('prettier');
+  } catch {
+    return null;
+  }
+}
+
+async function prettierFormat(file, root) {
+  const prettier = await loadPrettier(root);
+  if (prettier === null) {
     note('Prettier is not installed; run npm ci');
     return;
   }

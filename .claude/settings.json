@@ -53,6 +53,17 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/block-secret-writes.mjs"],
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [

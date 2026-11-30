@@ -44,3 +44,5 @@ and a `shoal` CLI over one SQLite file, plus a Python reporting worker in
   security chapters. Do not read, copy or quote them.
 - The server binds to `127.0.0.1:3000` unless `HOST` or `PORT` say otherwise.
 - Do not commit or push unless you are asked to.
+- `plugins/` and `.claude-plugin/` are generated from `.claude/` and
+  `.mcp.json`. Change the source, then run `npm run plugin:build`.

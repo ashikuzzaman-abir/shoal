@@ -1,0 +1,14 @@
+{
+  "name": "shoal",
+  "owner": {
+    "name": "Ashikuzzaman Abir"
+  },
+  "description": "Plugins built from the Shoal repository.",
+  "plugins": [
+    {
+      "name": "shoal-toolkit",
+      "source": "./plugins/shoal-toolkit",
+      "description": "Shoal's skills, review subagent, hooks and MCP server entry, generated from the .claude/ folder of a Shoal clone."
+    }
+  ]
+}
