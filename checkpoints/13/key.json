@@ -1,0 +1,95 @@
+{
+  "_note": "The answer key for docs/scenarios/ch13-cards.md, read by checkpoint 13 (check 6). Decide all eight cards on your worksheet before you read it. 'accepted' lists every mechanism that counts as a match; 'wrong' gives the reason a common other choice fails, from Shoal's own history.",
+  "questions": [
+    "Must it happen every time, whatever the prompt says? A hook.",
+    "Is it knowledge or a procedure needed only for some tasks? A skill.",
+    "Does it need its own context, role or tool set? A subagent.",
+    "Is it an outside system with no good command line, or a client with no shell? An MCP server.",
+    "Would a command Claude can already run do it? A CLI.",
+    "Does someone outside this repository need it, kept in step? A plugin.",
+    "Is it a one-off? A plain prompt.",
+    "Is it knowledge every session needs from the first prompt? CLAUDE.md."
+  ],
+  "cards": [
+    {
+      "card": 1,
+      "title": "The conventions every change follows",
+      "accepted": ["claude-md"],
+      "why": "Every session and every change needs them from the first prompt, and none of them is a single check a script can make at one moment. That is what CLAUDE.md is for: always loaded, short, and about this repository.",
+      "wrong": {
+        "skill": "A skill loads only when its description matches the task. A conventions skill that does not fire leaves the session without them, and 'every change' matches nothing in particular.",
+        "hook": "A hook can refuse an enum after it is written, but it cannot teach UTC handling or where a test goes before the code exists. Hooks enforce one checkable rule; they do not carry knowledge."
+      }
+    },
+    {
+      "card": 2,
+      "title": "Adding a migration",
+      "accepted": ["skill"],
+      "why": "A procedure with a script, needed only when a change touches the schema. A skill loads its steps when the task matches and keeps them out of context otherwise; the bundled script finds the next number.",
+      "wrong": {
+        "claude-md": "Five steps and a numbering rule in CLAUDE.md are read in every session, including the many that never touch the schema, and long memory files are followed less reliably.",
+        "hook": "The never-edit half is already a hook (Chapter 10). The rest is a procedure, and a hook cannot tell Claude what to do next, only refuse what it did."
+      }
+    },
+    {
+      "card": 3,
+      "title": "A second opinion on a finished change",
+      "accepted": ["subagent"],
+      "why": "The value is a fresh context that has not seen the work, a fixed role and a tool set that cannot edit. Those three are exactly what a subagent definition gives (Chapter 11).",
+      "wrong": {
+        "skill": "A review skill runs in the same context that wrote the change, with the same tools, so it reviews its own reasoning and can 'fix' what it finds.",
+        "prompt": "Asking for a review in the same session works once, but the role, the format and the read-only tool list are lost the next time."
+      }
+    },
+    {
+      "card": 4,
+      "title": "Read an issue while fixing it",
+      "accepted": ["cli"],
+      "why": "Claude Code in this repository can already run shoal show 42 --json and read the result. A command that exists and prints JSON costs nothing to connect and nothing in context until it is used.",
+      "wrong": {
+        "mcp": "Chapter 12's server does this too, but for a session that has a shell and the CLI, it adds a process, tool definitions and a config to vet, for a result the CLI already prints.",
+        "skill": "There is nothing to teach beyond one command; a skill around it adds a description to the listing and no capability."
+      }
+    },
+    {
+      "card": 5,
+      "title": "A key must never land in a file",
+      "accepted": ["hook"],
+      "why": "It must hold on every write, whatever the prompt or the model decides. Only a hook runs every time: a PreToolUse hook on Edit and Write can read the content and refuse it before the file changes.",
+      "wrong": {
+        "claude-md": "A line that says 'never write keys' is advice the model weighs against the task. That is why Chapter 10 turned the never-edit rule for migrations from a CLAUDE.md line into a hook.",
+        "subagent": "A reviewer finds the key after it is written, and only when someone asks for a review."
+      }
+    },
+    {
+      "card": 6,
+      "title": "Search issues from a client with no shell",
+      "accepted": ["mcp"],
+      "why": "The client cannot run the CLI, so a command is not an option. An MCP server gives it a small, typed, read-only view of the tracker, which is the case Chapter 12 says earns a server.",
+      "wrong": {
+        "cli": "The CLI is the right first answer whenever there is a shell. Here there is none, so nothing can run it.",
+        "plugin": "A plugin can carry the server, but the need is the server; packaging comes after, if anyone else needs it."
+      }
+    },
+    {
+      "card": 7,
+      "title": "Rename one function once",
+      "accepted": ["prompt"],
+      "why": "It happens once, in one sitting, and the tests show whether it worked. Anything more permanent would be loaded, listed or run long after the rename is done.",
+      "wrong": {
+        "skill": "A rename skill is written once and used once; afterwards its description sits in every session's listing for nothing.",
+        "hook": "There is nothing to enforce: the rename is not a rule that must keep holding."
+      }
+    },
+    {
+      "card": 8,
+      "title": "The toolkit for a second team",
+      "accepted": ["plugin"],
+      "why": "Someone outside this repository needs the skills, the reviewer, the hooks and the server, and needs them to stay in step with Shoal. A plugin is the unit that installs in one step, carries a version and updates from a marketplace.",
+      "wrong": {
+        "claude-md": "Copying instructions into their CLAUDE.md carries none of the hooks, agents or scripts, and drifts the day either side changes.",
+        "skill": "A skill is one part of the toolkit. Sharing parts one by one loses the hooks and the server and leaves no version to update."
+      }
+    }
+  ]
+}

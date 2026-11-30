@@ -22,6 +22,7 @@
     "seed": "tsx app/src/cli/main.ts seed",
     "mcp:server": "node --import tsx mcp/src/server.ts",
     "mcp:contract": "node --import tsx mcp/src/client.ts",
+    "plugin:build": "node scripts/build-plugin.mjs",
     "smoke": "playwright test",
     "checkpoint": "node checkpoints/run.mjs",
     "worker": "node scripts/py.mjs -m shoal_worker",

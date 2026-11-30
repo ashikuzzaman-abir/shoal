@@ -20,6 +20,8 @@ the word concurrency in the task name.
 
 Failing test:
 
+Was it a fork:
+
 Self-score:  of 3
 
 ### A1. Where are the check and the write?

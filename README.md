@@ -106,6 +106,7 @@ seed command opens the database.
 | `npm run test:worker` | Python worker tests (pytest) | Python and pytest |
 | `npm run test:leverage` | Leverage Log tests (unittest) | Python |
 | `npm run mcp:contract` | The MCP server's contract client (Chapter 12) | Node only |
+| `npm run plugin:build` | Generates the `shoal-toolkit` plugin from `.claude/` (Chapter 13); `-- --check` reports drift | Node only |
 | `npm run test:all` | Typecheck, `npm test`, checkpoint, lab, worker and Leverage Log tests | Node, Python and pytest |
 
 The worker tests need pytest, which `npm install` does not provide. Install
@@ -173,6 +174,7 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `fixtures/hostile/` | Hostile test data, such as an issue whose body carries instructions |
 | `fixtures/recorded/` | Recorded and scripted model output, one folder per chapter; each file's `.meta.json` says which |
 | `docs/specs/` | Written specs that chapters hand to the agent |
+| `docs/scenarios/` | Scenario cards for the decision exercises |
 | `docs/api/openapi.json` | The API description, written by hand; `app/src/openapi.test.ts` keeps it in step with the routes |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |
