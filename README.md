@@ -119,6 +119,7 @@ seed command opens the database.
 | `npm run test:leverage` | Leverage Log tests (unittest) | Python |
 | `npm run mcp:contract` | The MCP server's contract client (Chapter 12) | Node only |
 | `npm run plugin:build` | Generates the `shoal-toolkit` plugin from `.claude/` (Chapter 13); `-- --check` reports drift | Node only |
+| `npm run audit` | The nightly audit (Chapter 15): one headless Claude Code run, report in `audit/reports/`; `-- --print-command` and `-- --replay FILE` need no key | Node, Claude Code and an API key (not for the two test options) |
 | `npm run test:all` | Typecheck, `npm test`, checkpoint, lab, worker and Leverage Log tests | Node, Python and pytest |
 
 The worker tests need pytest, which `npm install` does not provide. Install

@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "task": "headless audit script",
+      "mode": "assisted",
+      "tier": "medium",
+      "estimate": 45,
+      "cost_file": "fixtures/recorded/ch15/audit-ok.json"
+    }
+  ]
+}

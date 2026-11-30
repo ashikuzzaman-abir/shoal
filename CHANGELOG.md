@@ -4,6 +4,23 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 15 (ch15-start, ch15-end), 2026-12-01
+
+- The nightly audit, `npm run audit` (`scripts/audit.mjs`): one headless
+  Claude Code run with `Read`, `Grep` and `Glob` only, `dontAsk`, a JSON
+  schema for the answer, a turn cap of 12, a budget cap of USD 0.25 and
+  the model from `config/models.json`. It writes
+  `audit/reports/<date>.json` and exits 0, 1 (a high finding) or 2 (no
+  report). `--print-command`, `--replay FILE` and `--date D` test it
+  without a model.
+- Two workflows: `claude-review.yml` (tests, then the `shoal-reviewer`
+  agent through `anthropics/claude-code-action`, pinned, with read-only
+  contents, no shell or edit tool and a turn cap) and `nightly-audit.yml`
+  (the audit, with the report uploaded). Both run Claude only when the
+  repository variable `SHOAL_CLAUDE` is `on`.
+- The spec, schemas, recordings, hostile patch, injection worksheet and
+  checkpoint 15 with its workflow linter; `ajv` 8.20.0 (MIT).
+
 ## Chapter 14 (ch14-start, ch14-end), 2026-11-30
 
 - Due-date reminders (SH-010): migration `0007_create_reminders`,
