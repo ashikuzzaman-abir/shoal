@@ -13,6 +13,7 @@ pinned in `package.json` and locked in `package-lock.json`.
 | `better-sqlite3` | 13.2.0 | MIT | the SQLite database |
 | `@modelcontextprotocol/sdk` | 1.32.2 | MIT | the MCP server and the contract client (Chapter 12) |
 | `zod` | 4.6.7 | MIT | the MCP tools' input schemas (Chapter 12) |
+| `ajv` | 8.20.0 | MIT | validating the audit report against its JSON schema (Chapter 15) |
 
 ## Development dependencies
 

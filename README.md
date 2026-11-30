@@ -188,6 +188,8 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `docs/specs/` | Written specs that chapters hand to the agent |
 | `docs/scenarios/` | Scenario cards for the decision exercises |
 | `review-drill/` | Chapter 14's review drill: four pull requests prepared as patches, never merged |
+| `audit/` | Chapter 15's nightly audit: its prompt, the answer and report schemas; reports go in `audit/reports/` (ignored) |
+| `config/models.json` | The one file that names a model (Chapter 15) |
 | `docs/api/openapi.json` | The API description, written by hand; `app/src/openapi.test.ts` keeps it in step with the routes |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |

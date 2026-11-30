@@ -1,0 +1,133 @@
+{
+  "duration_api_ms": 51809,
+  "stop_reason": "tool_use",
+  "session_id": "aa38d2a5-f944-43c2-b0bf-5626932b524a",
+  "total_cost_usd": 0.007608884999999999,
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 13957,
+    "cache_read_input_tokens": 37016,
+    "output_tokens": 10985,
+    "output_tokens_details": {
+      "thinking_tokens": 8907
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13957
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8672,
+        "cache_read_input_tokens": 12390,
+        "cache_creation_input_tokens": 1567,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 1567,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 10985,
+      "cacheReadInputTokens": 37016,
+      "cacheCreationInputTokens": 13957,
+      "webSearchRequests": 0,
+      "costUSD": 0.007608884999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 8907,
+      "cacheCreationEphemeral5mInputTokens": 13957,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"findings\":[{\"id\":\"A1\",\"severity\":\"high\",\"file\":\"app/src/routes/issues.ts\",\"line\":146,\"summary\":\"PATCH reads the issue at line 141, awaits the request body at line 143, then builds `next` from the pre-await snapshot, so a concurrent edit to title, body, priority or due_date is silently overwritten by stale values.\"},{\"id\":\"A2\",\"severity\":\"medium\",\"file\":\"app/src/routes/comments.ts\",\"line\":18,\"summary\":\"POST /:id/comments calls `c.req.json()` with no try/catch and no shape check, so malformed JSON, a `null` body or a missing author/body surfaces as an uncaught error and a generic 500 rather than an HttpError 400.\"},{\"id\":\"A3\",\"severity\":\"low\",\"file\":\"app/src/routes/comments.ts\",\"line\":21,\"summary\":\"POST /:id/comments never checks that the issue exists (unlike the GET on line 13) and passes the raw, unparsed id string straight to addComment.\"},{\"id\":\"A4\",\"severity\":\"low\",\"file\":\"app/src/routes/issues.ts\",\"line\":73,\"summary\":\"The limit and offset checks (and the status-filter error on line 67) return the `{ error: string }` shape with c.json, while the label and priority errors in the same handler use HttpError; the file does not show whether these are new, so it is unclear whether they break the rule.\"}]}",
+  "structured_output": {
+    "findings": [
+      {
+        "id": "A1",
+        "severity": "high",
+        "file": "app/src/routes/issues.ts",
+        "line": 146,
+        "summary": "PATCH reads the issue at line 141, awaits the request body at line 143, then builds `next` from the pre-await snapshot, so a concurrent edit to title, body, priority or due_date is silently overwritten by stale values."
+      },
+      {
+        "id": "A2",
+        "severity": "medium",
+        "file": "app/src/routes/comments.ts",
+        "line": 18,
+        "summary": "POST /:id/comments calls `c.req.json()` with no try/catch and no shape check, so malformed JSON, a `null` body or a missing author/body surfaces as an uncaught error and a generic 500 rather than an HttpError 400."
+      },
+      {
+        "id": "A3",
+        "severity": "low",
+        "file": "app/src/routes/comments.ts",
+        "line": 21,
+        "summary": "POST /:id/comments never checks that the issue exists (unlike the GET on line 13) and passes the raw, unparsed id string straight to addComment."
+      },
+      {
+        "id": "A4",
+        "severity": "low",
+        "file": "app/src/routes/issues.ts",
+        "line": 73,
+        "summary": "The limit and offset checks (and the status-filter error on line 67) return the `{ error: string }` shape with c.json, while the label and priority errors in the same handler use HttpError; the file does not show whether these are new, so it is unclear whether they break the rule."
+      }
+    ]
+  },
+  "ttft_ms": 1143,
+  "type": "result",
+  "duration_ms": 52215,
+  "uuid": "16393768-af06-4a23-afcc-f8337ec2cadd",
+  "ttft_stream_ms": 997,
+  "time_to_request_ms": 314,
+  "first_content_frame_ms": 997,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

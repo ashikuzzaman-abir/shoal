@@ -1,0 +1,10 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-11-30",
+  "tool": "claude -p",
+  "version": "2.1.332",
+  "command": "the same argument list with --max-turns 2 in place of 12",
+  "total_cost_usd": 0.000243745,
+  "notes": "A real run cut short by the turn cap: subtype error_max_turns, is_error true, no structured_output. Claude Code exited 1 and still printed this result object on stdout. Saved as printed, re-indented."
+}

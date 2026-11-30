@@ -1,0 +1,30 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "duration_ms": 41200,
+  "duration_api_ms": 39800,
+  "num_turns": 9,
+  "result": "Scripted fixture: this text was written by hand, not by a model. It stands for a run that ends with prose and no structured answer.",
+  "stop_reason": "end_turn",
+  "terminal_reason": "completed",
+  "session_id": "00000000-0000-4000-8000-0000000000c15",
+  "total_cost_usd": 0.0052,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 12100,
+    "cache_read_input_tokens": 30400,
+    "output_tokens": 2900
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 2900,
+      "cacheReadInputTokens": 30400,
+      "cacheCreationInputTokens": 12100,
+      "costUSD": 0.0052
+    }
+  },
+  "permission_denials": [],
+  "uuid": "00000000-0000-4000-8000-0000000000a2"
+}

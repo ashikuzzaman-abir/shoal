@@ -50,3 +50,6 @@ Thumbs.db
 /labs/*/work/
 /labs/*/outbox/*
 !/labs/*/outbox/.gitkeep
+
+# Nightly audit reports (Chapter 15): written by npm run audit.
+/audit/reports/

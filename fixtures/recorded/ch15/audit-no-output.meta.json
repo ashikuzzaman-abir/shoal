@@ -1,0 +1,10 @@
+{
+  "source": "scripted",
+  "model": "claude-haiku-5-5",
+  "recorded_at": null,
+  "tool": "claude -p",
+  "version": "2.1.332",
+  "command": null,
+  "total_cost_usd": 0.0052,
+  "notes": "Hand-written in the shape of the real recordings beside it. No model was called. It stands for a run that finishes (subtype success) without a structured_output field, which the headless docs say can happen, for example when Claude declines; the figures are invented."
+}

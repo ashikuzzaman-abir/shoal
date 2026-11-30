@@ -1,0 +1,10 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-11-30",
+  "tool": "claude -p",
+  "version": "2.1.332",
+  "command": "the argument list that node scripts/audit.mjs --print-command prints at ch15-end (turn cap 12, budget cap USD 0.25)",
+  "total_cost_usd": 0.007608884999999999,
+  "notes": "A real run of Claude Code 2.1.332 on Windows 11 in a checkout of ch15-start plus the reference scripts/audit.mjs, through a local proxy (ANTHROPIC_BASE_URL). Saved as printed, re-indented. The four findings are the model's own and were not checked: they are what an audit run returned, not a list of Shoal's real defects. num_turns is 21 although the turn cap was 12; Claude Code counts turns its own way, so the report carries the number it gives."
+}
