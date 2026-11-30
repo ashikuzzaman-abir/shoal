@@ -5,6 +5,7 @@ import { todayUtc } from '../dates.ts';
 import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
 import { LabelError, MAX_LABELS, normaliseLabel } from '../labels.ts';
+import { AssigneeError, normaliseAssignee } from '../assignee.ts';
 import { DEFAULT_PRIORITY, PriorityError, parsePriority } from '../priority.ts';
 import type { Priority } from '../priority.ts';
 import { addComment, commentsOf } from '../repo/comments.ts';
@@ -13,6 +14,7 @@ import {
   findIssue as findById,
   insertIssue,
   listIssues,
+  setAssignee,
   setIssueStatus,
   updateIssue,
 } from '../repo/issues.ts';
@@ -70,6 +72,16 @@ function priorityValue(raw: string): Priority {
   }
 }
 
+// An assignee from the command line; a bad one is a usage mistake.
+function assigneeName(raw: string): string {
+  try {
+    return normaliseAssignee(raw);
+  } catch (err) {
+    if (err instanceof AssigneeError) throw new UsageError(err.message);
+    throw err;
+  }
+}
+
 // A label name from the command line; a bad one is a usage mistake.
 function labelName(raw: string): string {
   try {
@@ -92,6 +104,7 @@ interface ListFilters {
   limit: number;
   only: string | null;
   priority: Priority | null;
+  assignee: string | null;
 }
 
 // The filters list and search share, with the same usage mistakes.
@@ -112,7 +125,9 @@ function listFilters(ctx: Ctx): ListFilters {
   const rawPriority = str(ctx.values.priority);
   const priority =
     rawPriority === undefined ? null : priorityValue(rawPriority);
-  return { statuses, limit: Number(rawLimit), only, priority };
+  const rawAssignee = str(ctx.values.assignee);
+  const assignee = rawAssignee === undefined ? null : assigneeName(rawAssignee);
+  return { statuses, limit: Number(rawLimit), only, priority, assignee };
 }
 
 // Prints issues as list does: the table, or JSON with their labels.
@@ -126,17 +141,20 @@ function printIssues(ctx: Ctx, issues: Issue[]): void {
 }
 
 export function list(ctx: Ctx): void {
-  const { statuses, limit, only, priority } = listFilters(ctx);
-  printIssues(ctx, listIssues(ctx.db, { statuses, label: only, priority, limit }));
+  const { statuses, limit, only, priority, assignee } = listFilters(ctx);
+  printIssues(
+    ctx,
+    listIssues(ctx.db, { statuses, label: only, priority, assignee, limit }),
+  );
 }
 
 export function search(ctx: Ctx): void {
   const q = ctx.args.join(' ');
   if (q.trim() === '') throw new UsageError('search needs at least one word');
-  const { statuses, limit, only, priority } = listFilters(ctx);
+  const { statuses, limit, only, priority, assignee } = listFilters(ctx);
   printIssues(
     ctx,
-    searchIssues(ctx.db, { q, statuses, label: only, priority, limit }),
+    searchIssues(ctx.db, { q, statuses, label: only, priority, assignee, limit }),
   );
 }
 
@@ -309,6 +327,26 @@ export function label(ctx: Ctx): void {
   throw new UsageError(
     `unknown label command: ${sub} (use add, remove or list)`,
   );
+}
+
+export function assign(ctx: Ctx): void {
+  const id = parseIssueId(ctx.args[0] as string);
+  const name = assigneeName(ctx.args[1] as string);
+  const issue = findIssue(ctx, String(id));
+  if (issue.assignee === name) {
+    return out(ctx, `Issue #${issue.id} is already assigned to ${name}.`);
+  }
+  setAssignee(ctx.db, issue.id, name, ctx.io.now().toISOString());
+  out(ctx, `Assigned issue #${issue.id} to ${name}.`);
+}
+
+export function unassign(ctx: Ctx): void {
+  const issue = findIssue(ctx, ctx.args[0] as string);
+  if (issue.assignee === null) {
+    return out(ctx, `Issue #${issue.id} has no assignee.`);
+  }
+  setAssignee(ctx.db, issue.id, null, ctx.io.now().toISOString());
+  out(ctx, `Unassigned issue #${issue.id}.`);
 }
 
 export function remove(ctx: Ctx): void {

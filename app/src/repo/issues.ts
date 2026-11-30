@@ -9,6 +9,7 @@ export interface ListFilter {
   statuses: readonly Status[];
   label?: string | null;
   priority?: Priority | null;
+  assignee?: string | null;
   limit: number;
   offset?: number;
 }
@@ -51,20 +52,23 @@ export function issueExists(db: Database, id: number): boolean {
 
 // Most recently updated first, as every list in Shoal shows them.
 export function listIssues(db: Database, filter: ListFilter): Issue[] {
-  const { statuses, label = null, priority = null } = filter;
+  const { statuses, label = null, priority = null, assignee = null } = filter;
   const marks = statuses.map(() => '?').join(', ');
   const onLabel = label === null ? '' : `AND id IN (${ON_LABEL}) `;
   const onPriority = priority === null ? '' : 'AND priority = ? ';
+  const onAssignee = assignee === null ? '' : 'AND assignee = ? ';
   return db
     .prepare(
       `SELECT * FROM issues WHERE status IN (${marks}) ${onLabel}` +
         onPriority +
+        onAssignee +
         'ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?',
     )
     .all(
       ...statuses,
       ...(label === null ? [] : [label]),
       ...(priority === null ? [] : [priority]),
+      ...(assignee === null ? [] : [assignee]),
       filter.limit,
       filter.offset ?? 0,
     ) as Issue[];
@@ -115,6 +119,20 @@ export function setIssueStatus(
   db.prepare(
     'UPDATE issues SET status = ?, closed_at = ?, updated_at = ? WHERE id = ?',
   ).run(moved.status, moved.closed_at, updatedAt, id);
+}
+
+// Sets or clears (null) the assignee, and marks the issue as changed.
+export function setAssignee(
+  db: Database,
+  id: number,
+  assignee: string | null,
+  updatedAt: string,
+): void {
+  db.prepare('UPDATE issues SET assignee = ?, updated_at = ? WHERE id = ?').run(
+    assignee,
+    updatedAt,
+    id,
+  );
 }
 
 // Marks an issue as changed, after a comment or a label. `id` is passed

@@ -38,11 +38,12 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'List issues (default: open and in_progress)',
     usage:
       'shoal list [--status FILTER] [--label NAME] [--priority P] ' +
-      '[--limit N] [--json] [--db PATH]',
+      '[--assignee NAME] [--limit N] [--json] [--db PATH]',
     options: {
       status: TEXT,
       label: TEXT,
       priority: TEXT,
+      assignee: TEXT,
       limit: TEXT,
       json: JSON_FLAG,
       db: DB,
@@ -55,11 +56,12 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'Find issues by the words in their title or body',
     usage:
       'shoal search <words...> [--status FILTER] [--label NAME] ' +
-      '[--priority P] [--limit N] [--json] [--db PATH]',
+      '[--priority P] [--assignee NAME] [--limit N] [--json] [--db PATH]',
     options: {
       status: TEXT,
       label: TEXT,
       priority: TEXT,
+      assignee: TEXT,
       limit: TEXT,
       json: JSON_FLAG,
       db: DB,
@@ -142,6 +144,22 @@ export const COMMANDS: CommandSpec[] = [
     options: { json: JSON_FLAG, db: DB },
     min: 1,
     max: 3,
+  },
+  {
+    name: 'assign',
+    summary: 'Name the person responsible for an issue',
+    usage: 'shoal assign <id> <name> [--db PATH]',
+    options: { db: DB },
+    min: 2,
+    max: 2,
+  },
+  {
+    name: 'unassign',
+    summary: 'Clear the assignee of an issue',
+    usage: 'shoal unassign <id> [--db PATH]',
+    options: { db: DB },
+    min: 1,
+    max: 1,
   },
   {
     name: 'delete',

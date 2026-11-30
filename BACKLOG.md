@@ -112,7 +112,7 @@ Done when:
 
 ## SH-009 Add an assignee to issues
 
-chapter: 9 | difficulty: moderate | tier: medium | area: api, cli, web, migration
+chapter: 9 | difficulty: moderate | tier: medium | area: api, cli, web, migration | status: done (ch09)
 
 Each issue should name one person responsible for it, or nobody. The assignee is
 a short name, set and cleared through an endpoint of its own that follows the
@@ -255,7 +255,7 @@ Done when:
 
 ## SH-020 Add a changelog with one entry per tag
 
-chapter: any | difficulty: easy | tier: low | area: docs
+chapter: any | difficulty: easy | tier: low | area: docs | status: done (ch09)
 
 Readers want to know what changed between tags. Create a changelog file with one
 short entry for each tag, newest first, using the same dates as the tags. Keep

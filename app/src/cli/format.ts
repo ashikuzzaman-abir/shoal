@@ -43,6 +43,7 @@ export function formatIssue(
     `#${issue.id} ${issue.title}`,
     `Status:  ${issue.status}`,
     `Priority: ${issue.priority}`,
+    `Assignee: ${issue.assignee ?? 'none'}`,
     issue.due_date
       ? `Due:     ${issue.due_date} (${formatDueLabel(issue.due_date, today)})`
       : 'Due:     none',

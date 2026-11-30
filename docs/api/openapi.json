@@ -44,6 +44,12 @@
             "schema": { "$ref": "#/components/schemas/Priority" }
           },
           {
+            "name": "assignee",
+            "in": "query",
+            "description": "One assignee name, normalised",
+            "schema": { "type": "string" }
+          },
+          {
             "name": "q",
             "in": "query",
             "description": "Words to search for in titles and bodies",
@@ -203,6 +209,36 @@
         }
       }
     },
+    "/api/issues/{id}/assignee": {
+      "parameters": [{ "$ref": "#/components/parameters/IssueId" }],
+      "put": {
+        "summary": "Set the person responsible for an issue",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "assignee": { "type": "string" } },
+                "required": ["assignee"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/OneIssue" },
+          "400": { "$ref": "#/components/responses/CodedBadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "summary": "Clear the assignee of an issue",
+        "responses": {
+          "200": { "$ref": "#/components/responses/OneIssue" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/api/labels": {
       "get": {
         "summary": "Every label with its issue count, sorted by name",
@@ -331,6 +367,14 @@
           }
         }
       },
+      "CodedBadRequest": {
+        "description": "A bad request, in the coded error shape",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/CodedError" }
+          }
+        }
+      },
       "NotFound": {
         "description": "No such issue",
         "content": {
@@ -353,6 +397,11 @@
           "body": { "type": "string" },
           "status": { "$ref": "#/components/schemas/Status" },
           "priority": { "$ref": "#/components/schemas/Priority" },
+          "assignee": {
+            "description": "Normalised name, or null for nobody",
+            "type": ["string", "null"],
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,39}$"
+          },
           "due_date": {
             "oneOf": [{ "$ref": "#/components/schemas/Date" }, { "type": "null" }]
           },
@@ -369,6 +418,7 @@
           "body",
           "status",
           "priority",
+          "assignee",
           "due_date",
           "created_at",
           "updated_at",

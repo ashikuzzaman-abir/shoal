@@ -21,6 +21,7 @@ import { applyStatus } from '../status.ts';
 import { StatusFilterError, parseStatusFilter } from '../status-filter.ts';
 import type { Issue, LabelledIssue } from '../types.ts';
 import { validateIssuePatch, validateNewIssue } from '../validate.ts';
+import { checkedAssignee } from './assignee.ts';
 
 function parseId(raw: string): number {
   if (!/^[1-9]\d*$/.test(raw)) throw new NotFoundError(`issue ${raw} not found`);
@@ -95,8 +96,10 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
         throw err;
       }
     }
+    const rawAssignee = c.req.query('assignee');
+    const assignee = rawAssignee === undefined ? null : checkedAssignee(rawAssignee);
     const q = c.req.query('q') ?? '';
-    const filter = { statuses, label, priority, limit, offset };
+    const filter = { statuses, label, priority, assignee, limit, offset };
     const found =
       q.trim() !== '' ? searchIssues(db, { q, ...filter }) : listIssues(db, filter);
     const names = labelsFor(db, found.map((i) => i.id));

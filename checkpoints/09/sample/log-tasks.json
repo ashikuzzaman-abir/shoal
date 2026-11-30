@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 09, written to a temporary log. Not measurements.",
+  "entries": [
+    { "task": "sample: assignee run 1, with the add-endpoint skill", "mode": "delegated", "tier": "medium" },
+    { "task": "sample: assignee run 2, without the skill", "mode": "delegated", "tier": "medium" }
+  ]
+}

@@ -175,12 +175,14 @@ lab's `README.md` says what it contains and how to work through it.
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |
 | `.claude/settings.json` | The committed Claude Code permission profile |
+| `.claude/skills/` | Project skills: `add-endpoint` and `release-notes` |
 | `.devcontainer/` | The devcontainer for unattended runs and the labs |
 | `labs/` | Hazard labs, run inside the devcontainer with `npm run lab` |
 | `worksheets/` | Templates for a chapter's checkpoint; fill in a copy in `worksheets/local/`, which Git ignores |
 | `scripts/` | Cross-platform helpers used by the npm scripts |
 | `data/` | Default location of `shoal.db` (ignored by git) |
 | `BACKLOG.md` | Practice tasks, each tagged by chapter, difficulty and risk |
+| `CHANGELOG.md` | What changed at each chapter's tags, newest first |
 | `CLAUDE.md` | Instructions for Claude Code working in this repository |
 
 ## About the fake secrets

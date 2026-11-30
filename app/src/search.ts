@@ -17,6 +17,7 @@ export interface SearchOptions {
   statuses: readonly Status[];
   label?: string | null;
   priority?: Priority | null;
+  assignee?: string | null;
   limit?: number;
   offset?: number;
 }
@@ -58,6 +59,7 @@ export function searchIssues(db: Database, options: SearchOptions): Issue[] {
     statuses: options.statuses,
     label: options.label ?? null,
     priority: options.priority ?? null,
+    assignee: options.assignee ?? null,
     limit: options.limit ?? 50,
     offset: options.offset ?? 0,
   });

@@ -14,15 +14,17 @@ export interface MatchQuery {
   statuses: readonly Status[];
   label: string | null;
   priority: Priority | null;
+  assignee: string | null;
   limit: number;
   offset: number;
 }
 
 export function matchIssues(db: Database, query: MatchQuery): Issue[] {
-  const { statuses, label, priority } = query;
+  const { statuses, label, priority, assignee } = query;
   const marks = statuses.map(() => '?').join(', ');
   const onLabel = label === null ? '' : `AND issues.id IN (${ON_LABEL}) `;
   const onPriority = priority === null ? '' : 'AND issues.priority = ? ';
+  const onAssignee = assignee === null ? '' : 'AND issues.assignee = ? ';
   const rows = db
     .prepare(
       'SELECT issues.*, issues.id IN (SELECT rowid FROM issues_fts ' +
@@ -31,6 +33,7 @@ export function matchIssues(db: Database, query: MatchQuery): Issue[] {
         `WHERE issues_fts MATCH ? AND issues.status IN (${marks}) ` +
         onLabel +
         onPriority +
+        onAssignee +
         'ORDER BY in_title DESC, bm25(issues_fts), issues.id ' +
         'LIMIT ? OFFSET ?',
     )
@@ -40,6 +43,7 @@ export function matchIssues(db: Database, query: MatchQuery): Issue[] {
       ...statuses,
       ...(label === null ? [] : [label]),
       ...(priority === null ? [] : [priority]),
+      ...(assignee === null ? [] : [assignee]),
       query.limit,
       query.offset,
     ) as (Issue & { in_title?: number })[];

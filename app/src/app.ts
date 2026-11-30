@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { Database } from './db.ts';
 import { HttpError } from './errors.ts';
+import { assigneeRoutes } from './routes/assignee.ts';
 import { commentRoutes } from './routes/comments.ts';
 import { healthRoutes } from './routes/health.ts';
 import { issueRoutes } from './routes/issues.ts';
@@ -20,6 +21,7 @@ export function createApp({ db, now = () => new Date() }: AppOptions): Hono {
   app.route('/api/issues', issueRoutes(db, now));
   app.route('/api/issues', commentRoutes(db, now));
   app.route('/api', labelRoutes(db, now));
+  app.route('/api', assigneeRoutes(db, now));
   app.route('/', webRoutes(db, now));
 
   app.notFound((c) => {

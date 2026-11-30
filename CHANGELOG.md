@@ -1,0 +1,67 @@
+# Changelog
+
+What changed in Shoal at each chapter's tags, newest first. A chapter's
+start tag holds what the reader begins with (specs, checkpoint, worksheet);
+its end tag holds the finished work. Dates are the tags' commit dates.
+
+## Chapter 9 (ch09-start, ch09-end), 2026-11-30
+
+- Issues have an assignee (SH-009): migration `0006_add_assignee`,
+  `PUT` and `DELETE /api/issues/:id/assignee`, an `assignee` filter on the
+  list and search, `shoal assign` and `shoal unassign`, and the name on
+  both web pages.
+- `docs/api/openapi.json` describes the API, and `app/src/openapi.test.ts`
+  keeps it in step with the routes.
+- Two project skills: `add-endpoint` (the route pattern, a checklist and a
+  skeleton script) and `release-notes` (the commits since a tag, for an
+  entry like this one).
+- This changelog (SH-020), and checkpoint 09.
+
+## Chapter 8 (ch08-start, ch08-end), 2026-11-30
+
+- Every SQL statement now lives in `app/src/repo/`; the API, the web view
+  and the CLI call it, with no change in behaviour.
+- The web list counts comments in one query.
+- Leverage Log 0.2.0 records what a session cost; checkpoint 08.
+
+## Chapter 7 (ch07-start, ch07-end), 2026-11-30
+
+- Full-text search over titles and bodies (SH-007): migration
+  `0005_create_search`, `?q=` on the API, `shoal search` and a search box
+  on the web list.
+- Checkpoint 07, with a mutation drill (`--mutate`).
+
+## Chapter 6 (ch06-start, ch06-end), 2026-11-30
+
+- A committed permission profile, `.claude/settings.json`, and a
+  devcontainer for unattended runs and the labs.
+- The first hazard lab, and checkpoint 06.
+
+## Chapter 5 (ch05-start, ch05-end), 2026-11-30
+
+- Issue priority (low, normal, high, urgent): migration
+  `0004_add_priority`, the field on every surface, and a list filter.
+- A rewritten `CLAUDE.md`, shared checkpoint guards, and checkpoint 05.
+
+## Chapter 4 (ch04-start, ch04-end), 2026-11-29
+
+- Labels for issues: migration `0003_create_labels`, the label API, the
+  `shoal label` commands and label links in the web view.
+- Checkpoint 04. After the end tag, the README's quick start clones only
+  the start tag.
+
+## Chapter 3 (ch03-start, ch03-end), 2026-11-29
+
+- Checkpoint 03 and the delegation worksheet. No change to Shoal's code,
+  so both tags name the same commit.
+
+## Chapter 2 (ch02-start, ch02-end), 2026-11-29
+
+- Checkpoint 02, the phase-labelling worksheet and a session transcript
+  to read. The checkpoint runner can report SKIP (exit code 3).
+
+## Chapter 1 (ch01-start, ch01-end), 2026-11-29
+
+- The first state of Shoal: the API, the web view, the CLI, the Python
+  worker, the Leverage Log, the fixtures and checkpoint 01.
+- The end tag fixes the two bugs behind the tests that fail at the start.

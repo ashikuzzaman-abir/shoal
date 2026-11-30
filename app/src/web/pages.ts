@@ -187,6 +187,9 @@ export function webRoutes(db: Database, now: () => Date): Hono {
 <p>
   ${statusTag(issue.status)}
   <span>Priority: ${priorityTag(issue.priority)}</span>
+  <span>Assignee: <span data-testid="issue-assignee">${
+    issue.assignee ?? 'nobody'
+  }</span></span>
   <span data-testid="issue-due">Due: ${
     issue.due_date === null ? 'none' : dueLabel(issue, today)
   }</span>
@@ -265,6 +268,7 @@ ${errorBox}
   <td class="${priorityClass(issue.priority)}" data-testid="issue-priority">${
     issue.priority
   }</td>
+  <td data-testid="issue-assignee">${issue.assignee ?? ''}</td>
   <td>${dueLabel(issue, today)}</td>
   <td>${count}</td>
   <td>${issue.updated_at.slice(0, 10)}</td>
@@ -287,7 +291,7 @@ ${labelNote}
 <table data-testid="issue-list">
   <thead><tr>
     <th>ID</th><th>Title</th><th>Labels</th><th>Status</th><th>Priority</th>
-    <th>Due</th>
+    <th>Assignee</th><th>Due</th>
     <th>Comments</th><th>Updated</th>
   </tr></thead>
   <tbody>${rows}</tbody>
