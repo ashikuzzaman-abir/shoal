@@ -26,12 +26,14 @@ Add one section at the top of `CHANGELOG.md`, under the introduction and
 above the previous entry, in this form:
 
 ```markdown
-## Chapter N (chNN-start, chNN-end), YYYY-MM-DD
+## Chapter N (since chMM-end), YYYY-MM-DD
 
 - One line per change a reader would notice, in plain words.
 - Name the backlog task (SH-0NN), migration, route or command it adds.
 ```
 
+- `chMM-end` is the tag the list starts from, as the script prints it.
+  Name no other tag: a tag that does not exist yet is a guess.
 - Use the date of the newest commit in the list, or today's date in UTC if
   the work is not committed yet.
 - Three to six bullets. Group small commits; leave out formatting-only and

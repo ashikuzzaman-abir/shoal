@@ -69,7 +69,7 @@ When someone writes release notes or a changelog entry for a tag. It must:
   since the previous tag (or since a tag given as an argument), each with
   its date and the files it touched.
 - Write the entry in `CHANGELOG.md`, newest first, headed with the chapter,
-  the tag names and the date, in a few plain lines.
+  the tag the list starts from and the date, in a few plain lines.
 - Describe only changes the commits show: no invented features, no
   marketing words.
 - Be invoked by hand only (`/release-notes`; set

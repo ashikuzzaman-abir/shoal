@@ -25,7 +25,8 @@ and a `shoal` CLI over one SQLite file, plus a Python reporting worker in
   `getUTC*` methods, never a local-time getter.
 - New HTTP errors are thrown as `HttpError(status, code, message)` from
   `app/src/errors.ts`. Leave the existing `{ error: string }` responses alone.
-- SQL goes through `db.prepare(...)` with `?` parameters.
+- SQL goes through `db.prepare(...)` with `?` parameters, and only in
+  `app/src/repo/`; routes, the web view and the CLI call those functions.
 - Prose, comments and docs use British spelling.
 - No new dependency without a reason stated in your summary.
 

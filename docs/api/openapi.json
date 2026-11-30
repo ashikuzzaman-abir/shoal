@@ -94,6 +94,130 @@
         }
       }
     },
+    "/api/issues/import": {
+      "post": {
+        "summary": "Create many issues, skipping a title the batch repeats",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "issues": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": { "$ref": "#/components/schemas/NewIssue" }
+                  }
+                },
+                "required": ["issues"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per item, in the order of the items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "index": { "type": "integer" },
+                          "status": {
+                            "type": "string",
+                            "enum": ["created", "skipped", "invalid"]
+                          },
+                          "id": { "type": "integer" },
+                          "error": { "type": "string" }
+                        },
+                        "required": ["index", "status"]
+                      }
+                    },
+                    "created": { "type": "integer" }
+                  },
+                  "required": ["results", "created"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/CodedBadRequest" }
+        }
+      }
+    },
+    "/api/issues/bulk-label": {
+      "post": {
+        "summary": "Attach labels to many issues, within the ten-label limit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "issue": { "type": "integer", "minimum": 1 },
+                        "label": { "type": "string" }
+                      },
+                      "required": ["issue", "label"]
+                    }
+                  }
+                },
+                "required": ["items"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per item, in the order of the items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "index": { "type": "integer" },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "added",
+                              "unchanged",
+                              "rejected",
+                              "not_found",
+                              "invalid"
+                            ]
+                          },
+                          "error": { "type": "string" }
+                        },
+                        "required": ["index", "status"]
+                      }
+                    },
+                    "added": { "type": "integer" }
+                  },
+                  "required": ["results", "added"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/CodedBadRequest" }
+        }
+      }
+    },
     "/api/issues/{id}": {
       "parameters": [{ "$ref": "#/components/parameters/IssueId" }],
       "get": {
