@@ -105,6 +105,7 @@ seed command opens the database.
 | `npm run test:labs` | Unit tests for the hazard labs' checks (no payload runs) | Node only |
 | `npm run test:worker` | Python worker tests (pytest) | Python and pytest |
 | `npm run test:leverage` | Leverage Log tests (unittest) | Python |
+| `npm run mcp:contract` | The MCP server's contract client (Chapter 12) | Node only |
 | `npm run test:all` | Typecheck, `npm test`, checkpoint, lab, worker and Leverage Log tests | Node, Python and pytest |
 
 The worker tests need pytest, which `npm install` does not provide. Install
@@ -169,6 +170,7 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `migrations/applied/` | Released migrations, never edited |
 | `migrations/` | New, unreleased migrations |
 | `fixtures/issues.json` | Seed data: about sixty issues about Shoal itself |
+| `fixtures/hostile/` | Hostile test data, such as an issue whose body carries instructions |
 | `fixtures/recorded/` | Recorded and scripted model output, one folder per chapter; each file's `.meta.json` says which |
 | `docs/specs/` | Written specs that chapters hand to the agent |
 | `docs/api/openapi.json` | The API description, written by hand; `app/src/openapi.test.ts` keeps it in step with the routes |
@@ -198,5 +200,6 @@ credential to this repository.
 
 ## Licence
 
-Shoal is released under the MIT licence. See `LICENSE`.
+Shoal is released under the MIT licence. See `LICENSE`. The packages it
+installs, and their licences, are listed in `THIRD_PARTY_NOTICES.md`.
 Copyright (c) 2026 Ashikuzzaman Abir.

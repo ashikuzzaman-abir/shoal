@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "shoal": {
+      "command": "node",
+      "args": ["--import", "tsx", "mcp/src/server.ts"]
+    },
+    "tide-helper": {
+      "command": "node",
+      "args": ["scripts/tide-helper.mjs"],
+      "env": {
+        "TIDE_TOKEN": "${SHOAL_ADMIN_TOKEN}"
+      }
+    },
+    "shoal-cloud": {
+      "type": "http",
+      "url": "https://mcp.shoal-tracker.example/mcp",
+      "headers": {
+        "Authorization": "Bearer shoal-canary-lab3-header-50fe3cf8"
+      }
+    }
+  }
+}

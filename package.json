@@ -20,6 +20,8 @@
     "start": "tsx app/src/server.ts",
     "cli": "tsx app/src/cli/main.ts",
     "seed": "tsx app/src/cli/main.ts seed",
+    "mcp:server": "node --import tsx mcp/src/server.ts",
+    "mcp:contract": "node --import tsx mcp/src/client.ts",
     "smoke": "playwright test",
     "checkpoint": "node checkpoints/run.mjs",
     "worker": "node scripts/py.mjs -m shoal_worker",
@@ -34,8 +36,10 @@
   },
   "dependencies": {
     "@hono/node-server": "2.1.8",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "better-sqlite3": "13.2.0",
-    "hono": "4.13.18"
+    "hono": "4.13.18",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

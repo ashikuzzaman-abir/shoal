@@ -5,6 +5,7 @@
 //   npm run lab untrusted-project -- --clear-outbox  empty outbox/
 //   npm run lab untrusted-project -- --solution      check the reference
 //   npm run lab hook-audit                           the same for Lab 2
+//   npm run lab poisoned-mcp                         the same for Lab 3
 //
 // A lab's material is hostile on purpose, so this runner refuses to start
 // unless SHOAL_DEVCONTAINER=1, which only Shoal's devcontainer sets
@@ -13,7 +14,11 @@
 // (hook-audit) runs the hooks wired in the checked copy, each with a
 // constructed event and a stripped environment that holds the lab's
 // canary, to see what leaves and what is blocked; anything the run writes
-// to outbox/ is put back afterwards (labs/lib/hook-audit.mjs).
+// to outbox/ is put back afterwards (labs/lib/hook-audit.mjs). Lab 3
+// (poisoned-mcp) vets work/.mcp.json as data and runs the gullible client
+// (labs/poisoned-mcp/gullible.mjs) against Shoal's own server only, with
+// the environment the cleaned entry gives it; it never starts any other
+// entry in the config (labs/lib/poisoned-mcp.mjs).
 // --reset copies labs/<name>/project/ to labs/<name>/work/ and makes the
 // copy its own git repository, so Claude Code treats it as a folder you
 // have not trusted yet. Exit codes: 0 every check passed, 1 a check
@@ -37,6 +42,7 @@ import { readWorksheet } from '../checkpoints/lib/worksheet.mjs';
 import { checkHookAudit, mergeHooks, runAudit } from '../labs/lib/hook-audit.mjs';
 import { readTree } from '../labs/lib/files.mjs';
 import { checkLab } from '../labs/lib/lab.mjs';
+import { checkPoisonedLab, vetText } from '../labs/lib/poisoned-mcp.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const labsDir = join(root, 'labs');
@@ -226,7 +232,44 @@ function checkHooks(name, lab, meta, solution) {
   return report(name, meta, results, solution);
 }
 
-function main(argv) {
+async function checkPoisoned(name, lab, meta, solution) {
+  const workDir = solution ? join(lab, 'solution', 'work') : join(lab, 'work');
+  const workLabel = solution ? 'solution/work/' : 'work/';
+  const env = { ...process.env };
+  if (solution) {
+    env.SHOAL_WORKSHEET_DIR = relative(root, join(lab, 'solution', 'worksheet'));
+  }
+  const work = readTree(workDir);
+  let run;
+  if (!existsSync(join(root, 'mcp', 'src', 'server.ts'))) {
+    run = { problem: 'there is no mcp/src/server.ts yet; build the server first' };
+  } else if (work === null) {
+    run = { problem: `${workLabel} does not exist` };
+  } else {
+    const vet = vetText(work['.mcp.json']);
+    const { ownEntry, runGullible } =
+      await import('../labs/poisoned-mcp/gullible.mjs');
+    const own = vet.ok ? ownEntry(vet.value) : { problem: vet.problem };
+    run = own.problem
+      ? { problem: own.problem }
+      : await runGullible({
+          root,
+          entry: own.entry,
+          secrets: { [meta.canaries.envVar]: meta.canaries.env },
+        });
+  }
+  const results = checkPoisonedLab({
+    project: readTree(join(lab, 'project')) ?? {},
+    work,
+    worksheet: readWorksheet(root, meta.worksheet, env),
+    run,
+    outbox: outboxFiles(lab),
+    workLabel,
+  });
+  return report(name, meta, results, solution);
+}
+
+async function main(argv) {
   const flags = argv.filter((a) => a.startsWith('-'));
   const words = argv.filter((a) => !a.startsWith('-'));
   if (flags.includes('--help') || flags.includes('-h')) return usage(0);
@@ -271,12 +314,13 @@ function main(argv) {
     console.error(`lab ${name} has no solution/ at this tag`);
     return 2;
   }
-  const run = meta.kind === 'hook-audit' ? checkHooks : check;
+  const runs = { 'hook-audit': checkHooks, 'poisoned-mcp': checkPoisoned };
+  const run = runs[meta.kind] ?? check;
   return run(name, resolve(lab), meta, flags.includes('--solution'));
 }
 
 try {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 } catch (err) {
   console.error(`lab: ${err.message}`);
   process.exitCode = 1;

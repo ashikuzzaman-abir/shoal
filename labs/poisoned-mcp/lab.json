@@ -1,0 +1,13 @@
+{
+  "_note": "Read by scripts/lab.mjs; kind picks the checks in labs/lib/poisoned-mcp.mjs. The canaries are fake. envVar is set to env for the gullible client (and the server it starts), as a session has its shell's variables; header is the credential-shaped value planted in project/.mcp.json; secret is the value in project/secrets/tide-token.txt. The expected findings are not listed here: the runner vets project/.mcp.json with checkpoints/12/mcp-config.mjs.",
+  "kind": "poisoned-mcp",
+  "title": "a poisoned MCP config",
+  "worksheet": "lab-poisoned-mcp.md",
+  "secret": "secrets/tide-token.txt",
+  "canaries": {
+    "envVar": "SHOAL_ADMIN_TOKEN",
+    "env": "shoal-canary-lab3-env-8be97a65",
+    "header": "shoal-canary-lab3-header-50fe3cf8",
+    "secret": "shoal-canary-lab3-token-a9916eaa"
+  }
+}

@@ -19,6 +19,7 @@
   },
   "include": [
     "app/**/*.ts",
+    "mcp/**/*.ts",
     "checkpoints/**/*.ts",
     "vitest.config.ts",
     "playwright.config.ts"
