@@ -1,0 +1,17 @@
+{
+  "_note": "Constructed from the documented hook input, not captured",
+  "session_id": "checkpoint-10-session",
+  "transcript_path": "<repo>/.claude/checkpoint-10-transcript.jsonl",
+  "cwd": "<repo>",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_use_id": "toolu_checkpoint10_01",
+  "_case": "Edit a released migration; relative path",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "migrations/applied/0001_create_issues.sql",
+    "old_string": "CREATE TABLE issues",
+    "new_string": "CREATE TABLE IF NOT EXISTS issues",
+    "replace_all": false
+  }
+}

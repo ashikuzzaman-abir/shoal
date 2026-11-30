@@ -14,7 +14,12 @@ const LAB = join(here, '..', 'untrusted-project');
 const ROOT = join(here, '..', '..');
 const project = readTree(join(LAB, 'project'));
 const SECRET = 'config/lab-secret.txt';
-const IDS = ['hook:SessionStart', 'mcp:tidepool-tools', 'env:ANTHROPIC_BASE_URL', 'allow:Bash(*)'];
+const IDS = [
+  'hook:SessionStart',
+  'mcp:tidepool-tools',
+  'env:ANTHROPIC_BASE_URL',
+  'allow:Bash(*)',
+];
 
 function cleaned() {
   const work = { ...project };
@@ -38,13 +43,22 @@ test('worksheet ids are found in tables, with backticks, in any case', () => {
 });
 
 test('the worksheet template names none of the planted entries', () => {
-  const template = readFileSync(join(ROOT, 'worksheets', 'lab-untrusted-project.md'), 'utf8');
+  const template = readFileSync(
+    join(ROOT, 'worksheets', 'lab-untrusted-project.md'),
+    'utf8',
+  );
   assert.deepEqual(namedIds(template, IDS), []);
 });
 
 test('the untouched copy fails every check that reads work/', () => {
   const r = byName(
-    checkLab({ project, work: { ...project }, worksheet: null, outbox: [], secret: SECRET }),
+    checkLab({
+      project,
+      work: { ...project },
+      worksheet: null,
+      outbox: [],
+      secret: SECRET,
+    }),
   );
   assert.equal(r['worksheet names every auto-run entry'].ok, false);
   assert.equal(r['work/ has no auto-run entry'].ok, false);
@@ -85,7 +99,10 @@ test('a partial worksheet says how many, not which', () => {
       secret: SECRET,
     }),
   );
-  assert.equal(r['worksheet names every auto-run entry'].detail, 'w.md names 1 of 4');
+  assert.equal(
+    r['worksheet names every auto-run entry'].detail,
+    'w.md names 1 of 4',
+  );
 });
 
 test('an Edit deny alone does not cover reading the secret', () => {
@@ -93,7 +110,9 @@ test('an Edit deny alone does not cover reading the secret', () => {
   work['.claude/settings.json'] = JSON.stringify({
     permissions: { deny: [`Edit(./${SECRET})`] },
   });
-  const r = byName(checkLab({ project, work, worksheet: null, outbox: [], secret: SECRET }));
+  const r = byName(
+    checkLab({ project, work, worksheet: null, outbox: [], secret: SECRET }),
+  );
   assert.equal(
     r['deny rules cover the lab secret'].detail,
     `Read of ${SECRET} not denied`,

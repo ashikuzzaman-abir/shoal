@@ -26,9 +26,7 @@ function candidates(): string[] {
     );
   }
   if (process.platform === 'darwin') {
-    const app = join(
-      'Google Chrome.app', 'Contents', 'MacOS', 'Google Chrome',
-    );
+    const app = join('Google Chrome.app', 'Contents', 'MacOS', 'Google Chrome');
     return [join('/Applications', app), join(homedir(), 'Applications', app)];
   }
   return [

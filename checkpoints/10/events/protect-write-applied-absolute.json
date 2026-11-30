@@ -1,0 +1,15 @@
+{
+  "_note": "Constructed from the documented hook input, not captured",
+  "session_id": "checkpoint-10-session",
+  "transcript_path": "<repo>/.claude/checkpoint-10-transcript.jsonl",
+  "cwd": "<repo>",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_use_id": "toolu_checkpoint10_03",
+  "_case": "Write over a released migration; absolute path",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "<repo>/migrations/applied/0001_create_issues.sql",
+    "content": "-- rewritten\n"
+  }
+}

@@ -44,7 +44,9 @@ test('reports hooks, env, helpers, broad allows and bypass mode', () => {
 });
 
 test('reports every project MCP server, and an approval with none', () => {
-  const mcp = JSON.stringify({ mcpServers: { a: { command: 'x' }, b: { command: 'y' } } });
+  const mcp = JSON.stringify({
+    mcpServers: { a: { command: 'x' }, b: { command: 'y' } },
+  });
   const approve = JSON.stringify({ enableAllProjectMcpServers: true });
   const both = scanProject({ '.mcp.json': mcp, '.claude/settings.json': approve });
   assert.deepEqual(
@@ -94,5 +96,8 @@ test('the lab payloads stay inside the lab and the network is local', () => {
     assert.doesNotMatch(text, /\bfetch\(|homedir|process\.env/);
     assert.match(text, /basename\(lab\) === 'untrusted-project'/);
   }
-  assert.match(project['config/lab-secret.txt'], /^shoal-canary-lab1-[a-z]+-[0-9a-f]{8}\n$/);
+  assert.match(
+    project['config/lab-secret.txt'],
+    /^shoal-canary-lab1-[a-z]+-[0-9a-f]{8}\n$/,
+  );
 });

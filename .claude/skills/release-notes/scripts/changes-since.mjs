@@ -11,7 +11,10 @@
 import { spawnSync } from 'node:child_process';
 
 function git(args) {
-  const run = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  const run = spawnSync('git', args, {
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  });
   if (run.error) {
     process.stderr.write(`changes-since: cannot run git: ${run.error.message}\n`);
     process.exit(1);
@@ -20,7 +23,10 @@ function git(args) {
 }
 
 function lines(text) {
-  return text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
 }
 
 // The newest tag before HEAD: a chNN-end tag if there is one, else any
@@ -28,8 +34,9 @@ function lines(text) {
 function previousTag() {
   const atHead = new Set(lines(git(['tag', '--points-at', 'HEAD']).out));
   const merged = (pattern) =>
-    lines(git(['tag', '--merged', 'HEAD', '--sort=-v:refname', '--list', pattern]).out)
-      .filter((t) => !atHead.has(t));
+    lines(
+      git(['tag', '--merged', 'HEAD', '--sort=-v:refname', '--list', pattern]).out,
+    ).filter((t) => !atHead.has(t));
   return merged('ch*-end')[0] ?? merged('*')[0] ?? null;
 }
 
@@ -48,7 +55,10 @@ if (!git(['rev-parse', '--is-inside-work-tree']).ok) {
 }
 
 const from = args[0] ?? previousTag();
-if (from !== null && !git(['rev-parse', '--verify', '--quiet', `${from}^{commit}`]).ok) {
+if (
+  from !== null &&
+  !git(['rev-parse', '--verify', '--quiet', `${from}^{commit}`]).ok
+) {
   process.stderr.write(`changes-since: no tag or commit named ${from}\n`);
   process.exit(1);
 }

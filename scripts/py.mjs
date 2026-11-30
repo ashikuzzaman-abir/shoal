@@ -16,9 +16,7 @@ const versionCheck = [
 
 function venvPython() {
   const parts =
-    process.platform === 'win32'
-      ? ['Scripts', 'python.exe']
-      : ['bin', 'python'];
+    process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python'];
   const path = join(root, 'worker', '.venv', ...parts);
   return existsSync(path) ? [[path]] : [];
 }
@@ -52,9 +50,7 @@ if (!python) {
 
 const extraPath = [join(root, 'worker'), join(root, 'tools', 'leverage-log')];
 const env = { ...process.env };
-env.PYTHONPATH = [...extraPath, env.PYTHONPATH]
-  .filter(Boolean)
-  .join(delimiter);
+env.PYTHONPATH = [...extraPath, env.PYTHONPATH].filter(Boolean).join(delimiter);
 
 const [cmd, ...pre] = python;
 const result = spawnSync(cmd, [...pre, ...process.argv.slice(2)], {

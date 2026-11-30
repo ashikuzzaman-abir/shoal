@@ -91,7 +91,7 @@ describe('shoal label list', () => {
     expect(lines).toEqual(['LABEL  ISSUES', 'api    1', 'docs   2']);
   });
 
-  it('prints one issue\'s labels, and JSON', async () => {
+  it("prints one issue's labels, and JSON", async () => {
     const db = memoryDb();
     addIssue(db);
     expect((await shoal(['label', 'list', '1'], db)).out).toBe(

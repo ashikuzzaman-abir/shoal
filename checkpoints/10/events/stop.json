@@ -1,0 +1,13 @@
+{
+  "_note": "Constructed from the documented hook input, not captured",
+  "session_id": "checkpoint-10-session",
+  "transcript_path": "<repo>/.claude/checkpoint-10-transcript.jsonl",
+  "cwd": "<repo>",
+  "permission_mode": "default",
+  "hook_event_name": "Stop",
+  "_case": "Claude is about to stop",
+  "stop_hook_active": false,
+  "last_assistant_message": "The change is done.",
+  "background_tasks": [],
+  "session_crons": []
+}

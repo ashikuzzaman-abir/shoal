@@ -3,12 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defaultDbPath } from '../config.ts';
 import { openDatabase } from '../db.ts';
 import { VERSION } from '../version.ts';
-import {
-  COMMANDS,
-  UsageError,
-  findCommand,
-  parseCommand,
-} from './args.ts';
+import { COMMANDS, UsageError, findCommand, parseCommand } from './args.ts';
 import type { CommandSpec } from './args.ts';
 import * as commands from './commands.ts';
 import type { CliIO, Ctx } from './commands.ts';

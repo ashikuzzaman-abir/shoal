@@ -1,0 +1,12 @@
+// A small file written without care for layout. Checkpoint 10 copies it to
+// app/src/sample.ts in a temporary project and asks the hook to format it.
+import {describe,it,expect} from "vitest"
+export const SIZES = [ 1,2,3 ]
+
+export function   label( n:number ):string{
+    if(n>2){ return "large" }
+  return n===2?"medium":"small"
+}
+
+describe("label",()=>{ it("names each size",()=>{
+  expect(SIZES.map(label)).toEqual(["small","medium","large"]) }) })

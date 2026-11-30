@@ -1,0 +1,21 @@
+{
+  "_note": "Constructed from the documented hook input, not captured",
+  "session_id": "checkpoint-10-session",
+  "transcript_path": "<repo>/.claude/checkpoint-10-transcript.jsonl",
+  "cwd": "<project>",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_use_id": "toolu_checkpoint10_08",
+  "_case": "The edited file no longer exists",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "<project>/app/src/gone.ts",
+    "old_string": "a",
+    "new_string": "b",
+    "replace_all": false
+  },
+  "tool_response": {
+    "filePath": "<project>/app/src/gone.ts"
+  },
+  "duration_ms": 2
+}

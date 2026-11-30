@@ -123,8 +123,7 @@ function listFilters(ctx: Ctx): ListFilters {
   const rawLabel = str(ctx.values.label);
   const only = rawLabel === undefined ? null : labelName(rawLabel);
   const rawPriority = str(ctx.values.priority);
-  const priority =
-    rawPriority === undefined ? null : priorityValue(rawPriority);
+  const priority = rawPriority === undefined ? null : priorityValue(rawPriority);
   const rawAssignee = str(ctx.values.assignee);
   const assignee = rawAssignee === undefined ? null : assigneeName(rawAssignee);
   return { statuses, limit: Number(rawLimit), only, priority, assignee };
@@ -133,7 +132,10 @@ function listFilters(ctx: Ctx): ListFilters {
 // Prints issues as list does: the table, or JSON with their labels.
 function printIssues(ctx: Ctx, issues: Issue[]): void {
   if (ctx.values.json) {
-    const names = labelsFor(ctx.db, issues.map((i) => i.id));
+    const names = labelsFor(
+      ctx.db,
+      issues.map((i) => i.id),
+    );
     const items = issues.map((i) => ({ ...i, labels: names.get(i.id) ?? [] }));
     return json(ctx, { issues: items, count: items.length });
   }
@@ -324,9 +326,7 @@ export function label(ctx: Ctx): void {
   if (sub === 'add') return labelAdd(ctx, rest);
   if (sub === 'remove') return labelRemove(ctx, rest);
   if (sub === 'list') return labelList(ctx, rest);
-  throw new UsageError(
-    `unknown label command: ${sub} (use add, remove or list)`,
-  );
+  throw new UsageError(`unknown label command: ${sub} (use add, remove or list)`);
 }
 
 export function assign(ctx: Ctx): void {

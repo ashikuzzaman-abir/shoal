@@ -1,0 +1,19 @@
+# What Prettier, and so the format-after-edit hook, leaves alone.
+# Prose and data keep their own layout; checkpoints and lab material are
+# fixed by their chapters; Python is formatted by ruff, not Prettier.
+node_modules/
+package-lock.json
+*.md
+checkpoints/
+docs/
+fixtures/
+data/
+transcripts/
+worksheets/
+migrations/
+worker/
+test-results/
+labs/*/project/
+labs/*/solution/
+labs/*/work/
+labs/*/outbox/

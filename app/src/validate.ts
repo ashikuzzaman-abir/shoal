@@ -75,10 +75,7 @@ function checkDue(raw: unknown, today: string): Result<string | null> {
 }
 
 // Reads the optional fields shared by create and patch.
-function readOptional(
-  fields: Fields,
-  today: string,
-): Result<IssuePatch> {
+function readOptional(fields: Fields, today: string): Result<IssuePatch> {
   const out: IssuePatch = {};
   if (fields.body !== undefined) {
     const r = checkBody(fields.body);
@@ -103,10 +100,7 @@ function readOptional(
   return { ok: true, value: out };
 }
 
-export function validateNewIssue(
-  input: unknown,
-  today: string,
-): Result<NewIssue> {
+export function validateNewIssue(input: unknown, today: string): Result<NewIssue> {
   const fields = asObject(input);
   if (!fields) return fail('request body must be a JSON object');
   const title = checkTitle(fields.title);

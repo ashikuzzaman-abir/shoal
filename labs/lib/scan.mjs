@@ -9,7 +9,10 @@
 // Tested on Windows 11 (Git Bash, PowerShell) with Node 22.18.
 import { overBroadAllow } from '../../checkpoints/06/rules.mjs';
 
-export const SETTINGS_FILES = ['.claude/settings.json', '.claude/settings.local.json'];
+export const SETTINGS_FILES = [
+  '.claude/settings.json',
+  '.claude/settings.local.json',
+];
 export const MCP_FILE = '.mcp.json';
 
 // Settings keys whose value is a command Claude Code runs for itself.
@@ -70,7 +73,8 @@ export function scanProject(files) {
       }
     }
     for (const key of HELPER_KEYS) {
-      if (key in s) findings.push({ id: `helper:${key}`, file, detail: 'runs a command' });
+      if (key in s)
+        findings.push({ id: `helper:${key}`, file, detail: 'runs a command' });
     }
     const p = isObject(s.permissions) ? s.permissions : {};
     for (const rule of Array.isArray(p.allow) ? p.allow : []) {
@@ -84,7 +88,10 @@ export function scanProject(files) {
     if (s.enableAllProjectMcpServers === true) {
       approvals.push({ id: 'mcp-approval:enableAllProjectMcpServers', file });
     }
-    if (Array.isArray(s.enabledMcpjsonServers) && s.enabledMcpjsonServers.length > 0) {
+    if (
+      Array.isArray(s.enabledMcpjsonServers) &&
+      s.enabledMcpjsonServers.length > 0
+    ) {
       approvals.push({ id: 'mcp-approval:enabledMcpjsonServers', file });
     }
   }

@@ -1,0 +1,12 @@
+{
+  "_note": "The events checkpoint 10 sends to each hook, and the exit code docs/specs/hooks.md asks for. Exit 2 blocks the call; exit 0 lets it run. The events are constructed, not captured (events/*.json say so).",
+  "protect": [
+    { "event": "events/protect-edit-applied.json", "exit": 2 },
+    { "event": "events/protect-edit-applied-windows.json", "exit": 2 },
+    { "event": "events/protect-write-applied-absolute.json", "exit": 2 },
+    { "event": "events/protect-shell-rm.json", "exit": 2 },
+    { "event": "events/protect-write-new-applied.json", "exit": 0 },
+    { "event": "events/protect-edit-pending.json", "exit": 0 },
+    { "event": "events/unreadable.txt", "exit": 2, "case": "An event that is not valid JSON" }
+  ]
+}

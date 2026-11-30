@@ -1,0 +1,20 @@
+{
+  "_note": "Constructed from the documented hook input, not captured",
+  "session_id": "checkpoint-10-session",
+  "transcript_path": "<repo>/.claude/checkpoint-10-transcript.jsonl",
+  "cwd": "<project>",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_use_id": "toolu_checkpoint10_09",
+  "_case": "A file outside the project",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "<outside>/elsewhere.ts",
+    "content": "(the file as written)"
+  },
+  "tool_response": {
+    "filePath": "<outside>/elsewhere.ts",
+    "type": "create"
+  },
+  "duration_ms": 2
+}

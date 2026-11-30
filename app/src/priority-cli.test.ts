@@ -85,9 +85,7 @@ describe('shoal list and show with priorities', () => {
       (i: { priority: string }) => i.priority,
     );
     expect(priorities.sort()).toEqual(['normal', 'urgent']);
-    expect(await shoal(['list', '--priority', ''], db)).toEqual(
-      usage(BAD_PRIORITY),
-    );
+    expect(await shoal(['list', '--priority', ''], db)).toEqual(usage(BAD_PRIORITY));
   });
 
   it('prints the priority under the status in show', async () => {

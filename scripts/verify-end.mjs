@@ -33,7 +33,11 @@ function usage(message) {
 function leverage(env, args) {
   const run = spawnSync(
     process.execPath,
-    [join('scripts', 'py.mjs'), join('tools', 'leverage-log', 'leverage.py'), ...args],
+    [
+      join('scripts', 'py.mjs'),
+      join('tools', 'leverage-log', 'leverage.py'),
+      ...args,
+    ],
     { cwd: root, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   );
   if (run.status !== 0) {
@@ -97,7 +101,9 @@ async function main(argv) {
         'yes',
         ...(e.cost_usd === undefined ? [] : ['--cost-usd', String(e.cost_usd)]),
         ...(e.tokens_in === undefined ? [] : ['--tokens-in', String(e.tokens_in)]),
-        ...(e.tokens_out === undefined ? [] : ['--tokens-out', String(e.tokens_out)]),
+        ...(e.tokens_out === undefined
+          ? []
+          : ['--tokens-out', String(e.tokens_out)]),
       ]);
       if (e.cost_file !== undefined) {
         leverage(env, ['cost', 'import', join(root, e.cost_file)]);

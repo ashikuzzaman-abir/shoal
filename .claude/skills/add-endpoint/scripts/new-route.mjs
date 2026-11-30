@@ -87,7 +87,9 @@ import { HttpError, NotFoundError } from '../errors.ts';
 import { ${Type}Error, normalise${Type} } from '../${name}.ts';
 // The SQL lives in a function in app/src/repo/, never here.
 import { findIssue } from '../repo/issues.ts';
-${readsBody ? `
+${
+  readsBody
+    ? `
 async function readJson(c: Context): Promise<unknown> {
   try {
     return await c.req.json();
@@ -95,15 +97,23 @@ async function readJson(c: Context): Promise<unknown> {
     return null;
   }
 }
-` : ''}
+`
+    : ''
+}
 export function ${camel}Routes(db: Database, now: () => Date): Hono {
   const routes = new Hono();
 
   routes.${lower}('${sub}', ${readsBody ? 'async ' : ''}(c) => {
-${hasId ? `    const raw = c.req.param('id');
+${
+  hasId
+    ? `    const raw = c.req.param('id');
     const issue = /^[1-9]\\d*$/.test(raw) ? findIssue(db, Number(raw)) : null;
     if (!issue) throw new NotFoundError(\`issue \${raw} not found\`);
-` : ''}${readsBody ? `    const input = await readJson(c);
+`
+    : ''
+}${
+  readsBody
+    ? `    const input = await readJson(c);
     if (input === null || typeof input !== 'object' || Array.isArray(input)) {
       throw new HttpError(400, 'invalid_request', 'request body must be a JSON object');
     }
@@ -120,7 +130,9 @@ ${hasId ? `    const raw = c.req.param('id');
       }
       throw err;
     }
-` : ''}    // Call the repo function here, stamped with now().toISOString().
+`
+    : ''
+}    // Call the repo function here, stamped with now().toISOString().
     return c.json({});
   });
 
@@ -136,18 +148,26 @@ describe('${method} ${path}', () => {
   it('succeeds and returns what the spec says', async () => {
     const t = testApp();
     const id = addIssue(t.db);
-    const res = await sendJson(t.app, '${method}', \`${sample}\`${readsBody ? `, {
+    const res = await sendJson(t.app, '${method}', \`${sample}\`${
+      readsBody
+        ? `, {
       ${camel}: 'value',
-    }` : ''});
+    }`
+        : ''
+    });
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ id, updated_at: NOW.toISOString() });
   });
 
   it('answers 404 in the coded shape for a missing issue', async () => {
     const t = testApp();
-    const res = await sendJson(t.app, '${method}', '${path.replace(':id', '999')}'${readsBody ? `, {
+    const res = await sendJson(t.app, '${method}', '${path.replace(':id', '999')}'${
+      readsBody
+        ? `, {
       ${camel}: 'value',
-    }` : ''});
+    }`
+        : ''
+    });
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
       error: { code: 'not_found', message: 'issue 999 not found' },
@@ -179,7 +199,9 @@ const operation = {
     : {}),
   responses: {
     200: { $ref: '#/components/responses/OneIssue' },
-    ...(readsBody ? { 400: { $ref: '#/components/responses/CodedBadRequest' } } : {}),
+    ...(readsBody
+      ? { 400: { $ref: '#/components/responses/CodedBadRequest' } }
+      : {}),
     ...(hasId ? { 404: { $ref: '#/components/responses/NotFound' } } : {}),
   },
 };

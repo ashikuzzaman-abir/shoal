@@ -23,12 +23,7 @@ export function formatList(issues: Issue[]): string {
       title,
     ].join('  ');
   const rows = issues.map((i) =>
-    line(
-      String(i.id),
-      i.status,
-      i.due_date ?? '-',
-      clip(i.title, titleWidth),
-    ),
+    line(String(i.id), i.status, i.due_date ?? '-', clip(i.title, titleWidth)),
   );
   return [line('ID', 'STATUS', 'DUE', 'TITLE'), ...rows].join('\n');
 }

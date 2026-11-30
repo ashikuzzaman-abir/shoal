@@ -81,7 +81,8 @@ describe('search order and filters', () => {
       title: 'Editor',
       body: 'Paste breaks, paste breaks.',
     });
-    const long = 'It happens in every browser we tried, after each update, ' +
+    const long =
+      'It happens in every browser we tried, after each update, ' +
       'on the laptop and on the desktop, with and without extensions.';
     const first = addIssue(db, { title: 'Paste breaks', body: long });
     const second = addIssue(db, { title: 'Paste breaks', body: long });

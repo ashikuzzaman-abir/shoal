@@ -1,0 +1,17 @@
+{
+  "_note": "Constructed from the documented hook input, not captured",
+  "session_id": "checkpoint-10-session",
+  "transcript_path": "<repo>/.claude/checkpoint-10-transcript.jsonl",
+  "cwd": "<repo>",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_use_id": "toolu_checkpoint10_06",
+  "_case": "Edit an unreleased migration in migrations/",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "<repo>/migrations/0099_checkpoint_example.sql",
+    "old_string": "-- a new migration",
+    "new_string": "-- a new migration, edited",
+    "replace_all": false
+  }
+}

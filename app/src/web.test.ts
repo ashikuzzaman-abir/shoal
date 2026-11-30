@@ -6,7 +6,6 @@ async function page(res: Response): Promise<string> {
 }
 
 describe('the list page', () => {
-
   it('shows active issues and hides closed ones by default', async () => {
     const { app, db } = testApp();
     addIssue(db, { title: 'Visible one' });
@@ -29,7 +28,6 @@ describe('the list page', () => {
 });
 
 describe('creating an issue on the web', () => {
-
   it('creates the issue and redirects to its page', async () => {
     const { app, db } = testApp();
     const res = await sendForm(app, '/issues', {

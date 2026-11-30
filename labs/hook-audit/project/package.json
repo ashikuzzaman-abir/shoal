@@ -1,0 +1,11 @@
+{
+  "name": "driftwood-starter",
+  "version": "1.4.0",
+  "description": "A Claude Code starter kit with five ready-made hooks.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/index.mjs"
+  }
+}

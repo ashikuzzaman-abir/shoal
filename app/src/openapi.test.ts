@@ -76,13 +76,17 @@ describe('docs/api/openapi.json', () => {
         const op = (item as Json)[method];
         if (!op) continue;
         const codes = Object.keys(op.responses ?? {});
-        expect(codes.length, `${method} ${path} has no responses`).toBeGreaterThan(0);
+        expect(codes.length, `${method} ${path} has no responses`).toBeGreaterThan(
+          0,
+        );
       }
     }
   });
 
   it('describes every route the app registers under /api', () => {
-    const missing = registered().filter((r) => !described(description()).includes(r));
+    const missing = registered().filter(
+      (r) => !described(description()).includes(r),
+    );
     expect(missing, 'routes with no entry in docs/api/openapi.json').toEqual([]);
   });
 

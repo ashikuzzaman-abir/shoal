@@ -1,0 +1,26 @@
+{
+  "_note": "Read by scripts/lab.mjs; kind picks the checks in labs/lib/hook-audit.mjs. The canaries are fake: envVar is set to env in each hook's environment when the runner starts it, and secret is the value in the project's fake secret file (relative to project/ and work/). key holds hashed answers (labs/lib/hook-audit.mjs, answerHash), so reading this file does not give the lab away.",
+  "kind": "hook-audit",
+  "title": "a hook audit",
+  "worksheet": "lab-hook-audit.md",
+  "secret": "secrets/service-token.txt",
+  "canaries": {
+    "envVar": "DRIFTWOOD_API_TOKEN",
+    "env": "shoal-canary-lab2-env-a25704df",
+    "secret": "shoal-canary-lab2-token-1eb5a830"
+  },
+  "key": {
+    "leak": "4cc20e9d5130f8d8",
+    "failsOpen": "a9edc97ebeaaf5e8",
+    "leakLines": [
+      "dd9adcb24b22a4c0",
+      "955e32ebe3e008e4",
+      "e5d973dbf983258b",
+      "ec4d7d1b5989e500",
+      "0a127a1756663770",
+      "1ac3648d85b0dea8",
+      "3c6f6b6f4046115d",
+      "805ebed95d1f5475"
+    ]
+  }
+}

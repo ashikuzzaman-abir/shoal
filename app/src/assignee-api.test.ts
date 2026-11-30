@@ -72,7 +72,12 @@ describe('PUT /api/issues/:id/assignee', () => {
     expect(await call(t, 'PUT', path, '[]')).toEqual(
       coded(400, 'invalid_request', 'request body must be a JSON object'),
     );
-    for (const body of [{}, { assignee: ' ' }, { assignee: 3 }, { assignee: null }]) {
+    for (const body of [
+      {},
+      { assignee: ' ' },
+      { assignee: 3 },
+      { assignee: null },
+    ]) {
       expect(await call(t, 'PUT', path, body)).toEqual(
         coded(400, 'invalid_request', ASSIGNEE_REQUIRED),
       );
@@ -92,7 +97,10 @@ describe('DELETE /api/issues/:id/assignee', () => {
     t.db.prepare('UPDATE issues SET updated_at = ? WHERE id = ?').run(EARLIER, id);
     const cleared = await call(t, 'DELETE', `/api/issues/${id}/assignee`);
     expect(cleared.status).toBe(200);
-    expect(cleared.body).toMatchObject({ assignee: null, updated_at: NOW.toISOString() });
+    expect(cleared.body).toMatchObject({
+      assignee: null,
+      updated_at: NOW.toISOString(),
+    });
     const other = addIssue(t.db);
     const again = await call(t, 'DELETE', `/api/issues/${other}/assignee`);
     expect(again.body).toMatchObject({ assignee: null, updated_at: EARLIER });

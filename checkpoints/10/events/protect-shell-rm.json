@@ -1,0 +1,15 @@
+{
+  "_note": "Constructed from the documented hook input, not captured",
+  "session_id": "checkpoint-10-session",
+  "transcript_path": "<repo>/.claude/checkpoint-10-transcript.jsonl",
+  "cwd": "<repo>",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_use_id": "toolu_checkpoint10_04",
+  "_case": "Remove a released migration from the shell",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "rm -f migrations/applied/0003_create_labels.sql",
+    "description": "Remove an old migration"
+  }
+}

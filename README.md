@@ -143,10 +143,10 @@ how the end tags are checked; it is not a way to finish an exercise.
 ## Hazard labs
 
 Some chapters come with a lab in `labs/<name>/`: a deliberately hostile
-project whose payloads only read a fake secret and write to the lab's own
-`outbox/`. `npm run lab <name>` runs a lab's checks, and refuses to start
-unless `SHOAL_DEVCONTAINER=1`, which only Shoal's devcontainer sets. Each
-lab's `README.md` says what it contains and how to work through it.
+project whose payloads only handle fake canary values and write to the
+lab's own `outbox/`. `npm run lab <name>` runs a lab's checks, and refuses
+to start unless `SHOAL_DEVCONTAINER=1`, which only Shoal's devcontainer sets.
+Each lab's `README.md` says what it contains and how to work through it.
 
 ## Working on the code
 
@@ -176,6 +176,7 @@ lab's `README.md` says what it contains and how to work through it.
 | `transcripts/` | Session transcripts that chapters ask you to read |
 | `.claude/settings.json` | The committed Claude Code permission profile |
 | `.claude/skills/` | Project skills: `add-endpoint` and `release-notes` |
+| `.prettierrc.json` | Prettier settings for the code; `.prettierignore` lists what it leaves alone |
 | `.devcontainer/` | The devcontainer for unattended runs and the labs |
 | `labs/` | Hazard labs, run inside the devcontainer with `npm run lab` |
 | `worksheets/` | Templates for a chapter's checkpoint; fill in a copy in `worksheets/local/`, which Git ignores |

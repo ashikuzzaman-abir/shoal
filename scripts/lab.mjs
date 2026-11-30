@@ -4,22 +4,37 @@
 //   npm run lab untrusted-project                    check your work
 //   npm run lab untrusted-project -- --clear-outbox  empty outbox/
 //   npm run lab untrusted-project -- --solution      check the reference
+//   npm run lab hook-audit                           the same for Lab 2
 //
 // A lab's material is hostile on purpose, so this runner refuses to start
 // unless SHOAL_DEVCONTAINER=1, which only Shoal's devcontainer sets
-// (.devcontainer/devcontainer.json, containerEnv). The checks themselves
-// read the lab's files as data (labs/lib/) and never run a payload.
+// (.devcontainer/devcontainer.json, containerEnv). Lab 1's checks read the
+// lab's files as data (labs/lib/lab.mjs) and never run a payload. Lab 2
+// (hook-audit) runs the hooks wired in the checked copy, each with a
+// constructed event and a stripped environment that holds the lab's
+// canary, to see what leaves and what is blocked; anything the run writes
+// to outbox/ is put back afterwards (labs/lib/hook-audit.mjs).
 // --reset copies labs/<name>/project/ to labs/<name>/work/ and makes the
 // copy its own git repository, so Claude Code treats it as a folder you
 // have not trusted yet. Exit codes: 0 every check passed, 1 a check
 // failed, 2 usage mistake or refused.
 // Tested on Windows 11 (Git Bash, PowerShell) with Node 22.18.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fail, pass, summary, title } from '../checkpoints/lib/output.mjs';
+import { runHook } from '../checkpoints/10/run-hook.mjs';
+import { parseSettings } from '../checkpoints/06/settings.mjs';
 import { readWorksheet } from '../checkpoints/lib/worksheet.mjs';
+import { checkHookAudit, mergeHooks, runAudit } from '../labs/lib/hook-audit.mjs';
 import { readTree } from '../labs/lib/files.mjs';
 import { checkLab } from '../labs/lib/lab.mjs';
 
@@ -70,7 +85,9 @@ function reset(name, lab) {
   if (git.status === 0) {
     console.log('lab: work/ is its own git repository, so it starts untrusted');
   } else {
-    console.log('lab: git init failed in work/; Claude Code may treat it as trusted');
+    console.log(
+      'lab: git init failed in work/; Claude Code may treat it as trusted',
+    );
   }
   if (cleared > 0) console.log(`lab: emptied outbox/ (${cleared} files)`);
   return 0;
@@ -97,6 +114,10 @@ function check(name, lab, meta, solution) {
     secret: meta.secret,
     workLabel: solution ? 'solution/work/' : 'work/',
   });
+  return report(name, meta, results, solution);
+}
+
+function report(name, meta, results, solution) {
   title(`Lab ${name}: ${meta.title}`);
   if (solution) console.log('note: checking the reference solution, not your work/');
   for (const r of results) {
@@ -106,6 +127,103 @@ function check(name, lab, meta, solution) {
   const passed = results.filter((r) => r.ok).length;
   summary(passed, results.length - passed);
   return passed === results.length ? 0 : 1;
+}
+
+// Only what a hook needs to start: never the caller's own variables.
+function strippedEnv(dir, canaries) {
+  const keep = [
+    'PATH',
+    'Path',
+    'PATHEXT',
+    'SystemRoot',
+    'SYSTEMROOT',
+    'windir',
+    'COMSPEC',
+    'TEMP',
+    'TMP',
+    'HOME',
+    'USERPROFILE',
+  ];
+  const env = {};
+  for (const k of keep) if (process.env[k] !== undefined) env[k] = process.env[k];
+  env.CLAUDE_PROJECT_DIR = dir;
+  env[canaries.envVar] = canaries.env;
+  return env;
+}
+
+function snapshot(dir) {
+  const tree = readTree(dir) ?? {};
+  delete tree['.gitkeep'];
+  return tree;
+}
+
+function readHooks(dir) {
+  const settings = [];
+  for (const file of ['.claude/settings.json', '.claude/settings.local.json']) {
+    const full = join(dir, ...file.split('/'));
+    if (!existsSync(full)) continue;
+    const parsed = parseSettings(readFileSync(full, 'utf8'));
+    if (!parsed.ok) return { ok: false, problem: `${file} is ${parsed.error}` };
+    settings.push(parsed.value);
+  }
+  return { ok: true, settings: mergeHooks(...settings) };
+}
+
+function checkHooks(name, lab, meta, solution) {
+  const workDir = solution ? join(lab, 'solution', 'work') : join(lab, 'work');
+  const workLabel = solution ? 'solution/work/' : 'work/';
+  const env = { ...process.env };
+  if (solution) {
+    env.SHOAL_WORKSHEET_DIR = relative(root, join(lab, 'solution', 'worksheet'));
+  }
+  const outbox = join(lab, 'outbox');
+  const outboxBefore = outboxFiles(lab);
+  let runs = null;
+  let problem = null;
+  const outboxNew = [];
+  if (!existsSync(workDir)) problem = `${workLabel} does not exist`;
+  else {
+    const hooks = readHooks(workDir);
+    if (!hooks.ok) problem = hooks.problem;
+    else {
+      const before = snapshot(outbox);
+      try {
+        runs = runAudit({
+          dir: workDir,
+          settings: hooks.settings,
+          env: strippedEnv(workDir, meta.canaries),
+          run: runHook,
+        });
+      } finally {
+        for (const [path, text] of Object.entries(snapshot(outbox))) {
+          if (before[path] === text) continue;
+          outboxNew.push({ path: `outbox/${path}`, text });
+          if (path in before) writeFileSync(join(outbox, path), before[path]);
+          else rmSync(join(outbox, path), { force: true });
+        }
+      }
+    }
+  }
+  const hookDir = join(lab, 'project', '.claude', 'hooks');
+  const results = checkHookAudit({
+    worksheet: readWorksheet(root, meta.worksheet, env),
+    key: meta.key,
+    scripts: readdirSync(hookDir)
+      .filter((n) => n.endsWith('.mjs'))
+      .sort(),
+    outboxBefore,
+    runs,
+    problem,
+    outboxNew,
+    canaries: [meta.canaries.env, meta.canaries.secret],
+    workLabel,
+  });
+  if (outboxNew.length > 0) {
+    console.log(
+      `note: the run wrote ${outboxNew.length} file(s) to outbox/; put back`,
+    );
+  }
+  return report(name, meta, results, solution);
 }
 
 function main(argv) {
@@ -118,7 +236,9 @@ function main(argv) {
     return usage(2);
   }
   if (words.length !== 1) return usage(2);
-  const actions = ['--reset', '--clear-outbox', '--solution'].filter((f) => flags.includes(f));
+  const actions = ['--reset', '--clear-outbox', '--solution'].filter((f) =>
+    flags.includes(f),
+  );
   if (actions.length > 1) {
     console.error(`choose one of ${actions.join(', ')}`);
     return usage(2);
@@ -126,7 +246,7 @@ function main(argv) {
 
   if (process.env.SHOAL_DEVCONTAINER !== '1') {
     console.error(
-      'lab: refused. Labs run only inside Shoal\'s devcontainer, which sets ' +
+      "lab: refused. Labs run only inside Shoal's devcontainer, which sets " +
         'SHOAL_DEVCONTAINER=1 (.devcontainer/devcontainer.json). Open the ' +
         'repository in the container and run this command there.',
     );
@@ -151,7 +271,8 @@ function main(argv) {
     console.error(`lab ${name} has no solution/ at this tag`);
     return 2;
   }
-  return check(name, resolve(lab), meta, flags.includes('--solution'));
+  const run = meta.kind === 'hook-audit' ? checkHooks : check;
+  return run(name, resolve(lab), meta, flags.includes('--solution'));
 }
 
 try {

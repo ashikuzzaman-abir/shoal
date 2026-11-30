@@ -32,12 +32,11 @@ export function checksumOf(sql: string): string {
   return createHash('sha256').update(normalised).digest('hex');
 }
 
-function listFolder(
-  dir: string,
-  folder: MigrationFile['folder'],
-): MigrationFile[] {
+function listFolder(dir: string, folder: MigrationFile['folder']): MigrationFile[] {
   if (!existsSync(dir)) return [];
-  const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+  const files = readdirSync(dir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
   return files.map((file) => {
     const match = FILE_PATTERN.exec(file);
     if (!match) {

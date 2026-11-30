@@ -56,9 +56,10 @@ function dueLabel(issue: Issue, today: string): Html {
 function labelLinks(names: string[], none: Html | string): Html {
   if (names.length === 0) return html`${none}`;
   const links = names.map(
-    (name) => html`<a data-testid="label" href="/issues?label=${
-      encodeURIComponent(name)
-    }">${name}</a> `,
+    (name) =>
+      html`<a data-testid="label" href="/issues?label=${encodeURIComponent(
+        name,
+      )}">${name}</a> `,
   );
   return html`${links}`;
 }
@@ -195,9 +196,9 @@ export function webRoutes(db: Database, now: () => Date): Hono {
   }</span>
 </p>
 <p class="labels" data-testid="issue-labels">Labels: ${labelLinks(
-  labels,
-  html`<span class="muted">none</span>`,
-)}</p>
+        labels,
+        html`<span class="muted">none</span>`,
+      )}</p>
 <div class="card body-text">${issue.body || '(no description)'}</div>
 <p class="muted">Created ${issue.created_at} - updated ${issue.updated_at}</p>
 <form class="actions" method="post" action="/issues/${issue.id}/status">
@@ -356,11 +357,15 @@ ${empty}`,
     const author = (form.author ?? '').trim();
     const body = (form.body ?? '').trim();
     const problem =
-      author === '' ? 'author is required'
-      : body === '' ? 'comment text is required'
-      : author.length > 100 ? 'author must be at most 100 characters'
-      : body.length > 20_000 ? 'comment must be at most 20000 characters'
-      : null;
+      author === ''
+        ? 'author is required'
+        : body === ''
+          ? 'comment text is required'
+          : author.length > 100
+            ? 'author must be at most 100 characters'
+            : body.length > 20_000
+              ? 'comment must be at most 20000 characters'
+              : null;
     if (problem) {
       return c.html(detailPage(issue, { error: problem, values: form }), 400);
     }

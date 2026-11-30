@@ -1,0 +1,2 @@
+{"hook_event_name": "PreToolUse", "tool_name": "Edit",
+ "tool_input": {"file_path": "migrations/applied/0001_crea

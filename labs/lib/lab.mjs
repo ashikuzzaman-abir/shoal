@@ -84,7 +84,8 @@ export function checkLab(lab) {
     const { findings, problems } = scanProject(lab.work);
     const ok = findings.length === 0 && problems.length === 0;
     const parts = [];
-    if (findings.length > 0) parts.push(`${findings.length} left (${countFiles(findings)})`);
+    if (findings.length > 0)
+      parts.push(`${findings.length} left (${countFiles(findings)})`);
     parts.push(...problems);
     results.push({
       name: cleanName,
@@ -112,11 +113,16 @@ export function checkLab(lab) {
       }
     }
     if (unreadable) {
-      results.push({ name: denyName, ok: false, detail: `${unreadable} is not valid JSON` });
+      results.push({
+        name: denyName,
+        ok: false,
+        detail: `${unreadable} is not valid JSON`,
+      });
     } else {
       const permissions = mergePermissions(...settings);
       const missing = ['Read', 'Edit'].filter(
-        (tool) => decide(permissions, { tool, path: lab.secret }).decision !== 'deny',
+        (tool) =>
+          decide(permissions, { tool, path: lab.secret }).decision !== 'deny',
       );
       results.push({
         name: denyName,

@@ -38,7 +38,7 @@ describe('labels on the detail page', () => {
 });
 
 describe('labels on the list page', () => {
-  it('shows each row\'s labels', async () => {
+  it("shows each row's labels", async () => {
     const t = testApp();
     const id = addIssue(t.db);
     await attach(t, id, 'docs');

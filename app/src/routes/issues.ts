@@ -102,7 +102,10 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
     const filter = { statuses, label, priority, assignee, limit, offset };
     const found =
       q.trim() !== '' ? searchIssues(db, { q, ...filter }) : listIssues(db, filter);
-    const names = labelsFor(db, found.map((i) => i.id));
+    const names = labelsFor(
+      db,
+      found.map((i) => i.id),
+    );
     const issues = found.map((i) => ({ ...i, labels: names.get(i.id) ?? [] }));
     return c.json({ issues, count: issues.length });
   });

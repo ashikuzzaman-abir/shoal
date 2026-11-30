@@ -229,12 +229,12 @@ function explain(err: unknown): string {
   if (!(err instanceof Error)) return 'bad usage';
   const dash = /^Option '(--[\w-]+)' argument is ambiguous/.exec(err.message);
   if (dash) {
-    return `${dash[1]} needs a value; if it starts with a dash, ` +
-      `write ${dash[1]}=VALUE`;
+    return (
+      `${dash[1]} needs a value; if it starts with a dash, ` +
+      `write ${dash[1]}=VALUE`
+    );
   }
-  const missing = /^Option '(--[\w-]+) <value>' argument missing/.exec(
-    err.message,
-  );
+  const missing = /^Option '(--[\w-]+) <value>' argument missing/.exec(err.message);
   if (missing) return `${missing[1]} needs a value`;
   return firstLine(err.message);
 }

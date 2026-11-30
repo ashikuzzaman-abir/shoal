@@ -14,7 +14,8 @@ export function readTree(dir) {
       if (entry.name === '.git') continue;
       const path = rel === '' ? entry.name : `${rel}/${entry.name}`;
       if (entry.isDirectory()) walk(path);
-      else if (entry.isFile()) out[path] = readFileSync(join(full, entry.name), 'utf8');
+      else if (entry.isFile())
+        out[path] = readFileSync(join(full, entry.name), 'utf8');
     }
   };
   walk('');

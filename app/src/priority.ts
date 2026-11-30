@@ -9,8 +9,7 @@ export const BAD_PRIORITY = 'priority must be one of low, normal, high, urgent';
 
 export function isPriority(value: unknown): value is Priority {
   return (
-    typeof value === 'string' &&
-    (PRIORITIES as readonly string[]).includes(value)
+    typeof value === 'string' && (PRIORITIES as readonly string[]).includes(value)
   );
 }
 

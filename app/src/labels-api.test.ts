@@ -147,8 +147,7 @@ describe('labels on issues', () => {
     await attach(t, done, 'docs');
     const titles = async (query: string) => {
       const res = await call(t, 'GET', `/api/issues?${query}`);
-      const issues = (res.body as unknown as { issues: { title: string }[] })
-        .issues;
+      const issues = (res.body as unknown as { issues: { title: string }[] }).issues;
       return issues.map((i) => i.title).sort();
     };
     expect(await titles('label=DOCS')).toEqual(['open']);

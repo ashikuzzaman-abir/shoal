@@ -138,7 +138,6 @@ describe('PATCH, close, reopen and DELETE', () => {
 });
 
 describe('comments', () => {
-
   it('adds a comment and bumps the issue update time', async () => {
     const { app, db } = testApp();
     const id = addIssue(db, { updated_at: '2026-11-02T08:00:00.000Z' });
