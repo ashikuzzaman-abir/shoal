@@ -82,7 +82,9 @@ describe('characterisation: the API', () => {
     const { app } = testApp();
     const res = await sendJson(app, 'POST', '/api/issues', { title: 'New one' });
     expect(res.status).toBe(201);
-    expect(await json(res)).toEqual({
+    // toMatchObject from ch09-start: this pins every field an issue body had
+    // at Chapter 8, and lets a later spec add one (Chapter 9's assignee).
+    expect(await json(res)).toMatchObject({
       id: 1,
       title: 'New one',
       body: '',

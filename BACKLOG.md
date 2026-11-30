@@ -115,14 +115,13 @@ Done when:
 chapter: 9 | difficulty: moderate | tier: medium | area: api, cli, web, migration
 
 Each issue should name one person responsible for it, or nobody. The assignee is
-a short name, and the field is set by create, edit and the web form. A new
-endpoint changes only the assignee, following the same pattern as the other
-issue routes.
+a short name, set and cleared through an endpoint of its own that follows the
+same pattern as the other issue routes. The spec is `docs/specs/assignee.md`.
 
 Done when:
-- `PATCH` with an assignee changes it and `null` clears it.
+- `PUT /api/issues/:id/assignee` sets it and `DELETE` clears it.
 - The list and the detail page show the assignee.
-- The CLI `edit` command accepts `--assignee`.
+- The CLI has `assign` and `unassign`, and `list --assignee` filters.
 
 ## SH-010 Send a reminder email the morning an issue is due
 

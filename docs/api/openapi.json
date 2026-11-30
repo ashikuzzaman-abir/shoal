@@ -1,0 +1,467 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shoal API",
+    "version": "0.1.0",
+    "description": "Shoal's JSON API, written by hand and checked by app/src/openapi.test.ts."
+  },
+  "servers": [{ "url": "http://127.0.0.1:3000" }],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Report that the server is up",
+        "responses": {
+          "200": {
+            "description": "The server's name and version",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Health" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/issues": {
+      "get": {
+        "summary": "List issues, most recently updated first",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "open, in_progress, closed or all, or a comma-separated list",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "description": "One label name, normalised",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/Priority" }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Words to search for in titles and bodies",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The matching issues",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IssueList" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      },
+      "post": {
+        "summary": "Create an issue",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NewIssue" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/OneIssue" },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/api/issues/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/IssueId" }],
+      "get": {
+        "summary": "One issue with its labels and comments",
+        "responses": {
+          "200": {
+            "description": "The issue",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IssueDetail" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "summary": "Change some fields of an issue",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/IssuePatch" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/OneIssue" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "summary": "Delete an issue with its comments and label links",
+        "responses": {
+          "204": { "description": "Deleted" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/issues/{id}/close": {
+      "parameters": [{ "$ref": "#/components/parameters/IssueId" }],
+      "post": {
+        "summary": "Close an issue",
+        "responses": {
+          "200": { "$ref": "#/components/responses/OneIssue" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/issues/{id}/reopen": {
+      "parameters": [{ "$ref": "#/components/parameters/IssueId" }],
+      "post": {
+        "summary": "Reopen an issue",
+        "responses": {
+          "200": { "$ref": "#/components/responses/OneIssue" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/issues/{id}/comments": {
+      "parameters": [{ "$ref": "#/components/parameters/IssueId" }],
+      "get": {
+        "summary": "The comments on an issue, oldest first",
+        "responses": {
+          "200": {
+            "description": "The comments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "comments": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Comment" }
+                    }
+                  },
+                  "required": ["comments"]
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "post": {
+        "summary": "Add a comment to an issue",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "author": { "type": "string" },
+                  "body": { "type": "string" }
+                },
+                "required": ["author", "body"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new comment",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Comment" }
+              }
+            }
+          },
+          "500": { "description": "A comment without an author (SH-014)" }
+        }
+      }
+    },
+    "/api/labels": {
+      "get": {
+        "summary": "Every label with its issue count, sorted by name",
+        "responses": {
+          "200": {
+            "description": "The labels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": { "type": "string" },
+                          "issue_count": { "type": "integer" }
+                        },
+                        "required": ["name", "issue_count"]
+                      }
+                    },
+                    "count": { "type": "integer" }
+                  },
+                  "required": ["labels", "count"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/issues/{id}/labels": {
+      "parameters": [{ "$ref": "#/components/parameters/IssueId" }],
+      "get": {
+        "summary": "The labels on an issue, sorted by name",
+        "responses": {
+          "200": { "$ref": "#/components/responses/LabelNames" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "post": {
+        "summary": "Attach a label to an issue",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "name": { "type": "string" } },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/LabelNames" },
+          "201": { "$ref": "#/components/responses/LabelNames" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/issues/{id}/labels/{name}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/IssueId" },
+        {
+          "name": "name",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "delete": {
+        "summary": "Remove a label from an issue",
+        "responses": {
+          "200": { "$ref": "#/components/responses/LabelNames" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "IssueId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "responses": {
+      "OneIssue": {
+        "description": "The issue",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Issue" }
+          }
+        }
+      },
+      "LabelNames": {
+        "description": "The issue's label names, sorted",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "labels": { "type": "array", "items": { "type": "string" } }
+              },
+              "required": ["labels"]
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "A bad request, in one of the two error shapes (SH-015)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                { "$ref": "#/components/schemas/PlainError" },
+                { "$ref": "#/components/schemas/CodedError" }
+              ]
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such issue",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/CodedError" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Status": { "type": "string", "enum": ["open", "in_progress", "closed"] },
+      "Priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] },
+      "Date": { "type": "string", "format": "date" },
+      "Timestamp": { "type": "string", "format": "date-time" },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "priority": { "$ref": "#/components/schemas/Priority" },
+          "due_date": {
+            "oneOf": [{ "$ref": "#/components/schemas/Date" }, { "type": "null" }]
+          },
+          "created_at": { "$ref": "#/components/schemas/Timestamp" },
+          "updated_at": { "$ref": "#/components/schemas/Timestamp" },
+          "closed_at": {
+            "oneOf": [{ "$ref": "#/components/schemas/Timestamp" }, { "type": "null" }]
+          },
+          "labels": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "status",
+          "priority",
+          "due_date",
+          "created_at",
+          "updated_at",
+          "closed_at",
+          "labels"
+        ]
+      },
+      "IssueDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Issue" },
+          {
+            "type": "object",
+            "properties": {
+              "comments": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Comment" }
+              }
+            },
+            "required": ["comments"]
+          }
+        ]
+      },
+      "IssueList": {
+        "type": "object",
+        "properties": {
+          "issues": { "type": "array", "items": { "$ref": "#/components/schemas/Issue" } },
+          "count": { "type": "integer" }
+        },
+        "required": ["issues", "count"]
+      },
+      "NewIssue": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "maxLength": 200 },
+          "body": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "priority": { "$ref": "#/components/schemas/Priority" },
+          "due_date": {
+            "description": "A date, or today, tomorrow, +3d, +2w; null for none",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["title"]
+      },
+      "IssuePatch": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "maxLength": 200 },
+          "body": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "priority": { "$ref": "#/components/schemas/Priority" },
+          "due_date": { "type": ["string", "null"] }
+        }
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "issue_id": { "type": "integer" },
+          "author": { "type": "string" },
+          "body": { "type": "string" },
+          "created_at": { "$ref": "#/components/schemas/Timestamp" }
+        },
+        "required": ["id", "issue_id", "author", "body", "created_at"]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean" },
+          "name": { "type": "string" },
+          "version": { "type": "string" }
+        },
+        "required": ["ok", "name", "version"]
+      },
+      "PlainError": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } },
+        "required": ["error"]
+      },
+      "CodedError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" }
+            },
+            "required": ["code", "message"]
+          }
+        },
+        "required": ["error"]
+      }
+    }
+  }
+}
