@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 11, written to a temporary log. Not measurements.",
+  "entries": [
+    { "task": "sample: concurrency run A, delegated to a subagent", "mode": "delegated", "tier": "medium" },
+    { "task": "sample: concurrency run B, by hand", "mode": "hand", "tier": "medium" }
+  ]
+}

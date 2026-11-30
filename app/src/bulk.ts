@@ -1,10 +1,11 @@
 // Bulk import and bulk labelling (POST /api/issues/import and
 // POST /api/issues/bulk-label). Each takes a list of items and works on
-// them together: every item is checked, the progress callback is awaited,
-// and the item is written. The callback lets a caller report how far a
-// long batch has got; by default it only yields to the event loop, so one
-// large batch does not hold up other requests. Results come back in the
-// order of the items, one per item.
+// them together: the progress callback is awaited first, then each item is
+// checked and written with no await in between, so no other item can change
+// what the check saw. The callback lets a caller report how far a long batch
+// has got; by default it only yields to the event loop, so one large batch
+// does not hold up other requests. Results come back in the order of the
+// items, one per item.
 import type { Database } from './db.ts';
 import { todayUtc } from './dates.ts';
 import { LabelError, MAX_LABELS, normaliseLabel } from './labels.ts';
@@ -80,10 +81,10 @@ async function importOne(
   const checked = validateNewIssue(item, run.today);
   if (!checked.ok) return { index, status: 'invalid', error: checked.error };
   const key = titleKey(checked.value.title);
+  await run.progress(index);
   if (run.seen.has(key)) {
     return { index, status: 'skipped', error: 'the batch already has this title' };
   }
-  await run.progress(index);
   run.seen.add(key);
   const id = insertIssue(run.db, issueRow(checked.value, run.iso));
   return { index, status: 'created', id };
@@ -146,6 +147,7 @@ async function labelOne(
   const parsed = readLabelItem(item);
   if (!parsed.ok) return { index, status: 'invalid', error: parsed.error };
   const { issue, label } = parsed;
+  await run.progress(index);
   if (!issueExists(run.db, issue)) {
     return { index, status: 'not_found', error: `issue ${issue} not found` };
   }
@@ -158,7 +160,6 @@ async function labelOne(
       error: `issue ${issue} already has ${MAX_LABELS} labels`,
     };
   }
-  await run.progress(index);
   attachLabel(run.db, issue, label, run.iso);
   return { index, status: 'added' };
 }

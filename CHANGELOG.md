@@ -4,6 +4,19 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 11 (ch11-start, ch11-end), 2026-11-30
+
+- A read-only review subagent, `.claude/agents/shoal-reviewer.md`: read
+  and search tools only, a brief to review against the spec and CLAUDE.md,
+  and a fixed finding format.
+- Bulk import and bulk labelling: `POST /api/issues/import` and
+  `POST /api/issues/bulk-label` (`app/src/bulk.ts`). A title repeated in
+  one import is created once, and a bulk label never takes an issue past
+  ten labels.
+- The release-notes skill heads an entry with the tag its list starts
+  from; CLAUDE.md says SQL lives only in `app/src/repo/`.
+- The delegation drill worksheet and checkpoint 11.
+
 ## Chapter 10 (ch10-start, ch10-end), 2026-11-30
 
 - Three hooks in `.claude/hooks/`, wired in `.claude/settings.json`: a
