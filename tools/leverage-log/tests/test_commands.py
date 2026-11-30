@@ -1,4 +1,4 @@
-"""start, stop, defect, list, path and the cost stub."""
+"""start, stop, defect, list, path and the cost command line."""
 import json
 import os
 import unittest
@@ -376,21 +376,18 @@ class ListAndPathTests(CliTestCase):
         self.assertEqual(json.loads(raw)["id"], self.read_records()[0]["id"])
 
 
-class CostStubTests(CliTestCase):
-    def test_cost_import_exits_with_status_three(self):
+class CostCommandTests(CliTestCase):
+    # The cost import itself is tested in test_cost.py.
+    def test_cost_import_of_a_missing_file_fails_and_names_it(self):
         code, out, err = self.run_cli("cost", "import", "usage.json")
-        self.assertEqual(code, 3)
+        self.assertEqual(code, 1)
         self.assertEqual(out, "")
-        self.assertEqual(
-            err.strip(),
-            "leverage: cost import is not available yet. Claude Code's "
-            "usage export format must be verified before this is built "
-            "(Chapter 8).",
-        )
+        self.assertEqual(err.strip(), "leverage: no such file: usage.json")
 
-    def test_cost_import_needs_no_file_to_explain_itself(self):
-        code, _, _ = self.run_cli("cost", "import")
-        self.assertEqual(code, 3)
+    def test_cost_import_needs_a_file(self):
+        code, _, err = self.run_cli("cost", "import")
+        self.assertEqual(code, 2)
+        self.assertIn("FILE", err)
 
     def test_cost_alone_asks_for_an_action(self):
         code, _, err = self.run_cli("cost")
@@ -411,7 +408,7 @@ class HelpTests(CliTestCase):
     def test_version(self):
         code, out, _ = self.run_cli("--version")
         self.assertEqual(code, 0)
-        self.assertEqual(out.strip(), "leverage 0.1.0")
+        self.assertEqual(out.strip(), "leverage 0.2.0")
 
     def test_no_command_prints_help_and_fails(self):
         code, _, err = self.run_cli()

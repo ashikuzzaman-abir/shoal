@@ -1,0 +1,19 @@
+{
+  "_note": "Test data for npm run verify:end 08, written to a temporary log. The cost of run 1 comes from a scripted fixture (fixtures/recorded/ch08/), not a real run; run 2 types a cost in by hand.",
+  "entries": [
+    {
+      "task": "sample: repository run 1",
+      "mode": "delegated",
+      "tier": "medium",
+      "cost_file": "fixtures/recorded/ch08/claude-p-result.json"
+    },
+    {
+      "task": "sample: repository run 2",
+      "mode": "assisted",
+      "tier": "medium",
+      "cost_usd": "0.42",
+      "tokens_in": "612.4k",
+      "tokens_out": "4.1k"
+    }
+  ]
+}

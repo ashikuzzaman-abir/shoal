@@ -2,18 +2,17 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import sys
 from typing import Any, Callable, List, Optional
 
-from . import __version__, prompts, repo as repo_tools, report, store, timeutil
-from .errors import LeverageError, NotAvailableError, UsageError
+from . import __version__, cost as cost_tools, prompts, repo as repo_tools
+from . import report, store, timeutil
+from .errors import LeverageError, UsageError
 from .prompts import MODES, SEVERITIES, TIERS
 
-COST_MESSAGE = (
-    "cost import is not available yet. Claude Code's usage export format "
-    "must be verified before this is built (Chapter 8)."
-)
+BOM = "\ufeff"
 
 DESCRIPTION = """\
 Time your own work, with and without an AI agent, and compare it later.
@@ -21,6 +20,7 @@ Time your own work, with and without an AI agent, and compare it later.
 Typical use:
   leverage start "Fix date parsing" --tier low --mode hand --estimate 20
   leverage stop
+  leverage cost import result.json
   leverage report
 """
 
@@ -172,6 +172,13 @@ def cmd_stop(args: argparse.Namespace) -> int:
         ("--explain", args.explain),
     )
     missing = [flag for flag, value in answers if value is None]
+    if args.cost_usd is None and (
+        args.tokens_in is not None or args.tokens_out is not None
+    ):
+        raise UsageError(
+            "--tokens-in and --tokens-out go with --cost-usd. Nothing was "
+            "written."
+        )
     if missing and not interactive:
         raise UsageError(
             "missing answer(s): %s. Pass them as flags when input is not "
@@ -243,9 +250,19 @@ def cmd_stop(args: argparse.Namespace) -> int:
         "verification": verification,
         "explain_without_looking": explain,
     })
+    if args.cost_usd is not None:
+        record["cost"] = cost_tools.make_cost(
+            args.tokens_in, args.tokens_out, args.cost_usd,
+            cost_tools.SOURCE_MANUAL, timeutil.to_iso(stopped),
+        )
     line.set_record(record)
     db.save(lines)
     print("Stopped %s." % record["id"])
+    if record.get("cost"):
+        print("Cost: %s (%s)." % (
+            cost_tools.describe(record["cost"]),
+            cost_tools.SOURCE_LABELS.get(record["cost"].get("source"), "?"),
+        ))
     return 0
 
 
@@ -320,10 +337,113 @@ def cmd_list(args: argparse.Namespace) -> int:
 # cost import ---------------------------------------------------------------
 
 
+def _decode(data: bytes, where: str) -> str:
+    # Windows PowerShell 5.1 saves > redirects as UTF-16 with a byte order
+    # mark, and may put a UTF-8 mark in front of piped text; both are read.
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise LeverageError(
+            "%s is not UTF-8 or UTF-16 text. Save the output of claude -p "
+            "to a file as it is, without converting it." % where
+        )
+
+
+def _read_input(name: str) -> str:
+    if name == "-":
+        raw = getattr(sys.stdin, "buffer", None)
+        if raw is not None:
+            return _decode(raw.read(), "standard input")
+        return sys.stdin.read().lstrip(BOM)
+    try:
+        with open(name, "rb") as handle:
+            data = handle.read()
+    except FileNotFoundError:
+        raise LeverageError("no such file: %s" % name)
+    return _decode(data, name)
+
+
+def _pick_for_cost(lines: List[store.Line], args: argparse.Namespace
+                   ) -> store.Line:
+    if args.id:
+        return store.resolve(lines, args.id)
+    repo = _resolve_repo(args.repo)
+    stopped = [
+        l for l in lines
+        if l.record is not None
+        and not store.is_running(l.record)
+        and l.record.get("repo") == repo
+    ]
+    if not stopped:
+        raise LeverageError(
+            "no stopped entry for %s yet. Stop the entry first, or pass "
+            "--id." % repo
+        )
+    return max(
+        stopped, key=lambda l: (str(l.record.get("stopped_at")), l.number)
+    )
+
+
 def cmd_cost_import(args: argparse.Namespace) -> int:
-    # Not built yet: it waits until Claude Code's usage export format has
-    # been checked against a real export.
-    raise NotAvailableError(COST_MESSAGE)
+    text = _read_input(args.file)
+    try:
+        found = cost_tools.read_result(text)
+    except cost_tools.CostFormatError as err:
+        where = "standard input" if args.file == "-" else args.file
+        raise LeverageError(
+            "cannot read a cost from %s: %s. Save the output of claude -p "
+            "run with --output-format json or stream-json." % (where, err)
+        )
+    db = store.Store()
+    lines = db.load()
+    line = _pick_for_cost(lines, args)
+    record = dict(line.record)
+    if record.get("cost") and not args.replace:
+        raise LeverageError(
+            "%s already has a cost (%s). Pass --replace to overwrite it."
+            % (record["id"], cost_tools.describe(record["cost"]))
+        )
+    record["cost"] = cost_tools.make_cost(
+        found["tokens_in"], found["tokens_out"], found["usd"],
+        found["source"], timeutil.to_iso(timeutil.utcnow()),
+    )
+    line.set_record(record)
+    db.save(lines)
+    session = found.get("session_id")
+    print("Imported cost for %s: %s (%s%s)." % (
+        record["id"],
+        cost_tools.describe(record["cost"]),
+        cost_tools.SOURCE_LABELS[found["source"]],
+        ", session %s" % _clean(session)
+        if isinstance(session, str) and session else "",
+    ))
+    if found.get("subtype") not in (None, "success"):
+        print("Note: the run ended with %s; the figures cover what it did "
+              "before it stopped." % _clean(found["subtype"]))
+    return 0
+
+
+def cmd_cost_set(args: argparse.Namespace) -> int:
+    db = store.Store()
+    lines = db.load()
+    line = _pick_for_cost(lines, args)
+    record = dict(line.record)
+    if record.get("cost") and not args.replace:
+        raise LeverageError(
+            "%s already has a cost (%s). Pass --replace to overwrite it."
+            % (record["id"], cost_tools.describe(record["cost"]))
+        )
+    record["cost"] = cost_tools.make_cost(
+        args.tokens_in, args.tokens_out, args.usd, cost_tools.SOURCE_MANUAL,
+        timeutil.to_iso(timeutil.utcnow()),
+    )
+    line.set_record(record)
+    db.save(lines)
+    print("Set cost for %s: %s (typed in)."
+          % (record["id"], cost_tools.describe(record["cost"])))
+    return 0
 
 
 # report --------------------------------------------------------------------
@@ -412,6 +532,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--explain", type=_arg(prompts.parse_yes_no, "answer"),
                    metavar="yes|no",
                    help="could you explain the change without looking?")
+    p.add_argument("--cost-usd", type=_arg(cost_tools.parse_usd, "dollars"),
+                   metavar="X",
+                   help="the session's estimated cost from /usage, such as "
+                   "0.55 (optional)")
+    p.add_argument("--tokens-in",
+                   type=_arg(cost_tools.parse_tokens, "tokens"), metavar="N",
+                   help="input tokens, cache reads and writes included: "
+                   "12345, 1.2k or 1.5m (optional, with --cost-usd)")
+    p.add_argument("--tokens-out",
+                   type=_arg(cost_tools.parse_tokens, "tokens"), metavar="N",
+                   help="output tokens (optional, with --cost-usd)")
     p.set_defaults(func=cmd_stop)
 
     p = sub.add_parser("defect", help="record a defect found later",
@@ -448,15 +579,51 @@ def build_parser() -> argparse.ArgumentParser:
                    help="print the groups as JSON")
     p.set_defaults(func=cmd_report)
 
-    p = sub.add_parser("cost", help="token and cost data (not built yet)",
-                       description="Cost tracking is not available yet.")
+    p = sub.add_parser(
+        "cost", help="attach token and cost figures to an entry",
+        description="Attach token and cost figures to an entry: import "
+        "them from the output of claude -p, or set them by hand from what "
+        "/usage showed in an interactive session.",
+    )
     cost_sub = p.add_subparsers(dest="cost_command", metavar="ACTION")
     ci = cost_sub.add_parser(
-        "import", help="import a usage export (not available yet)",
-        description="Not available yet; exits with status 3.",
+        "import", help="read the cost of a claude -p run from its output",
+        description="Read total_cost_usd and the token counts from the "
+        "output of claude -p --output-format json (one result object) or "
+        "--output-format stream-json (the last result line), and store "
+        "them on an entry. The figures are Claude Code's estimates.",
+        epilog="Without --id, the most recently stopped entry of the "
+        "current repo is used. FILE may be - for standard input.",
     )
-    ci.add_argument("file", nargs="?", help="usage export file")
+    ci.add_argument("file", metavar="FILE",
+                    help="the saved output of claude -p, or - for stdin")
+    ci.add_argument("--id", help="entry id or unambiguous prefix")
+    ci.add_argument("--repo", help="repository name, when not inside one")
+    ci.add_argument("--replace", action="store_true",
+                    help="overwrite a cost the entry already has")
     ci.set_defaults(func=cmd_cost_import)
+    cs = cost_sub.add_parser(
+        "set", help="type in the cost of a session, as /usage showed it",
+        description="Store a cost read off Claude Code's /usage screen on an "
+        "entry that is already stopped. (leverage stop --cost-usd does the "
+        "same while stopping.)",
+        epilog="Without --id, the most recently stopped entry of the "
+        "current repo is used.",
+    )
+    cs.add_argument("--usd", required=True,
+                    type=_arg(cost_tools.parse_usd, "dollars"), metavar="X",
+                    help="the estimated cost, such as 0.55")
+    cs.add_argument("--tokens-in",
+                    type=_arg(cost_tools.parse_tokens, "tokens"), metavar="N",
+                    help="input tokens, cache reads and writes included")
+    cs.add_argument("--tokens-out",
+                    type=_arg(cost_tools.parse_tokens, "tokens"), metavar="N",
+                    help="output tokens")
+    cs.add_argument("--id", help="entry id or unambiguous prefix")
+    cs.add_argument("--repo", help="repository name, when not inside one")
+    cs.add_argument("--replace", action="store_true",
+                    help="overwrite a cost the entry already has")
+    cs.set_defaults(func=cmd_cost_set)
     p.set_defaults(func=lambda a: _need_action(p))
 
     p = sub.add_parser("path", help="print where log.jsonl lives",

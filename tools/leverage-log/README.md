@@ -90,6 +90,49 @@ Without a terminal, every answer must be given as a flag, and nothing is
 written if one is missing. Use `--at 2026-11-29T09:18:30Z` on `start` or
 `stop` when you forgot to press the button on time. Times are UTC.
 
+## Recording what a session cost
+
+An entry can carry the token and dollar figures of the agent session behind
+it. There are two ways to add them, depending on how you ran Claude Code.
+
+**An interactive session.** Claude Code has no file export of a session's
+cost. Run `/usage` (or its alias `/cost`) before you leave the session, read
+the Session block, and type the figures into `stop`:
+
+```text
+leverage stop --perceived 1.5 --interventions 1 --review-min 4 \
+  --verification tests --explain yes \
+  --cost-usd 0.42 --tokens-in 612.4k --tokens-out 4.1k
+```
+
+`--tokens-in` is every input token: add the input, cache read and cache
+write figures of each model in the list. Counts may be written as `12345`,
+`12,345`, `1.2k` or `1.5m`. The tokens are optional; `--cost-usd` alone is
+enough. The source is stored as `manual`. If you have already stopped the
+entry, `leverage cost set --usd 0.42 --tokens-in 612.4k --tokens-out 4.1k`
+adds the same figures to the most recently stopped one.
+
+**A headless run.** Save what `claude -p` prints and import it after `stop`:
+
+```text
+claude -p "..." --output-format json > result.json
+leverage stop ...
+leverage cost import result.json
+```
+
+`cost import` reads `total_cost_usd` and the token counts from the result
+object, or from the last line whose `type` is `result` in an
+`--output-format stream-json` file. It fills the most recently stopped
+entry of the current repository; pass `--id ID` for another one, and
+`--replace` to overwrite a cost that is already there. `FILE` may be `-` to
+read standard input. The file may be UTF-8 or, as Windows PowerShell 5.1
+writes it with `>`, UTF-16; a byte order mark is fine.
+
+Tokens are taken from `modelUsage` when the result has it (it includes
+subagents), else from `usage`. All of these figures are Claude Code's own
+client-side estimates, not your bill. A run that resumed a session with
+`--continue` or `--resume` reports the whole session's total so far.
+
 ## Other commands
 
 | Command | What it does |
@@ -98,7 +141,8 @@ written if one is missing. Use `--at 2026-11-29T09:18:30Z` on `start` or
 | `leverage defect ID --note TEXT [--severity low\|medium\|high]` | Record a defect found after the task was closed. |
 | `leverage report [--repo NAME] [--tier T] [--mode M] [--since DATE] [--json]` | Medians and ranges per tier and mode. |
 | `leverage path` | Print where `log.jsonl` lives. |
-| `leverage cost import FILE` | Not available yet; exits with status 3. |
+| `leverage cost import FILE [--id ID] [--replace]` | Store the cost of a `claude -p` run on an entry (see above). |
+| `leverage cost set --usd X [--tokens-in N] [--tokens-out N] [--id ID] [--replace]` | Type in a cost read off `/usage` (see above). |
 
 An `ID` can be shortened to any prefix that is unambiguous. `--repo .` means
 the repository you are standing in.
@@ -131,13 +175,16 @@ A finished entry looks like this:
  "started_at": "2026-11-29T09:00:00Z", "stopped_at": "2026-11-29T09:18:30Z",
  "elapsed_min": 18.5, "perceived_speedup": 1.5, "measured_speedup": 1.08,
  "interventions": 0, "review_min": 2, "verification": ["tests", "ran"],
- "explain_without_looking": true, "defects": [], "cost": null,
- "tool_version": "0.1.0"}
+ "explain_without_looking": true, "defects": [],
+ "cost": {"tokens_in": 51200, "tokens_out": 1900, "usd": 0.08,
+          "source": "claude-json", "imported_at": "2026-11-29T09:20:00Z"},
+ "tool_version": "0.2.0"}
 ```
 
 (The real file keeps each entry on one line.) `measured_speedup` is the
-estimate divided by the elapsed time. `cost` stays `null` until cost import
-exists.
+estimate divided by the elapsed time. `cost` is `null` until you add one;
+its `source` is `claude-json`, `stream-json` or `manual`, and its token
+counts may be `null` when only a dollar figure was typed in.
 
 ## Exit codes
 
@@ -146,7 +193,7 @@ exists.
 | 0 | Success. |
 | 1 | The command could not do what you asked: nothing to stop, id not found. |
 | 2 | The command line, or a missing answer, was not valid. |
-| 3 | The feature is not available yet. |
+| 3 | The feature is not available yet (no command uses this today). |
 
 ## Tests
 

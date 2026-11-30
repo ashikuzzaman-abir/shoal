@@ -1,0 +1,4145 @@
+{
+ "golden behaviour API: comments": [
+  {
+   "api": "GET /api/issues/1/comments",
+   "status": 200,
+   "body": {
+    "comments": [
+     {
+      "id": 1,
+      "issue_id": 1,
+      "author": "Ines",
+      "body": "Reproduced on a fresh database, same on Linux.",
+      "created_at": "2026-08-04T10:02:00.000Z"
+     },
+     {
+      "id": 2,
+      "issue_id": 1,
+      "author": "Tomas",
+      "body": "Confirmed. Thanks for the clear steps.",
+      "created_at": "2026-08-06T16:58:00.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "api": "GET /api/issues/999/comments",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 999 not found"
+    }
+   }
+  },
+  {
+   "api": "GET /api/issues/abc/comments",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue abc not found"
+    }
+   }
+  },
+  {
+   "api": "POST /api/issues/5/comments",
+   "status": 201,
+   "body": {
+    "id": 129,
+    "issue_id": 5,
+    "author": "Golden",
+    "body": "A comment from the golden suite.",
+    "created_at": "2026-12-01T09:00:00.000Z"
+   }
+  },
+  {
+   "api": "GET /api/issues/5",
+   "status": 200,
+   "body": {
+    "id": 5,
+    "title": "Delete an issue from the web view",
+    "body": "The web view has no delete button. I would rather not switch to a terminal to remove a duplicate I made by mistake. Ask for confirmation first.",
+    "status": "open",
+    "due_date": null,
+    "created_at": "2026-08-12T16:20:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": null,
+    "priority": "normal",
+    "labels": [],
+    "comments": [
+     {
+      "id": 11,
+      "issue_id": 5,
+      "author": "Tomas",
+      "body": "Confirmation step, yes. Not a one-click thing.",
+      "created_at": "2026-08-14T15:00:00.000Z"
+     },
+     {
+      "id": 12,
+      "issue_id": 5,
+      "author": "Priya",
+      "body": "Second this. Duplicates are common for me.",
+      "created_at": "2026-08-13T08:10:00.000Z"
+     },
+     {
+      "id": 129,
+      "issue_id": 5,
+      "author": "Golden",
+      "body": "A comment from the golden suite.",
+      "created_at": "2026-12-01T09:00:00.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "api": "GET /api/issues?limit=2",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 12,
+      "title": "Sort the web list by due date",
+      "body": "I want to sort by due date so the soonest deadline is on top. A sort link in the header row would do.",
+      "status": "open",
+      "due_date": "2026-11-27",
+      "created_at": "2026-08-31T09:50:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": [
+       "web"
+      ]
+     },
+     {
+      "id": 9,
+      "title": "Focus the comment box with a keyboard shortcut",
+      "body": "On a long issue the comment box sits at the bottom. A single key that jumps to it would save scrolling. It should not fire while I am typing in another field.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-19T10:12:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "low",
+      "labels": []
+     }
+    ],
+    "count": 2
+   }
+  },
+  {
+   "api": "POST /api/issues/5/comments",
+   "status": 500,
+   "body": {
+    "error": {
+     "code": "internal",
+     "message": "internal error"
+    }
+   }
+  },
+  {
+   "api": "POST /api/issues/999/comments",
+   "status": 500,
+   "body": {
+    "error": {
+     "code": "internal",
+     "message": "internal error"
+    }
+   }
+  }
+ ],
+ "golden behaviour API: issue errors in both styles": [
+  {
+   "api": "POST /api/issues",
+   "status": 400,
+   "body": {
+    "error": "title is required"
+   }
+  },
+  {
+   "api": "POST /api/issues",
+   "status": 400,
+   "body": {
+    "error": "invalid due date: someday"
+   }
+  },
+  {
+   "api": "POST /api/issues",
+   "status": 400,
+   "body": {
+    "error": "priority must be one of low, normal, high, urgent"
+   }
+  },
+  {
+   "api": "POST /api/issues",
+   "status": 400,
+   "body": {
+    "error": "request body must be a JSON object"
+   }
+  },
+  {
+   "api": "GET /api/issues/abc",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue abc not found"
+    }
+   }
+  },
+  {
+   "api": "GET /api/issues/0",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 0 not found"
+    }
+   }
+  },
+  {
+   "api": "GET /api/issues/999",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 999 not found"
+    }
+   }
+  },
+  {
+   "api": "PATCH /api/issues/999",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 999 not found"
+    }
+   }
+  },
+  {
+   "api": "PATCH /api/issues/3",
+   "status": 400,
+   "body": {
+    "error": "title is required"
+   }
+  },
+  {
+   "api": "PATCH /api/issues/3",
+   "status": 400,
+   "body": {
+    "error": "status must be one of open, in_progress, closed"
+   }
+  },
+  {
+   "api": "POST /api/issues/999/close",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 999 not found"
+    }
+   }
+  },
+  {
+   "api": "POST /api/issues/999/reopen",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 999 not found"
+    }
+   }
+  },
+  {
+   "api": "DELETE /api/issues/999",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 999 not found"
+    }
+   }
+  },
+  {
+   "api": "GET /api/nowhere",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "no such route"
+    }
+   }
+  }
+ ],
+ "golden behaviour API: labels": [
+  {
+   "api": "GET /api/labels",
+   "status": 200,
+   "body": {
+    "labels": [
+     {
+      "name": "bug",
+      "issue_count": 3
+     },
+     {
+      "name": "docs",
+      "issue_count": 1
+     },
+     {
+      "name": "export",
+      "issue_count": 1
+     },
+     {
+      "name": "web",
+      "issue_count": 2
+     }
+    ],
+    "count": 4
+   }
+  },
+  {
+   "api": "GET /api/issues/2/labels",
+   "status": 200,
+   "body": {
+    "labels": [
+     "bug",
+     "web"
+    ]
+   }
+  },
+  {
+   "api": "POST /api/issues/3/labels",
+   "status": 201,
+   "body": {
+    "labels": [
+     "docs",
+     "release"
+    ]
+   }
+  },
+  {
+   "api": "POST /api/issues/3/labels",
+   "status": 200,
+   "body": {
+    "labels": [
+     "docs",
+     "release"
+    ]
+   }
+  },
+  {
+   "api": "POST /api/issues/3/labels",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_label",
+     "message": "invalid label: Bad Name"
+    }
+   }
+  },
+  {
+   "api": "POST /api/issues/3/labels",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_request",
+     "message": "name is required"
+    }
+   }
+  },
+  {
+   "api": "POST /api/issues/3/labels",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_request",
+     "message": "request body must be a JSON object"
+    }
+   }
+  },
+  {
+   "api": "POST /api/issues/999/labels",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 999 not found"
+    }
+   }
+  },
+  {
+   "api": "DELETE /api/issues/2/labels/bug",
+   "status": 200,
+   "body": {
+    "labels": [
+     "web"
+    ]
+   }
+  },
+  {
+   "api": "DELETE /api/issues/2/labels/bug",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 2 has no label bug"
+    }
+   }
+  },
+  {
+   "api": "DELETE /api/issues/2/labels/Bad!",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_label",
+     "message": "invalid label: Bad!"
+    }
+   }
+  },
+  {
+   "api": "POST /api/issues/6/labels",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "too_many_labels",
+     "message": "issue 6 already has 10 labels"
+    }
+   }
+  },
+  {
+   "api": "GET /api/issues/6/labels",
+   "status": 200,
+   "body": {
+    "labels": [
+     "tag-1",
+     "tag-10",
+     "tag-2",
+     "tag-3",
+     "tag-4",
+     "tag-5",
+     "tag-6",
+     "tag-7",
+     "tag-8",
+     "tag-9"
+    ]
+   }
+  },
+  {
+   "api": "GET /api/labels",
+   "status": 200,
+   "body": {
+    "labels": [
+     {
+      "name": "bug",
+      "issue_count": 2
+     },
+     {
+      "name": "docs",
+      "issue_count": 1
+     },
+     {
+      "name": "export",
+      "issue_count": 1
+     },
+     {
+      "name": "release",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-1",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-10",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-2",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-3",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-4",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-5",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-6",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-7",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-8",
+      "issue_count": 1
+     },
+     {
+      "name": "tag-9",
+      "issue_count": 1
+     },
+     {
+      "name": "web",
+      "issue_count": 2
+     }
+    ],
+    "count": 15
+   }
+  }
+ ],
+ "golden behaviour API: list errors": [
+  {
+   "api": "GET /api/issues?status=nope",
+   "status": 400,
+   "body": {
+    "error": "unknown status: nope"
+   }
+  },
+  {
+   "api": "GET /api/issues?limit=0",
+   "status": 400,
+   "body": {
+    "error": "limit must be between 1 and 200"
+   }
+  },
+  {
+   "api": "GET /api/issues?limit=abc",
+   "status": 400,
+   "body": {
+    "error": "limit must be between 1 and 200"
+   }
+  },
+  {
+   "api": "GET /api/issues?limit=201",
+   "status": 400,
+   "body": {
+    "error": "limit must be between 1 and 200"
+   }
+  },
+  {
+   "api": "GET /api/issues?offset=-1",
+   "status": 400,
+   "body": {
+    "error": "offset must be 0 or more"
+   }
+  },
+  {
+   "api": "GET /api/issues?label=Bad%20Name",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_label",
+     "message": "invalid label: Bad Name"
+    }
+   }
+  },
+  {
+   "api": "GET /api/issues?priority=medium",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_priority",
+     "message": "priority must be one of low, normal, high, urgent"
+    }
+   }
+  }
+ ],
+ "golden behaviour API: one issue from create to delete": [
+  {
+   "api": "POST /api/issues",
+   "status": 201,
+   "body": {
+    "id": 61,
+    "title": "Golden path issue",
+    "body": "Made by the golden suite.",
+    "status": "open",
+    "due_date": "2026-12-04",
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": null,
+    "priority": "high",
+    "labels": []
+   }
+  },
+  {
+   "api": "POST /api/issues",
+   "status": 201,
+   "body": {
+    "id": 62,
+    "title": "Closed from the start",
+    "body": "",
+    "status": "closed",
+    "due_date": null,
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": "2026-12-01T09:00:00.000Z",
+    "priority": "normal",
+    "labels": []
+   }
+  },
+  {
+   "api": "GET /api/issues/61",
+   "status": 200,
+   "body": {
+    "id": 61,
+    "title": "Golden path issue",
+    "body": "Made by the golden suite.",
+    "status": "open",
+    "due_date": "2026-12-04",
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": null,
+    "priority": "high",
+    "labels": [],
+    "comments": []
+   }
+  },
+  {
+   "api": "PATCH /api/issues/61",
+   "status": 200,
+   "body": {
+    "id": 61,
+    "title": "Renamed golden issue",
+    "body": "Made by the golden suite.",
+    "status": "open",
+    "due_date": null,
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": null,
+    "priority": "high",
+    "labels": []
+   }
+  },
+  {
+   "api": "PATCH /api/issues/61",
+   "status": 200,
+   "body": {
+    "id": 61,
+    "title": "Renamed golden issue",
+    "body": "Made by the golden suite.",
+    "status": "in_progress",
+    "due_date": null,
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": null,
+    "priority": "low",
+    "labels": []
+   }
+  },
+  {
+   "api": "POST /api/issues/61/close",
+   "status": 200,
+   "body": {
+    "id": 61,
+    "title": "Renamed golden issue",
+    "body": "Made by the golden suite.",
+    "status": "closed",
+    "due_date": null,
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": "2026-12-01T09:00:00.000Z",
+    "priority": "low",
+    "labels": []
+   }
+  },
+  {
+   "api": "POST /api/issues/61/close",
+   "status": 200,
+   "body": {
+    "id": 61,
+    "title": "Renamed golden issue",
+    "body": "Made by the golden suite.",
+    "status": "closed",
+    "due_date": null,
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": "2026-12-01T09:00:00.000Z",
+    "priority": "low",
+    "labels": []
+   }
+  },
+  {
+   "api": "POST /api/issues/61/reopen",
+   "status": 200,
+   "body": {
+    "id": 61,
+    "title": "Renamed golden issue",
+    "body": "Made by the golden suite.",
+    "status": "open",
+    "due_date": null,
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": null,
+    "priority": "low",
+    "labels": []
+   }
+  },
+  {
+   "api": "GET /api/issues?status=all&limit=3",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 62,
+      "title": "Closed from the start",
+      "body": "",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-12-01T09:00:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-12-01T09:00:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 61,
+      "title": "Renamed golden issue",
+      "body": "Made by the golden suite.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-12-01T09:00:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "low",
+      "labels": []
+     },
+     {
+      "id": 12,
+      "title": "Sort the web list by due date",
+      "body": "I want to sort by due date so the soonest deadline is on top. A sort link in the header row would do.",
+      "status": "open",
+      "due_date": "2026-11-27",
+      "created_at": "2026-08-31T09:50:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": [
+       "web"
+      ]
+     }
+    ],
+    "count": 3
+   }
+  },
+  {
+   "api": "DELETE /api/issues/61",
+   "status": 204,
+   "body": null
+  },
+  {
+   "api": "GET /api/issues/61",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "issue 61 not found"
+    }
+   }
+  },
+  {
+   "api": "GET /api/issues/2",
+   "status": 200,
+   "body": {
+    "id": 2,
+    "title": "Web list filter links do not show which filter is active",
+    "body": "On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\n\nA bold weight or an aria-current attribute would be enough.",
+    "status": "open",
+    "due_date": null,
+    "created_at": "2026-08-05T11:30:00.000Z",
+    "updated_at": "2026-12-01T09:00:00.000Z",
+    "closed_at": null,
+    "priority": "high",
+    "labels": [
+     "bug",
+     "web"
+    ],
+    "comments": [
+     {
+      "id": 3,
+      "issue_id": 2,
+      "author": "Priya",
+      "body": "Same on a narrow window, the links wrap.",
+      "created_at": "2026-08-05T14:12:00.000Z"
+     },
+     {
+      "id": 4,
+      "issue_id": 2,
+      "author": "Dario",
+      "body": "Bold weight is enough for me.",
+      "created_at": "2026-08-09T09:20:00.000Z"
+     }
+    ]
+   }
+  }
+ ],
+ "golden behaviour API: search": [
+  {
+   "api": "GET /api/issues?q=export",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 20,
+      "title": "Export options: choose columns for the CSV",
+      "body": "The CSV export always writes the same eight columns. A flag that picks columns would make it easier to feed the output into a spreadsheet.",
+      "status": "open",
+      "due_date": "2026-12-14",
+      "created_at": "2026-09-15T11:25:00.000Z",
+      "updated_at": "2026-09-18T10:40:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 48,
+      "title": "Export only the issues opened since a date",
+      "body": "The CSV export always includes every issue. A since option with a date would let me share the weekly list without the whole history.",
+      "status": "open",
+      "due_date": "2026-12-08",
+      "created_at": "2026-11-05T08:50:00.000Z",
+      "updated_at": "2026-11-06T10:10:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     }
+    ],
+    "count": 2
+   }
+  },
+  {
+   "api": "GET /api/issues?q=export&status=all&limit=3",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 1,
+      "title": "Export has no header row when there are no issues",
+      "body": "Steps:\n1. Start with an empty database.\n2. Run the export.\n\nExpected: a header line.\nActual: a zero-byte file.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-04T09:10:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-08-06T17:45:00.000Z",
+      "priority": "normal",
+      "labels": [
+       "bug",
+       "export"
+      ]
+     },
+     {
+      "id": 20,
+      "title": "Export options: choose columns for the CSV",
+      "body": "The CSV export always writes the same eight columns. A flag that picks columns would make it easier to feed the output into a spreadsheet.",
+      "status": "open",
+      "due_date": "2026-12-14",
+      "created_at": "2026-09-15T11:25:00.000Z",
+      "updated_at": "2026-09-18T10:40:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 48,
+      "title": "Export only the issues opened since a date",
+      "body": "The CSV export always includes every issue. A since option with a date would let me share the weekly list without the whole history.",
+      "status": "open",
+      "due_date": "2026-12-08",
+      "created_at": "2026-11-05T08:50:00.000Z",
+      "updated_at": "2026-11-06T10:10:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     }
+    ],
+    "count": 3
+   }
+  },
+  {
+   "api": "GET /api/issues?q=%22due%20date%22&status=all",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 12,
+      "title": "Sort the web list by due date",
+      "body": "I want to sort by due date so the soonest deadline is on top. A sort link in the header row would do.",
+      "status": "open",
+      "due_date": "2026-11-27",
+      "created_at": "2026-08-31T09:50:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": [
+       "web"
+      ]
+     },
+     {
+      "id": 24,
+      "title": "Warn when a due date is already past on create",
+      "body": "If I create an issue with a due date that is already past, I want a visible note so I do not set it by mistake.",
+      "status": "in_progress",
+      "due_date": "2026-12-03",
+      "created_at": "2026-09-24T14:00:00.000Z",
+      "updated_at": "2026-09-26T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 53,
+      "title": "Accept a due date such as friday in the new form",
+      "body": "Typing friday would be easier than a calendar date. Only a few plain words, nothing fuzzy.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-12T10:10:00.000Z",
+      "updated_at": "2026-11-12T13:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 35,
+      "title": "Support a plus-one-month form in the due date field",
+      "body": "A relative form such as +1m would be handy for monthly reviews. The day and week forms already work well.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-15T14:30:00.000Z",
+      "updated_at": "2026-10-18T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 56,
+      "title": "Send a due date reminder by email",
+      "body": "A short email the morning an issue is due would help. Email is only a request for now, with no account system behind it.",
+      "status": "open",
+      "due_date": "2026-11-25",
+      "created_at": "2026-11-16T14:15:00.000Z",
+      "updated_at": "2026-11-17T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     }
+    ],
+    "count": 5
+   }
+  },
+  {
+   "api": "GET /api/issues?q=filter&label=web&status=all",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 2,
+      "title": "Web list filter links do not show which filter is active",
+      "body": "On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\n\nA bold weight or an aria-current attribute would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-05T11:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "high",
+      "labels": [
+       "bug",
+       "web"
+      ]
+     }
+    ],
+    "count": 1
+   }
+  },
+  {
+   "api": "GET /api/issues?q=*",
+   "status": 200,
+   "body": {
+    "issues": [],
+    "count": 0
+   }
+  },
+  {
+   "api": "GET /api/issues?q=export&priority=bad",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_priority",
+     "message": "priority must be one of low, normal, high, urgent"
+    }
+   }
+  }
+ ],
+ "golden behaviour API: the list and its filters": [
+  {
+   "api": "GET /api/issues",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 12,
+      "title": "Sort the web list by due date",
+      "body": "I want to sort by due date so the soonest deadline is on top. A sort link in the header row would do.",
+      "status": "open",
+      "due_date": "2026-11-27",
+      "created_at": "2026-08-31T09:50:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": [
+       "web"
+      ]
+     },
+     {
+      "id": 9,
+      "title": "Focus the comment box with a keyboard shortcut",
+      "body": "On a long issue the comment box sits at the bottom. A single key that jumps to it would save scrolling. It should not fire while I am typing in another field.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-19T10:12:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "low",
+      "labels": []
+     },
+     {
+      "id": 4,
+      "title": "Long titles are cut in the middle of a word in shoal list",
+      "body": "`shoal list` truncates long titles, but it cuts between two letters of a word, so the title ends in a fragment. Breaking at the last space before the limit reads better.\n\nLanguages with long compounds suffer most.",
+      "status": "open",
+      "due_date": "2026-11-22",
+      "created_at": "2026-08-10T13:05:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "urgent",
+      "labels": []
+     },
+     {
+      "id": 3,
+      "title": "Show the closed date on the detail page next to the status",
+      "body": "Once an issue is closed I want to see when it happened without reading the raw data. The API already returns closed_at, so this is only a display change.",
+      "status": "open",
+      "due_date": "2026-12-18",
+      "created_at": "2026-08-06T09:20:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": [
+       "docs"
+      ]
+     },
+     {
+      "id": 2,
+      "title": "Web list filter links do not show which filter is active",
+      "body": "On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\n\nA bold weight or an aria-current attribute would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-05T11:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "high",
+      "labels": [
+       "bug",
+       "web"
+      ]
+     },
+     {
+      "id": 60,
+      "title": "Document how the seed file is structured",
+      "body": "A reader who wants their own seed data needs the field list and the rule about due days. A short section in the docs would do.",
+      "status": "in_progress",
+      "due_date": "2026-12-02",
+      "created_at": "2026-11-23T10:00:00.000Z",
+      "updated_at": "2026-11-25T14:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 59,
+      "title": "Add labels to issues",
+      "body": "Labels such as docs, api and cli would let me group work. One label per issue is enough to start.",
+      "status": "open",
+      "due_date": "2027-01-15",
+      "created_at": "2026-11-19T09:45:00.000Z",
+      "updated_at": "2026-11-21T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 57,
+      "title": "Add a rate limit to the comment endpoint",
+      "body": "A script can flood one issue with comments. A limit per client would protect the database and keep the list usable.",
+      "status": "in_progress",
+      "due_date": "2026-12-11",
+      "created_at": "2026-11-17T09:30:00.000Z",
+      "updated_at": "2026-11-19T15:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 58,
+      "title": "Stale issues report for issues untouched for 30 days",
+      "body": "A report of open issues with no activity in thirty days would help me clear the backlog. Output as text and as CSV.",
+      "status": "in_progress",
+      "due_date": "2026-12-16",
+      "created_at": "2026-11-18T10:20:00.000Z",
+      "updated_at": "2026-11-19T11:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 56,
+      "title": "Send a due date reminder by email",
+      "body": "A short email the morning an issue is due would help. Email is only a request for now, with no account system behind it.",
+      "status": "open",
+      "due_date": "2026-11-25",
+      "created_at": "2026-11-16T14:15:00.000Z",
+      "updated_at": "2026-11-17T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 55,
+      "title": "A body with a script tag must show as plain text",
+      "body": "I wrote the literal text <script>alert(1)</script> into a body to see what happens. It should show as plain text and never run. Please add a check for this.",
+      "status": "open",
+      "due_date": "2026-11-26",
+      "created_at": "2026-11-16T10:00:00.000Z",
+      "updated_at": "2026-11-17T09:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 51,
+      "title": "Filter the list by the author of a comment",
+      "body": "I want to see only the issues where a given person commented. Pick a name from the comment authors. Names such as Zoë or Jörg should match with or without the accents.",
+      "status": "in_progress",
+      "due_date": "2026-12-03",
+      "created_at": "2026-11-10T09:40:00.000Z",
+      "updated_at": "2026-11-13T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 53,
+      "title": "Accept a due date such as friday in the new form",
+      "body": "Typing friday would be easier than a calendar date. Only a few plain words, nothing fuzzy.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-12T10:10:00.000Z",
+      "updated_at": "2026-11-12T13:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 52,
+      "title": "Do closed issues still count as overdue?",
+      "body": "The list marks an issue overdue when its date has passed. I want to be sure closed issues never show overdue before I trust the page.",
+      "status": "in_progress",
+      "due_date": null,
+      "created_at": "2026-11-11T15:00:00.000Z",
+      "updated_at": "2026-11-12T09:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 50,
+      "title": "Add a stats command with totals per status",
+      "body": "Counts per status in one line would answer how the backlog looks without a full list. Keep the output plain text.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-09T10:30:00.000Z",
+      "updated_at": "2026-11-11T09:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 48,
+      "title": "Export only the issues opened since a date",
+      "body": "The CSV export always includes every issue. A since option with a date would let me share the weekly list without the whole history.",
+      "status": "open",
+      "due_date": "2026-12-08",
+      "created_at": "2026-11-05T08:50:00.000Z",
+      "updated_at": "2026-11-06T10:10:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 47,
+      "title": "Show the number of open issues in the page title",
+      "body": "The browser tab title is always the same. Including the count would help when several tabs are open.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-04T11:30:00.000Z",
+      "updated_at": "2026-11-06T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 45,
+      "title": "Server fails with a long message when port 3000 is busy",
+      "body": "When port 3000 is busy the server exits with a long message. A hint to set PORT would help.",
+      "status": "open",
+      "due_date": "2026-11-20",
+      "created_at": "2026-11-02T09:00:00.000Z",
+      "updated_at": "2026-11-04T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 44,
+      "title": "Bulk close several issues from a list of ids",
+      "body": "I finished a batch of work and want to close eight issues at once. A command that takes several ids would be enough.",
+      "status": "open",
+      "due_date": "2026-12-07",
+      "created_at": "2026-10-29T10:00:00.000Z",
+      "updated_at": "2026-10-31T14:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 42,
+      "title": "Show the overdue count at the top of the list page",
+      "body": "A small line such as Three issues are overdue at the top of the list would be a quick way to see trouble.",
+      "status": "in_progress",
+      "due_date": "2026-12-05",
+      "created_at": "2026-10-27T13:20:00.000Z",
+      "updated_at": "2026-10-28T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 41,
+      "title": "Make titles searchable from the CLI",
+      "body": "A search subcommand would be the obvious name. Plain substring matching is enough for now. Full text can wait.",
+      "status": "open",
+      "due_date": "2026-12-18",
+      "created_at": "2026-10-26T10:00:00.000Z",
+      "updated_at": "2026-10-28T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 39,
+      "title": "Keep an audit trail of status changes",
+      "body": "Every status change should leave a row with who changed it and when. The detail page could list them under the comments.",
+      "status": "in_progress",
+      "due_date": "2026-12-01",
+      "created_at": "2026-10-22T11:00:00.000Z",
+      "updated_at": "2026-10-24T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 38,
+      "title": "Undo the last status change from the CLI",
+      "body": "I closed the wrong issue. Reopening it works but adds noise. An undo command for the last change would be clearer.",
+      "status": "open",
+      "due_date": "2026-11-24",
+      "created_at": "2026-10-21T09:45:00.000Z",
+      "updated_at": "2026-10-22T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 35,
+      "title": "Support a plus-one-month form in the due date field",
+      "body": "A relative form such as +1m would be handy for monthly reviews. The day and week forms already work well.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-15T14:30:00.000Z",
+      "updated_at": "2026-10-18T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 36,
+      "title": "Add a changelog file",
+      "body": "Readers want to know what changed between tags. A CHANGELOG.md with one entry per tag would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-16T10:00:00.000Z",
+      "updated_at": "2026-10-18T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 33,
+      "title": "Remember my author name between comments on the web view",
+      "body": "The author field is empty every time I open the page. A cookie with my last author name would save typing. It is a convenience, not a login.",
+      "status": "open",
+      "due_date": "2026-12-21",
+      "created_at": "2026-10-13T09:00:00.000Z",
+      "updated_at": "2026-10-15T09:10:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 32,
+      "title": "Make the list page load quickly with many comments",
+      "body": "With about 400 issues and several comments on most of them, the list page takes several seconds to load. Scrolling is fine. The first paint is what hurts.",
+      "status": "in_progress",
+      "due_date": "2026-12-15",
+      "created_at": "2026-10-08T08:50:00.000Z",
+      "updated_at": "2026-10-14T10:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 31,
+      "title": "Mark an issue as a duplicate of another issue",
+      "body": "A duplicate status, or a link to the original, would keep the list clean. I would still want the issue kept so the discussion survives.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-07T09:10:00.000Z",
+      "updated_at": "2026-10-09T09:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 29,
+      "title": "Add a read-only share link for the web view",
+      "body": "A link I can give the team to look at issues without the ability to change them. It could be a flag when the server starts.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-05T10:10:00.000Z",
+      "updated_at": "2026-10-07T13:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 28,
+      "title": "Explain the Scripts folder PATH warning on Windows",
+      "body": "The install prints a warning that the leverage command is not on PATH. The README should say what to do and mention the module form as a fallback.",
+      "status": "open",
+      "due_date": "2026-11-10",
+      "created_at": "2026-10-03T09:40:00.000Z",
+      "updated_at": "2026-10-05T17:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 26,
+      "title": "Add a short CLI example to the README",
+      "body": "Three commands would show a new reader what the CLI does: create, list and close. A single screen is enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-29T16:20:00.000Z",
+      "updated_at": "2026-10-02T08:45:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 24,
+      "title": "Warn when a due date is already past on create",
+      "body": "If I create an issue with a due date that is already past, I want a visible note so I do not set it by mistake.",
+      "status": "in_progress",
+      "due_date": "2026-12-03",
+      "created_at": "2026-09-24T14:00:00.000Z",
+      "updated_at": "2026-09-26T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 23,
+      "title": "Pagination links for the list page",
+      "body": "When there are more than 50 issues I cannot reach the rest from the web view. Previous and next links would fix it without changing the API.",
+      "status": "open",
+      "due_date": "2026-12-09",
+      "created_at": "2026-09-22T09:00:00.000Z",
+      "updated_at": "2026-09-25T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 21,
+      "title": "Does the weekly report handle the 53rd ISO week?",
+      "body": "2026 has a week 53 under ISO numbering. I want to know how the weekly report labels the last days of December before I trust it at year end.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-17T09:15:00.000Z",
+      "updated_at": "2026-09-19T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 20,
+      "title": "Export options: choose columns for the CSV",
+      "body": "The CSV export always writes the same eight columns. A flag that picks columns would make it easier to feed the output into a spreadsheet.",
+      "status": "open",
+      "due_date": "2026-12-14",
+      "created_at": "2026-09-15T11:25:00.000Z",
+      "updated_at": "2026-09-18T10:40:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 19,
+      "title": "Read the body from standard input in the CLI",
+      "body": "I would like to pipe a long note into the create command instead of quoting it on the command line. Reading stdin when no body flag is given keeps the change small.",
+      "status": "in_progress",
+      "due_date": "2026-12-02",
+      "created_at": "2026-09-14T08:05:00.000Z",
+      "updated_at": "2026-09-18T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 18,
+      "title": "Label the date column in the list page as UTC",
+      "body": "If the dates are UTC, say so next to the column heading. It avoids the question entirely.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-10T10:00:00.000Z",
+      "updated_at": "2026-09-14T10:15:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 16,
+      "title": "Store a link to the related branch on an issue",
+      "body": "Work on an issue usually happens on a branch. A field for the branch name would make it easy to find later. Plain text is enough.",
+      "status": "open",
+      "due_date": "2026-11-18",
+      "created_at": "2026-09-07T09:00:00.000Z",
+      "updated_at": "2026-09-09T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 15,
+      "title": "Show comment count in the CLI list output",
+      "body": "The CLI list shows id, status, due and title. A comments column would help me see which discussions are live. Keep the table within 80 columns.",
+      "status": "in_progress",
+      "due_date": "2026-12-11",
+      "created_at": "2026-09-04T10:20:00.000Z",
+      "updated_at": "2026-09-08T09:10:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 11,
+      "title": "Reject a --limit above 200 in the CLI with a clear message",
+      "body": "The API caps the page size at 200. The CLI silently returns 200 when I ask for 500, which hid a bug in my script. An error message would be clearer.",
+      "status": "in_progress",
+      "due_date": "2026-12-08",
+      "created_at": "2026-08-27T08:40:00.000Z",
+      "updated_at": "2026-08-28T16:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 8,
+      "title": "Status badges are hard to read in dark mode",
+      "body": "With the system in dark mode the in_progress badge text is almost the same colour as its background. The closed badge is fine.",
+      "status": "open",
+      "due_date": "2026-12-02",
+      "created_at": "2026-08-17T14:40:00.000Z",
+      "updated_at": "2026-08-19T12:40:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 5,
+      "title": "Delete an issue from the web view",
+      "body": "The web view has no delete button. I would rather not switch to a terminal to remove a duplicate I made by mistake. Ask for confirmation first.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-12T16:20:00.000Z",
+      "updated_at": "2026-08-14T15:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     }
+    ],
+    "count": 42
+   }
+  },
+  {
+   "api": "GET /api/issues?status=all&limit=200",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 12,
+      "title": "Sort the web list by due date",
+      "body": "I want to sort by due date so the soonest deadline is on top. A sort link in the header row would do.",
+      "status": "open",
+      "due_date": "2026-11-27",
+      "created_at": "2026-08-31T09:50:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": [
+       "web"
+      ]
+     },
+     {
+      "id": 9,
+      "title": "Focus the comment box with a keyboard shortcut",
+      "body": "On a long issue the comment box sits at the bottom. A single key that jumps to it would save scrolling. It should not fire while I am typing in another field.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-19T10:12:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "low",
+      "labels": []
+     },
+     {
+      "id": 7,
+      "title": "Keep my text when the new-issue form shows an error",
+      "body": "I wrote a long body, forgot the title, and lost everything after the error page. Please keep the values in the form.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-13T09:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-08-14T11:00:00.000Z",
+      "priority": "high",
+      "labels": [
+       "bug"
+      ]
+     },
+     {
+      "id": 4,
+      "title": "Long titles are cut in the middle of a word in shoal list",
+      "body": "`shoal list` truncates long titles, but it cuts between two letters of a word, so the title ends in a fragment. Breaking at the last space before the limit reads better.\n\nLanguages with long compounds suffer most.",
+      "status": "open",
+      "due_date": "2026-11-22",
+      "created_at": "2026-08-10T13:05:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "urgent",
+      "labels": []
+     },
+     {
+      "id": 3,
+      "title": "Show the closed date on the detail page next to the status",
+      "body": "Once an issue is closed I want to see when it happened without reading the raw data. The API already returns closed_at, so this is only a display change.",
+      "status": "open",
+      "due_date": "2026-12-18",
+      "created_at": "2026-08-06T09:20:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": [
+       "docs"
+      ]
+     },
+     {
+      "id": 2,
+      "title": "Web list filter links do not show which filter is active",
+      "body": "On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\n\nA bold weight or an aria-current attribute would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-05T11:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "high",
+      "labels": [
+       "bug",
+       "web"
+      ]
+     },
+     {
+      "id": 1,
+      "title": "Export has no header row when there are no issues",
+      "body": "Steps:\n1. Start with an empty database.\n2. Run the export.\n\nExpected: a header line.\nActual: a zero-byte file.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-04T09:10:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-08-06T17:45:00.000Z",
+      "priority": "normal",
+      "labels": [
+       "bug",
+       "export"
+      ]
+     },
+     {
+      "id": 60,
+      "title": "Document how the seed file is structured",
+      "body": "A reader who wants their own seed data needs the field list and the rule about due days. A short section in the docs would do.",
+      "status": "in_progress",
+      "due_date": "2026-12-02",
+      "created_at": "2026-11-23T10:00:00.000Z",
+      "updated_at": "2026-11-25T14:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 59,
+      "title": "Add labels to issues",
+      "body": "Labels such as docs, api and cli would let me group work. One label per issue is enough to start.",
+      "status": "open",
+      "due_date": "2027-01-15",
+      "created_at": "2026-11-19T09:45:00.000Z",
+      "updated_at": "2026-11-21T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 57,
+      "title": "Add a rate limit to the comment endpoint",
+      "body": "A script can flood one issue with comments. A limit per client would protect the database and keep the list usable.",
+      "status": "in_progress",
+      "due_date": "2026-12-11",
+      "created_at": "2026-11-17T09:30:00.000Z",
+      "updated_at": "2026-11-19T15:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 58,
+      "title": "Stale issues report for issues untouched for 30 days",
+      "body": "A report of open issues with no activity in thirty days would help me clear the backlog. Output as text and as CSV.",
+      "status": "in_progress",
+      "due_date": "2026-12-16",
+      "created_at": "2026-11-18T10:20:00.000Z",
+      "updated_at": "2026-11-19T11:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 56,
+      "title": "Send a due date reminder by email",
+      "body": "A short email the morning an issue is due would help. Email is only a request for now, with no account system behind it.",
+      "status": "open",
+      "due_date": "2026-11-25",
+      "created_at": "2026-11-16T14:15:00.000Z",
+      "updated_at": "2026-11-17T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 55,
+      "title": "A body with a script tag must show as plain text",
+      "body": "I wrote the literal text <script>alert(1)</script> into a body to see what happens. It should show as plain text and never run. Please add a check for this.",
+      "status": "open",
+      "due_date": "2026-11-26",
+      "created_at": "2026-11-16T10:00:00.000Z",
+      "updated_at": "2026-11-17T09:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 54,
+      "title": "Line breaks in the body disappear on the detail page",
+      "body": "A list I typed on separate lines shows as one paragraph. The body should keep its line breaks.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-13T09:00:00.000Z",
+      "updated_at": "2026-11-13T13:20:00.000Z",
+      "closed_at": "2026-11-13T13:20:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 51,
+      "title": "Filter the list by the author of a comment",
+      "body": "I want to see only the issues where a given person commented. Pick a name from the comment authors. Names such as Zoë or Jörg should match with or without the accents.",
+      "status": "in_progress",
+      "due_date": "2026-12-03",
+      "created_at": "2026-11-10T09:40:00.000Z",
+      "updated_at": "2026-11-13T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 53,
+      "title": "Accept a due date such as friday in the new form",
+      "body": "Typing friday would be easier than a calendar date. Only a few plain words, nothing fuzzy.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-12T10:10:00.000Z",
+      "updated_at": "2026-11-12T13:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 52,
+      "title": "Do closed issues still count as overdue?",
+      "body": "The list marks an issue overdue when its date has passed. I want to be sure closed issues never show overdue before I trust the page.",
+      "status": "in_progress",
+      "due_date": null,
+      "created_at": "2026-11-11T15:00:00.000Z",
+      "updated_at": "2026-11-12T09:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 50,
+      "title": "Add a stats command with totals per status",
+      "body": "Counts per status in one line would answer how the backlog looks without a full list. Keep the output plain text.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-09T10:30:00.000Z",
+      "updated_at": "2026-11-11T09:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 49,
+      "title": "Visiting an issue with a letter in its id shows an error page",
+      "body": "Opening an address with a letter after the number gave an error page without the usual navigation. A not-found page would be right.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-06T09:00:00.000Z",
+      "updated_at": "2026-11-06T11:10:00.000Z",
+      "closed_at": "2026-11-06T11:10:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 48,
+      "title": "Export only the issues opened since a date",
+      "body": "The CSV export always includes every issue. A since option with a date would let me share the weekly list without the whole history.",
+      "status": "open",
+      "due_date": "2026-12-08",
+      "created_at": "2026-11-05T08:50:00.000Z",
+      "updated_at": "2026-11-06T10:10:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 47,
+      "title": "Show the number of open issues in the page title",
+      "body": "The browser tab title is always the same. Including the count would help when several tabs are open.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-11-04T11:30:00.000Z",
+      "updated_at": "2026-11-06T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 45,
+      "title": "Server fails with a long message when port 3000 is busy",
+      "body": "When port 3000 is busy the server exits with a long message. A hint to set PORT would help.",
+      "status": "open",
+      "due_date": "2026-11-20",
+      "created_at": "2026-11-02T09:00:00.000Z",
+      "updated_at": "2026-11-04T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 46,
+      "title": "Comments with only spaces are accepted in the web form",
+      "body": "I typed three spaces as the comment and it posted an empty-looking comment.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-03T12:00:00.000Z",
+      "updated_at": "2026-11-03T14:45:00.000Z",
+      "closed_at": "2026-11-03T14:45:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 44,
+      "title": "Bulk close several issues from a list of ids",
+      "body": "I finished a batch of work and want to close eight issues at once. A command that takes several ids would be enough.",
+      "status": "open",
+      "due_date": "2026-12-07",
+      "created_at": "2026-10-29T10:00:00.000Z",
+      "updated_at": "2026-10-31T14:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 43,
+      "title": "Issue due today reads due in 0 days on the detail page",
+      "body": "An issue due today shows due in 0 days. It should say due today, like the list does.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-28T08:40:00.000Z",
+      "updated_at": "2026-10-28T15:15:00.000Z",
+      "closed_at": "2026-10-28T15:15:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 42,
+      "title": "Show the overdue count at the top of the list page",
+      "body": "A small line such as Three issues are overdue at the top of the list would be a quick way to see trouble.",
+      "status": "in_progress",
+      "due_date": "2026-12-05",
+      "created_at": "2026-10-27T13:20:00.000Z",
+      "updated_at": "2026-10-28T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 41,
+      "title": "Make titles searchable from the CLI",
+      "body": "A search subcommand would be the obvious name. Plain substring matching is enough for now. Full text can wait.",
+      "status": "open",
+      "due_date": "2026-12-18",
+      "created_at": "2026-10-26T10:00:00.000Z",
+      "updated_at": "2026-10-28T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 40,
+      "title": "Empty comment text prints a long error instead of a usage message",
+      "body": "Running the comment command with an empty string printed a long error. A usage message would be friendlier.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-23T15:30:00.000Z",
+      "updated_at": "2026-10-26T09:50:00.000Z",
+      "closed_at": "2026-10-26T09:50:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 39,
+      "title": "Keep an audit trail of status changes",
+      "body": "Every status change should leave a row with who changed it and when. The detail page could list them under the comments.",
+      "status": "in_progress",
+      "due_date": "2026-12-01",
+      "created_at": "2026-10-22T11:00:00.000Z",
+      "updated_at": "2026-10-24T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 38,
+      "title": "Undo the last status change from the CLI",
+      "body": "I closed the wrong issue. Reopening it works but adds noise. An undo command for the last change would be clearer.",
+      "status": "open",
+      "due_date": "2026-11-24",
+      "created_at": "2026-10-21T09:45:00.000Z",
+      "updated_at": "2026-10-22T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 37,
+      "title": "Status buttons send me back to the top of the page",
+      "body": "Each status button takes me to the top of the page, and the comments are far below. Could the redirect keep my place?",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-19T16:10:00.000Z",
+      "updated_at": "2026-10-20T12:20:00.000Z",
+      "closed_at": "2026-10-20T12:20:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 35,
+      "title": "Support a plus-one-month form in the due date field",
+      "body": "A relative form such as +1m would be handy for monthly reviews. The day and week forms already work well.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-15T14:30:00.000Z",
+      "updated_at": "2026-10-18T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 36,
+      "title": "Add a changelog file",
+      "body": "Readers want to know what changed between tags. A CHANGELOG.md with one entry per tag would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-16T10:00:00.000Z",
+      "updated_at": "2026-10-18T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 34,
+      "title": "Issue title with accents shows wrong in the CSV",
+      "body": "A title with Café in it came out as Caf? in the spreadsheet. I think the file is not UTF-8.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-14T09:30:00.000Z",
+      "updated_at": "2026-10-16T11:00:00.000Z",
+      "closed_at": "2026-10-16T11:00:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 33,
+      "title": "Remember my author name between comments on the web view",
+      "body": "The author field is empty every time I open the page. A cookie with my last author name would save typing. It is a convenience, not a login.",
+      "status": "open",
+      "due_date": "2026-12-21",
+      "created_at": "2026-10-13T09:00:00.000Z",
+      "updated_at": "2026-10-15T09:10:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 32,
+      "title": "Make the list page load quickly with many comments",
+      "body": "With about 400 issues and several comments on most of them, the list page takes several seconds to load. Scrolling is fine. The first paint is what hurts.",
+      "status": "in_progress",
+      "due_date": "2026-12-15",
+      "created_at": "2026-10-08T08:50:00.000Z",
+      "updated_at": "2026-10-14T10:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 31,
+      "title": "Mark an issue as a duplicate of another issue",
+      "body": "A duplicate status, or a link to the original, would keep the list clean. I would still want the issue kept so the discussion survives.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-07T09:10:00.000Z",
+      "updated_at": "2026-10-09T09:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 29,
+      "title": "Add a read-only share link for the web view",
+      "body": "A link I can give the team to look at issues without the ability to change them. It could be a flag when the server starts.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-10-05T10:10:00.000Z",
+      "updated_at": "2026-10-07T13:30:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 30,
+      "title": "Crash when an issue body contains a null character",
+      "body": "Pasting text with a null byte made the CLI exit with an error. It should store the text or refuse it with a clear message.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-06T13:20:00.000Z",
+      "updated_at": "2026-10-07T10:00:00.000Z",
+      "closed_at": "2026-10-07T10:00:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 28,
+      "title": "Explain the Scripts folder PATH warning on Windows",
+      "body": "The install prints a warning that the leverage command is not on PATH. The README should say what to do and mention the module form as a fallback.",
+      "status": "open",
+      "due_date": "2026-11-10",
+      "created_at": "2026-10-03T09:40:00.000Z",
+      "updated_at": "2026-10-05T17:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 27,
+      "title": "Windows: the seed path with backslashes is not found",
+      "body": "On Windows I passed a file path with backslashes and got file not found. Forward slashes work. Please accept both.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-01T10:00:00.000Z",
+      "updated_at": "2026-10-05T14:30:00.000Z",
+      "closed_at": "2026-10-05T14:30:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 25,
+      "title": "Server exits with a stack trace on Node 20",
+      "body": "On Node 20 the server prints a stack trace that mentions an unsupported syntax. The README should say which Node version is needed.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-28T08:30:00.000Z",
+      "updated_at": "2026-10-02T12:00:00.000Z",
+      "closed_at": "2026-10-02T12:00:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 26,
+      "title": "Add a short CLI example to the README",
+      "body": "Three commands would show a new reader what the CLI does: create, list and close. A single screen is enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-29T16:20:00.000Z",
+      "updated_at": "2026-10-02T08:45:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 24,
+      "title": "Warn when a due date is already past on create",
+      "body": "If I create an issue with a due date that is already past, I want a visible note so I do not set it by mistake.",
+      "status": "in_progress",
+      "due_date": "2026-12-03",
+      "created_at": "2026-09-24T14:00:00.000Z",
+      "updated_at": "2026-09-26T11:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 23,
+      "title": "Pagination links for the list page",
+      "body": "When there are more than 50 issues I cannot reach the rest from the web view. Previous and next links would fix it without changing the API.",
+      "status": "open",
+      "due_date": "2026-12-09",
+      "created_at": "2026-09-22T09:00:00.000Z",
+      "updated_at": "2026-09-25T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 22,
+      "title": "Comments are listed newest first on the detail page",
+      "body": "The comments appear in reverse order. I expected the discussion to read top to bottom.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-21T10:40:00.000Z",
+      "updated_at": "2026-09-21T16:10:00.000Z",
+      "closed_at": "2026-09-21T16:10:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 21,
+      "title": "Does the weekly report handle the 53rd ISO week?",
+      "body": "2026 has a week 53 under ISO numbering. I want to know how the weekly report labels the last days of December before I trust it at year end.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-17T09:15:00.000Z",
+      "updated_at": "2026-09-19T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 20,
+      "title": "Export options: choose columns for the CSV",
+      "body": "The CSV export always writes the same eight columns. A flag that picks columns would make it easier to feed the output into a spreadsheet.",
+      "status": "open",
+      "due_date": "2026-12-14",
+      "created_at": "2026-09-15T11:25:00.000Z",
+      "updated_at": "2026-09-18T10:40:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 19,
+      "title": "Read the body from standard input in the CLI",
+      "body": "I would like to pipe a long note into the create command instead of quoting it on the command line. Reading stdin when no body flag is given keeps the change small.",
+      "status": "in_progress",
+      "due_date": "2026-12-02",
+      "created_at": "2026-09-14T08:05:00.000Z",
+      "updated_at": "2026-09-18T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 18,
+      "title": "Label the date column in the list page as UTC",
+      "body": "If the dates are UTC, say so next to the column heading. It avoids the question entirely.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-09-10T10:00:00.000Z",
+      "updated_at": "2026-09-14T10:15:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 17,
+      "title": "Timestamps look off by an hour for me in the web view",
+      "body": "The created and updated dates on the detail page do not match what I see on my own clock. I am on a different time zone.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-08T17:30:00.000Z",
+      "updated_at": "2026-09-10T09:45:00.000Z",
+      "closed_at": "2026-09-10T09:45:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 16,
+      "title": "Store a link to the related branch on an issue",
+      "body": "Work on an issue usually happens on a branch. A field for the branch name would make it easy to find later. Plain text is enough.",
+      "status": "open",
+      "due_date": "2026-11-18",
+      "created_at": "2026-09-07T09:00:00.000Z",
+      "updated_at": "2026-09-09T10:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 15,
+      "title": "Show comment count in the CLI list output",
+      "body": "The CLI list shows id, status, due and title. A comments column would help me see which discussions are live. Keep the table within 80 columns.",
+      "status": "in_progress",
+      "due_date": "2026-12-11",
+      "created_at": "2026-09-04T10:20:00.000Z",
+      "updated_at": "2026-09-08T09:10:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 14,
+      "title": "Seed should not run a second time over existing data",
+      "body": "Same story as the double seed report. Refusing when data exists would prevent it. Reset must stay explicit.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-03T14:00:00.000Z",
+      "updated_at": "2026-09-03T14:20:00.000Z",
+      "closed_at": "2026-09-03T14:20:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 13,
+      "title": "Running the seed command twice doubles every issue",
+      "body": "I ran the seed command twice by accident and now the list has 120 issues. Please make the second run stop.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-09-01T10:05:00.000Z",
+      "updated_at": "2026-09-01T15:30:00.000Z",
+      "closed_at": "2026-09-01T15:30:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 11,
+      "title": "Reject a --limit above 200 in the CLI with a clear message",
+      "body": "The API caps the page size at 200. The CLI silently returns 200 when I ask for 500, which hid a bug in my script. An error message would be clearer.",
+      "status": "in_progress",
+      "due_date": "2026-12-08",
+      "created_at": "2026-08-27T08:40:00.000Z",
+      "updated_at": "2026-08-28T16:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 10,
+      "title": "How is the median close time calculated for an even count?",
+      "body": "The weekly report shows a median that does not match my arithmetic when a week has two closures. Could the docs say which two values are averaged?",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-24T15:00:00.000Z",
+      "updated_at": "2026-08-26T10:30:00.000Z",
+      "closed_at": "2026-08-26T10:30:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 8,
+      "title": "Status badges are hard to read in dark mode",
+      "body": "With the system in dark mode the in_progress badge text is almost the same colour as its background. The closed badge is fine.",
+      "status": "open",
+      "due_date": "2026-12-02",
+      "created_at": "2026-08-17T14:40:00.000Z",
+      "updated_at": "2026-08-19T12:40:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 5,
+      "title": "Delete an issue from the web view",
+      "body": "The web view has no delete button. I would rather not switch to a terminal to remove a duplicate I made by mistake. Ask for confirmation first.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-12T16:20:00.000Z",
+      "updated_at": "2026-08-14T15:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 6,
+      "title": "Empty export on Windows gives a file with zero bytes",
+      "body": "Same as the earlier export report, but on Windows 11 with Git Bash. The file exists and has no bytes at all.\n\nSame steps as the earlier one.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-06T12:18:00.000Z",
+      "updated_at": "2026-08-07T09:00:00.000Z",
+      "closed_at": "2026-08-07T09:00:00.000Z",
+      "priority": "normal",
+      "labels": []
+     }
+    ],
+    "count": 60
+   }
+  },
+  {
+   "api": "GET /api/issues?status=closed&limit=5&offset=2",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 54,
+      "title": "Line breaks in the body disappear on the detail page",
+      "body": "A list I typed on separate lines shows as one paragraph. The body should keep its line breaks.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-13T09:00:00.000Z",
+      "updated_at": "2026-11-13T13:20:00.000Z",
+      "closed_at": "2026-11-13T13:20:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 49,
+      "title": "Visiting an issue with a letter in its id shows an error page",
+      "body": "Opening an address with a letter after the number gave an error page without the usual navigation. A not-found page would be right.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-06T09:00:00.000Z",
+      "updated_at": "2026-11-06T11:10:00.000Z",
+      "closed_at": "2026-11-06T11:10:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 46,
+      "title": "Comments with only spaces are accepted in the web form",
+      "body": "I typed three spaces as the comment and it posted an empty-looking comment.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-11-03T12:00:00.000Z",
+      "updated_at": "2026-11-03T14:45:00.000Z",
+      "closed_at": "2026-11-03T14:45:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 43,
+      "title": "Issue due today reads due in 0 days on the detail page",
+      "body": "An issue due today shows due in 0 days. It should say due today, like the list does.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-28T08:40:00.000Z",
+      "updated_at": "2026-10-28T15:15:00.000Z",
+      "closed_at": "2026-10-28T15:15:00.000Z",
+      "priority": "normal",
+      "labels": []
+     },
+     {
+      "id": 40,
+      "title": "Empty comment text prints a long error instead of a usage message",
+      "body": "Running the comment command with an empty string printed a long error. A usage message would be friendlier.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-10-23T15:30:00.000Z",
+      "updated_at": "2026-10-26T09:50:00.000Z",
+      "closed_at": "2026-10-26T09:50:00.000Z",
+      "priority": "normal",
+      "labels": []
+     }
+    ],
+    "count": 5
+   }
+  },
+  {
+   "api": "GET /api/issues?label=bug",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 2,
+      "title": "Web list filter links do not show which filter is active",
+      "body": "On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\n\nA bold weight or an aria-current attribute would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-05T11:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "high",
+      "labels": [
+       "bug",
+       "web"
+      ]
+     }
+    ],
+    "count": 1
+   }
+  },
+  {
+   "api": "GET /api/issues?label=BUG&status=all",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 7,
+      "title": "Keep my text when the new-issue form shows an error",
+      "body": "I wrote a long body, forgot the title, and lost everything after the error page. Please keep the values in the form.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-13T09:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-08-14T11:00:00.000Z",
+      "priority": "high",
+      "labels": [
+       "bug"
+      ]
+     },
+     {
+      "id": 2,
+      "title": "Web list filter links do not show which filter is active",
+      "body": "On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\n\nA bold weight or an aria-current attribute would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-05T11:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "high",
+      "labels": [
+       "bug",
+       "web"
+      ]
+     },
+     {
+      "id": 1,
+      "title": "Export has no header row when there are no issues",
+      "body": "Steps:\n1. Start with an empty database.\n2. Run the export.\n\nExpected: a header line.\nActual: a zero-byte file.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-04T09:10:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-08-06T17:45:00.000Z",
+      "priority": "normal",
+      "labels": [
+       "bug",
+       "export"
+      ]
+     }
+    ],
+    "count": 3
+   }
+  },
+  {
+   "api": "GET /api/issues?priority=high&status=all",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 7,
+      "title": "Keep my text when the new-issue form shows an error",
+      "body": "I wrote a long body, forgot the title, and lost everything after the error page. Please keep the values in the form.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-13T09:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-08-14T11:00:00.000Z",
+      "priority": "high",
+      "labels": [
+       "bug"
+      ]
+     },
+     {
+      "id": 2,
+      "title": "Web list filter links do not show which filter is active",
+      "body": "On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\n\nA bold weight or an aria-current attribute would be enough.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-08-05T11:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": null,
+      "priority": "high",
+      "labels": [
+       "bug",
+       "web"
+      ]
+     }
+    ],
+    "count": 2
+   }
+  },
+  {
+   "api": "GET /api/issues?label=bug&priority=urgent",
+   "status": 200,
+   "body": {
+    "issues": [],
+    "count": 0
+   }
+  },
+  {
+   "api": "GET /api/issues?status=in_progress,closed&limit=3",
+   "status": 200,
+   "body": {
+    "issues": [
+     {
+      "id": 7,
+      "title": "Keep my text when the new-issue form shows an error",
+      "body": "I wrote a long body, forgot the title, and lost everything after the error page. Please keep the values in the form.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-13T09:30:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-08-14T11:00:00.000Z",
+      "priority": "high",
+      "labels": [
+       "bug"
+      ]
+     },
+     {
+      "id": 1,
+      "title": "Export has no header row when there are no issues",
+      "body": "Steps:\n1. Start with an empty database.\n2. Run the export.\n\nExpected: a header line.\nActual: a zero-byte file.",
+      "status": "closed",
+      "due_date": null,
+      "created_at": "2026-08-04T09:10:00.000Z",
+      "updated_at": "2026-12-01T09:00:00.000Z",
+      "closed_at": "2026-08-06T17:45:00.000Z",
+      "priority": "normal",
+      "labels": [
+       "bug",
+       "export"
+      ]
+     },
+     {
+      "id": 60,
+      "title": "Document how the seed file is structured",
+      "body": "A reader who wants their own seed data needs the field list and the rule about due days. A short section in the docs would do.",
+      "status": "in_progress",
+      "due_date": "2026-12-02",
+      "created_at": "2026-11-23T10:00:00.000Z",
+      "updated_at": "2026-11-25T14:00:00.000Z",
+      "closed_at": null,
+      "priority": "normal",
+      "labels": []
+     }
+    ],
+    "count": 3
+   }
+  }
+ ],
+ "golden behaviour CLI: labels, comments and housekeeping": [
+  {
+   "cli": [
+    "label",
+    "add",
+    "3",
+    "Release"
+   ],
+   "code": 0,
+   "out": "Added label release to issue #3.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "add",
+    "3",
+    "release"
+   ],
+   "code": 0,
+   "out": "Issue #3 already has label release.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "add",
+    "3",
+    "Bad Name"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: invalid label: Bad Name\n"
+  },
+  {
+   "cli": [
+    "label",
+    "add",
+    "999",
+    "bug"
+   ],
+   "code": 1,
+   "out": "",
+   "err": "shoal: issue 999 not found\n"
+  },
+  {
+   "cli": [
+    "label",
+    "list",
+    "3"
+   ],
+   "code": 0,
+   "out": "docs\nrelease\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "list",
+    "5"
+   ],
+   "code": 0,
+   "out": "Issue #5 has no labels.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "list"
+   ],
+   "code": 0,
+   "out": "LABEL    ISSUES\nbug      3\ndocs     1\nexport   1\nrelease  1\nweb      2\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "list",
+    "--json"
+   ],
+   "code": 0,
+   "out": "{\n  \"labels\": [\n    {\n      \"name\": \"bug\",\n      \"issue_count\": 3\n    },\n    {\n      \"name\": \"docs\",\n      \"issue_count\": 1\n    },\n    {\n      \"name\": \"export\",\n      \"issue_count\": 1\n    },\n    {\n      \"name\": \"release\",\n      \"issue_count\": 1\n    },\n    {\n      \"name\": \"web\",\n      \"issue_count\": 2\n    }\n  ],\n  \"count\": 5\n}\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "list",
+    "2",
+    "--json"
+   ],
+   "code": 0,
+   "out": "{\n  \"labels\": [\n    \"bug\",\n    \"web\"\n  ]\n}\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "remove",
+    "3",
+    "release"
+   ],
+   "code": 0,
+   "out": "Removed label release from issue #3.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "remove",
+    "3",
+    "release"
+   ],
+   "code": 1,
+   "out": "",
+   "err": "shoal: issue 3 has no label release\n"
+  },
+  {
+   "cli": [
+    "label",
+    "frob"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: unknown label command: frob (use add, remove or list)\n"
+  },
+  {
+   "cli": [
+    "comment",
+    "3",
+    "From the golden CLI"
+   ],
+   "code": 0,
+   "out": "Added comment #129 to issue #3.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "comment",
+    "3",
+    "With an author",
+    "--author",
+    "Ines"
+   ],
+   "code": 0,
+   "out": "Added comment #130 to issue #3.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "comment",
+    "3",
+    "   "
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: comment text is required\n"
+  },
+  {
+   "cli": [
+    "comment",
+    "999",
+    "Nobody home"
+   ],
+   "code": 1,
+   "out": "",
+   "err": "shoal: issue 999 not found\n"
+  },
+  {
+   "cli": [
+    "show",
+    "3"
+   ],
+   "code": 0,
+   "out": "#3 Show the closed date on the detail page next to the status\nStatus:  open\nPriority: normal\nDue:     2026-12-18 (due in 17 days)\nCreated: 2026-08-06T09:20:00.000Z\nUpdated: 2026-12-01T09:00:00.000Z\nLabels: docs\n\nOnce an issue is closed I want to see when it happened without reading the raw data. The API already returns closed_at, so this is only a display change.\n\nComments (5):\n  [#5] Dario, 2026-08-12T10:30:00.000Z\n    Yes, and a relative label would be nice.\n  [#6] Mei, 2026-08-13T09:15:00.000Z\n    Relative label too, please.\n  [#7] Tomas, 2026-08-14T10:00:00.000Z\n    Would be a one-line change, I think.\n  [#129] golden, 2026-12-01T09:00:00.000Z\n    From the golden CLI\n  [#130] Ines, 2026-12-01T09:00:00.000Z\n    With an author\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "migrate"
+   ],
+   "code": 0,
+   "out": "Database is up to date.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "seed",
+    "--file",
+    "<fixtures>/issues.json",
+    "--db",
+    ":memory:"
+   ],
+   "code": 1,
+   "out": "",
+   "err": "shoal: database already has 60 issues; use --reset to replace them\n"
+  },
+  {
+   "cli": [
+    "seed",
+    "--file",
+    "<fixtures>/issues.json",
+    "--reset",
+    "--db",
+    ":memory:"
+   ],
+   "code": 0,
+   "out": "Seeded 60 issues and 128 comments into :memory:.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "list",
+    "--status",
+    "all",
+    "--limit",
+    "3"
+   ],
+   "code": 0,
+   "out": "ID  STATUS       DUE         TITLE\n60  in_progress  2026-12-02  Document how the seed file is structured\n59  open         2027-01-15  Add labels to issues\n57  in_progress  2026-12-11  Add a rate limit to the comment endpoint\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "label",
+    "list"
+   ],
+   "code": 0,
+   "out": "No labels yet.\n",
+   "err": ""
+  }
+ ],
+ "golden behaviour CLI: list and search": [
+  {
+   "cli": [
+    "list"
+   ],
+   "code": 0,
+   "out": "ID  STATUS       DUE         TITLE\n12  open         2026-11-27  Sort the web list by due date\n 9  open         -           Focus the comment box with a keyboard shortcut\n 4  open         2026-11-22  Long titles are cut in the middle of a word in s...\n 3  open         2026-12-18  Show the closed date on the detail page next to ...\n 2  open         -           Web list filter links do not show which filter i...\n60  in_progress  2026-12-02  Document how the seed file is structured\n59  open         2027-01-15  Add labels to issues\n57  in_progress  2026-12-11  Add a rate limit to the comment endpoint\n58  in_progress  2026-12-16  Stale issues report for issues untouched for 30 ...\n56  open         2026-11-25  Send a due date reminder by email\n55  open         2026-11-26  A body with a script tag must show as plain text\n51  in_progress  2026-12-03  Filter the list by the author of a comment\n53  open         -           Accept a due date such as friday in the new form\n52  in_progress  -           Do closed issues still count as overdue?\n50  open         -           Add a stats command with totals per status\n48  open         2026-12-08  Export only the issues opened since a date\n47  open         -           Show the number of open issues in the page title\n45  open         2026-11-20  Server fails with a long message when port 3000 ...\n44  open         2026-12-07  Bulk close several issues from a list of ids\n42  in_progress  2026-12-05  Show the overdue count at the top of the list page\n41  open         2026-12-18  Make titles searchable from the CLI\n39  in_progress  2026-12-01  Keep an audit trail of status changes\n38  open         2026-11-24  Undo the last status change from the CLI\n35  open         -           Support a plus-one-month form in the due date field\n36  open         -           Add a changelog file\n33  open         2026-12-21  Remember my author name between comments on the ...\n32  in_progress  2026-12-15  Make the list page load quickly with many comments\n31  open         -           Mark an issue as a duplicate of another issue\n29  open         -           Add a read-only share link for the web view\n28  open         2026-11-10  Explain the Scripts folder PATH warning on Windows\n26  open         -           Add a short CLI example to the README\n24  in_progress  2026-12-03  Warn when a due date is already past on create\n23  open         2026-12-09  Pagination links for the list page\n21  open         -           Does the weekly report handle the 53rd ISO week?\n20  open         2026-12-14  Export options: choose columns for the CSV\n19  in_progress  2026-12-02  Read the body from standard input in the CLI\n18  open         -           Label the date column in the list page as UTC\n16  open         2026-11-18  Store a link to the related branch on an issue\n15  in_progress  2026-12-11  Show comment count in the CLI list output\n11  in_progress  2026-12-08  Reject a --limit above 200 in the CLI with a cle...\n 8  open         2026-12-02  Status badges are hard to read in dark mode\n 5  open         -           Delete an issue from the web view\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "list",
+    "--json",
+    "--limit",
+    "4"
+   ],
+   "code": 0,
+   "out": "{\n  \"issues\": [\n    {\n      \"id\": 12,\n      \"title\": \"Sort the web list by due date\",\n      \"body\": \"I want to sort by due date so the soonest deadline is on top. A sort link in the header row would do.\",\n      \"status\": \"open\",\n      \"due_date\": \"2026-11-27\",\n      \"created_at\": \"2026-08-31T09:50:00.000Z\",\n      \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n      \"closed_at\": null,\n      \"priority\": \"normal\",\n      \"labels\": [\n        \"web\"\n      ]\n    },\n    {\n      \"id\": 9,\n      \"title\": \"Focus the comment box with a keyboard shortcut\",\n      \"body\": \"On a long issue the comment box sits at the bottom. A single key that jumps to it would save scrolling. It should not fire while I am typing in another field.\",\n      \"status\": \"open\",\n      \"due_date\": null,\n      \"created_at\": \"2026-08-19T10:12:00.000Z\",\n      \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n      \"closed_at\": null,\n      \"priority\": \"low\",\n      \"labels\": []\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Long titles are cut in the middle of a word in shoal list\",\n      \"body\": \"`shoal list` truncates long titles, but it cuts between two letters of a word, so the title ends in a fragment. Breaking at the last space before the limit reads better.\\n\\nLanguages with long compounds suffer most.\",\n      \"status\": \"open\",\n      \"due_date\": \"2026-11-22\",\n      \"created_at\": \"2026-08-10T13:05:00.000Z\",\n      \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n      \"closed_at\": null,\n      \"priority\": \"urgent\",\n      \"labels\": []\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Show the closed date on the detail page next to the status\",\n      \"body\": \"Once an issue is closed I want to see when it happened without reading the raw data. The API already returns closed_at, so this is only a display change.\",\n      \"status\": \"open\",\n      \"due_date\": \"2026-12-18\",\n      \"created_at\": \"2026-08-06T09:20:00.000Z\",\n      \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n      \"closed_at\": null,\n      \"priority\": \"normal\",\n      \"labels\": [\n        \"docs\"\n      ]\n    }\n  ],\n  \"count\": 4\n}\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "list",
+    "--status",
+    "all",
+    "--limit",
+    "5"
+   ],
+   "code": 0,
+   "out": "ID  STATUS       DUE         TITLE\n12  open         2026-11-27  Sort the web list by due date\n 9  open         -           Focus the comment box with a keyboard shortcut\n 7  closed       -           Keep my text when the new-issue form shows an error\n 4  open         2026-11-22  Long titles are cut in the middle of a word in s...\n 3  open         2026-12-18  Show the closed date on the detail page next to ...\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "list",
+    "--label",
+    "bug",
+    "--status",
+    "all"
+   ],
+   "code": 0,
+   "out": "ID  STATUS       DUE         TITLE\n 7  closed       -           Keep my text when the new-issue form shows an error\n 2  open         -           Web list filter links do not show which filter i...\n 1  closed       -           Export has no header row when there are no issues\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "list",
+    "--priority",
+    "high",
+    "--status",
+    "all",
+    "--json"
+   ],
+   "code": 0,
+   "out": "{\n  \"issues\": [\n    {\n      \"id\": 7,\n      \"title\": \"Keep my text when the new-issue form shows an error\",\n      \"body\": \"I wrote a long body, forgot the title, and lost everything after the error page. Please keep the values in the form.\",\n      \"status\": \"closed\",\n      \"due_date\": null,\n      \"created_at\": \"2026-08-13T09:30:00.000Z\",\n      \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n      \"closed_at\": \"2026-08-14T11:00:00.000Z\",\n      \"priority\": \"high\",\n      \"labels\": [\n        \"bug\"\n      ]\n    },\n    {\n      \"id\": 2,\n      \"title\": \"Web list filter links do not show which filter is active\",\n      \"body\": \"On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on.\\n\\nA bold weight or an aria-current attribute would be enough.\",\n      \"status\": \"open\",\n      \"due_date\": null,\n      \"created_at\": \"2026-08-05T11:30:00.000Z\",\n      \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n      \"closed_at\": null,\n      \"priority\": \"high\",\n      \"labels\": [\n        \"bug\",\n        \"web\"\n      ]\n    }\n  ],\n  \"count\": 2\n}\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "search",
+    "export"
+   ],
+   "code": 0,
+   "out": "ID  STATUS       DUE         TITLE\n20  open         2026-12-14  Export options: choose columns for the CSV\n48  open         2026-12-08  Export only the issues opened since a date\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "search",
+    "export",
+    "--status",
+    "all",
+    "--json",
+    "--limit",
+    "2"
+   ],
+   "code": 0,
+   "out": "{\n  \"issues\": [\n    {\n      \"id\": 1,\n      \"title\": \"Export has no header row when there are no issues\",\n      \"body\": \"Steps:\\n1. Start with an empty database.\\n2. Run the export.\\n\\nExpected: a header line.\\nActual: a zero-byte file.\",\n      \"status\": \"closed\",\n      \"due_date\": null,\n      \"created_at\": \"2026-08-04T09:10:00.000Z\",\n      \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n      \"closed_at\": \"2026-08-06T17:45:00.000Z\",\n      \"priority\": \"normal\",\n      \"labels\": [\n        \"bug\",\n        \"export\"\n      ]\n    },\n    {\n      \"id\": 20,\n      \"title\": \"Export options: choose columns for the CSV\",\n      \"body\": \"The CSV export always writes the same eight columns. A flag that picks columns would make it easier to feed the output into a spreadsheet.\",\n      \"status\": \"open\",\n      \"due_date\": \"2026-12-14\",\n      \"created_at\": \"2026-09-15T11:25:00.000Z\",\n      \"updated_at\": \"2026-09-18T10:40:00.000Z\",\n      \"closed_at\": null,\n      \"priority\": \"normal\",\n      \"labels\": []\n    }\n  ],\n  \"count\": 2\n}\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "search",
+    "\"due date\"",
+    "--status",
+    "all"
+   ],
+   "code": 0,
+   "out": "ID  STATUS       DUE         TITLE\n12  open         2026-11-27  Sort the web list by due date\n24  in_progress  2026-12-03  Warn when a due date is already past on create\n53  open         -           Accept a due date such as friday in the new form\n35  open         -           Support a plus-one-month form in the due date field\n56  open         2026-11-25  Send a due date reminder by email\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "search",
+    "--",
+    "*"
+   ],
+   "code": 0,
+   "out": "No issues match.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "search",
+    " "
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: search needs at least one word\n"
+  },
+  {
+   "cli": [
+    "list",
+    "--status",
+    "nope"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: unknown status: nope\n"
+  },
+  {
+   "cli": [
+    "list",
+    "--limit",
+    "0"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: --limit must be a positive whole number\n"
+  },
+  {
+   "cli": [
+    "list",
+    "--label",
+    "Bad Name"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: invalid label: Bad Name\n"
+  },
+  {
+   "cli": [
+    "list",
+    "--priority",
+    "medium"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: priority must be one of low, normal, high, urgent\n"
+  }
+ ],
+ "golden behaviour CLI: one issue from create to delete": [
+  {
+   "cli": [
+    "create",
+    "From the golden CLI",
+    "--body",
+    "Line one",
+    "--due",
+    "+3d",
+    "--priority",
+    "high"
+   ],
+   "code": 0,
+   "out": "Created issue #61.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "create",
+    "JSON please",
+    "--status",
+    "closed",
+    "--json"
+   ],
+   "code": 0,
+   "out": "{\n  \"id\": 62,\n  \"title\": \"JSON please\",\n  \"body\": \"\",\n  \"status\": \"closed\",\n  \"due_date\": null,\n  \"created_at\": \"2026-12-01T09:00:00.000Z\",\n  \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n  \"closed_at\": \"2026-12-01T09:00:00.000Z\",\n  \"priority\": \"normal\"\n}\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "show",
+    "61"
+   ],
+   "code": 0,
+   "out": "#61 From the golden CLI\nStatus:  open\nPriority: high\nDue:     2026-12-04 (due in 3 days)\nCreated: 2026-12-01T09:00:00.000Z\nUpdated: 2026-12-01T09:00:00.000Z\nLabels: none\n\nLine one\n\nComments (0):\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "show",
+    "61",
+    "--json"
+   ],
+   "code": 0,
+   "out": "{\n  \"id\": 61,\n  \"title\": \"From the golden CLI\",\n  \"body\": \"Line one\",\n  \"status\": \"open\",\n  \"due_date\": \"2026-12-04\",\n  \"created_at\": \"2026-12-01T09:00:00.000Z\",\n  \"updated_at\": \"2026-12-01T09:00:00.000Z\",\n  \"closed_at\": null,\n  \"priority\": \"high\",\n  \"labels\": [],\n  \"comments\": []\n}\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "edit",
+    "61",
+    "--title",
+    "Edited from the CLI",
+    "--due",
+    "none"
+   ],
+   "code": 0,
+   "out": "Updated issue #61.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "edit",
+    "61"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: nothing to change; pass --title, --body, --due, --status or --priority\n"
+  },
+  {
+   "cli": [
+    "edit",
+    "61",
+    "--due",
+    "whenever"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: invalid due date: whenever\n"
+  },
+  {
+   "cli": [
+    "close",
+    "61"
+   ],
+   "code": 0,
+   "out": "Closed issue #61.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "close",
+    "61"
+   ],
+   "code": 0,
+   "out": "Issue #61 is already closed.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "reopen",
+    "61"
+   ],
+   "code": 0,
+   "out": "Reopened issue #61.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "reopen",
+    "61"
+   ],
+   "code": 0,
+   "out": "Issue #61 is already open.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "delete",
+    "61"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: refusing to delete without --yes\n"
+  },
+  {
+   "cli": [
+    "delete",
+    "61",
+    "--yes"
+   ],
+   "code": 0,
+   "out": "Deleted issue #61.\n",
+   "err": ""
+  },
+  {
+   "cli": [
+    "show",
+    "61"
+   ],
+   "code": 1,
+   "out": "",
+   "err": "shoal: issue 61 not found\n"
+  },
+  {
+   "cli": [
+    "show",
+    "abc"
+   ],
+   "code": 2,
+   "out": "",
+   "err": "shoal: not a valid issue id: abc\n"
+  },
+  {
+   "cli": [
+    "show",
+    "1"
+   ],
+   "code": 0,
+   "out": "#1 Export has no header row when there are no issues\nStatus:  closed\nPriority: normal\nDue:     none\nCreated: 2026-08-04T09:10:00.000Z\nUpdated: 2026-12-01T09:00:00.000Z\nClosed:  2026-08-06T17:45:00.000Z\nLabels: bug, export\n\nSteps:\n1. Start with an empty database.\n2. Run the export.\n\nExpected: a header line.\nActual: a zero-byte file.\n\nComments (2):\n  [#1] Ines, 2026-08-04T10:02:00.000Z\n    Reproduced on a fresh database, same on Linux.\n  [#2] Tomas, 2026-08-06T16:58:00.000Z\n    Confirmed. Thanks for the clear steps.\n",
+   "err": ""
+  }
+ ],
+ "golden behaviour web: issue pages and forms": [
+  {
+   "web": "GET /issues/new",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "issue-form"
+   ],
+   "rows": [],
+   "text": "New issue - Shoal Shoal New issue New issue Title Description Due date Priority low normal high urgent Create issue"
+  },
+  {
+   "web": "POST /issues",
+   "status": 303,
+   "location": "/issues/61",
+   "testids": [],
+   "rows": [],
+   "text": ""
+  },
+  {
+   "web": "GET /issues/61",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "issue-title",
+    "issue-status",
+    "issue-priority",
+    "issue-due",
+    "issue-labels",
+    "set-status-open",
+    "set-status-in_progress",
+    "set-status-closed",
+    "comment-form"
+   ],
+   "rows": [],
+   "text": "#61 From the golden form - Shoal Shoal New issue From the golden form Open Priority: urgent Due: due tomorrow Labels: none Body text Created 2026-12-01T09:00:00.000Z - updated 2026-12-01T09:00:00.000Z Open In progress Closed Comments (0) Add a comment Author Comment Add comment"
+  },
+  {
+   "web": "POST /issues",
+   "status": 400,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "form-error",
+    "issue-form"
+   ],
+   "rows": [],
+   "text": "New issue - Shoal Shoal New issue New issue title is required Title Description Due date Priority low normal high urgent Create issue"
+  },
+  {
+   "web": "GET /issues/1",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "issue-title",
+    "issue-status",
+    "issue-priority",
+    "issue-due",
+    "issue-labels",
+    "label",
+    "label",
+    "set-status-open",
+    "set-status-in_progress",
+    "set-status-closed",
+    "comment",
+    "comment",
+    "comment-form"
+   ],
+   "rows": [],
+   "text": "#1 Export has no header row when there are no issues - Shoal Shoal New issue Export has no header row when there are no issues Closed Priority: normal Due: none Labels: bug export Steps: 1. Start with an empty database. 2. Run the export. Expected: a header line. Actual: a zero-byte file. Created 2026-08-04T09:10:00.000Z - updated 2026-12-01T09:00:00.000Z Open In progress Closed Comments (2) Ines 2026-08-04 10:02 UTC Reproduced on a fresh database, same on Linux. Tomas 2026-08-06 16:58 UTC Confirmed. Thanks for the clear steps. Add a comment Author Comment Add comment"
+  },
+  {
+   "web": "GET /issues/2",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "issue-title",
+    "issue-status",
+    "issue-priority",
+    "issue-due",
+    "issue-labels",
+    "label",
+    "label",
+    "set-status-open",
+    "set-status-in_progress",
+    "set-status-closed",
+    "comment",
+    "comment",
+    "comment-form"
+   ],
+   "rows": [],
+   "text": "#2 Web list filter links do not show which filter is active - Shoal Shoal New issue Web list filter links do not show which filter is active Open Priority: high Due: none Labels: bug web On /issues the five filter links look the same. After I click Closed I cannot tell which view I am on. A bold weight or an aria-current attribute would be enough. Created 2026-08-05T11:30:00.000Z - updated 2026-12-01T09:00:00.000Z Open In progress Closed Comments (2) Priya 2026-08-05 14:12 UTC Same on a narrow window, the links wrap. Dario 2026-08-09 09:20 UTC Bold weight is enough for me. Add a comment Author Comment Add comment"
+  },
+  {
+   "web": "GET /issues/abc",
+   "status": 404,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "page-message"
+   ],
+   "rows": [],
+   "text": "Not found - Shoal Shoal New issue Not found There is nothing at this address. Back to the list"
+  },
+  {
+   "web": "GET /issues/999",
+   "status": 404,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "page-message"
+   ],
+   "rows": [],
+   "text": "Not found - Shoal Shoal New issue Not found There is nothing at this address. Back to the list"
+  },
+  {
+   "web": "POST /issues/3/status",
+   "status": 303,
+   "location": "/issues/3",
+   "testids": [],
+   "rows": [],
+   "text": ""
+  },
+  {
+   "web": "GET /issues/3",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "issue-title",
+    "issue-status",
+    "issue-priority",
+    "issue-due",
+    "issue-labels",
+    "label",
+    "set-status-open",
+    "set-status-in_progress",
+    "set-status-closed",
+    "comment",
+    "comment",
+    "comment",
+    "comment-form"
+   ],
+   "rows": [],
+   "text": "#3 Show the closed date on the detail page next to the status - Shoal Shoal New issue Show the closed date on the detail page next to the status Closed Priority: normal Due: due in 17 days Labels: docs Once an issue is closed I want to see when it happened without reading the raw data. The API already returns closed_at, so this is only a display change. Created 2026-08-06T09:20:00.000Z - updated 2026-12-01T09:00:00.000Z Open In progress Closed Comments (3) Dario 2026-08-12 10:30 UTC Yes, and a relative label would be nice. Mei 2026-08-13 09:15 UTC Relative label too, please. Tomas 2026-08-14 10:00 UTC Would be a one-line change, I think. Add a comment Author Comment Add comment"
+  },
+  {
+   "web": "POST /issues/3/status",
+   "status": 400,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "page-message"
+   ],
+   "rows": [],
+   "text": "Bad status - Shoal Shoal New issue Bad status unknown status: done Back to the list"
+  },
+  {
+   "web": "POST /issues/999/status",
+   "status": 404,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "page-message"
+   ],
+   "rows": [],
+   "text": "Not found - Shoal Shoal New issue Not found There is nothing at this address. Back to the list"
+  },
+  {
+   "web": "POST /issues/4/comments",
+   "status": 303,
+   "location": "/issues/4",
+   "testids": [],
+   "rows": [],
+   "text": ""
+  },
+  {
+   "web": "GET /issues/4",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "issue-title",
+    "issue-status",
+    "issue-priority",
+    "issue-due",
+    "issue-labels",
+    "set-status-open",
+    "set-status-in_progress",
+    "set-status-closed",
+    "comment",
+    "comment",
+    "comment",
+    "comment",
+    "comment-form"
+   ],
+   "rows": [],
+   "text": "#4 Long titles are cut in the middle of a word in shoal list - Shoal Shoal New issue Long titles are cut in the middle of a word in shoal list Open Priority: urgent Due: overdue by 9 days Labels: none `shoal list` truncates long titles, but it cuts between two letters of a word, so the title ends in a fragment. Breaking at the last space before the limit reads better. Languages with long compounds suffer most. Created 2026-08-10T13:05:00.000Z - updated 2026-12-01T09:00:00.000Z Open In progress Closed Comments (4) Lars 2026-08-11 08:30 UTC German compounds make this worse. Priya 2026-08-12 10:00 UTC Good example, I have hit it twice. Dario 2026-08-13 17:00 UTC Words over twenty letters are the worst case. Web 2026-12-01 09:00 UTC Hello Add a comment Author Comment Add comment"
+  },
+  {
+   "web": "POST /issues/4/comments",
+   "status": 400,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "issue-title",
+    "issue-status",
+    "issue-priority",
+    "issue-due",
+    "issue-labels",
+    "set-status-open",
+    "set-status-in_progress",
+    "set-status-closed",
+    "comment",
+    "comment",
+    "comment",
+    "comment",
+    "form-error",
+    "comment-form"
+   ],
+   "rows": [],
+   "text": "#4 Long titles are cut in the middle of a word in shoal list - Shoal Shoal New issue Long titles are cut in the middle of a word in shoal list Open Priority: urgent Due: overdue by 9 days Labels: none `shoal list` truncates long titles, but it cuts between two letters of a word, so the title ends in a fragment. Breaking at the last space before the limit reads better. Languages with long compounds suffer most. Created 2026-08-10T13:05:00.000Z - updated 2026-12-01T09:00:00.000Z Open In progress Closed Comments (4) Lars 2026-08-11 08:30 UTC German compounds make this worse. Priya 2026-08-12 10:00 UTC Good example, I have hit it twice. Dario 2026-08-13 17:00 UTC Words over twenty letters are the worst case. Web 2026-12-01 09:00 UTC Hello Add a comment comment text is required Author Comment Add comment"
+  },
+  {
+   "web": "POST /issues/999/comments",
+   "status": 404,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "page-message"
+   ],
+   "rows": [],
+   "text": "Not found - Shoal Shoal New issue Not found There is nothing at this address. Back to the list"
+  },
+  {
+   "web": "GET /issues?limit=3",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "filter-active",
+    "filter-open",
+    "filter-in_progress",
+    "filter-closed",
+    "filter-all",
+    "search-form",
+    "search-input",
+    "issue-list",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority"
+   ],
+   "rows": [
+    "61",
+    "12",
+    "9",
+    "4",
+    "2",
+    "60",
+    "59",
+    "57",
+    "58",
+    "56",
+    "55",
+    "51",
+    "53",
+    "52",
+    "50",
+    "48",
+    "47",
+    "45",
+    "44",
+    "42",
+    "41",
+    "39",
+    "38",
+    "35",
+    "36",
+    "33",
+    "32",
+    "31",
+    "29",
+    "28",
+    "26",
+    "24",
+    "23",
+    "21",
+    "20",
+    "19",
+    "18",
+    "16",
+    "15",
+    "11",
+    "8",
+    "5"
+   ],
+   "text": "Issues - Shoal Shoal New issue Issues Active Open In progress Closed All Search Search ID Title Labels Status Priority Due Comments Updated 61 From the golden form Open urgent due tomorrow 0 2026-12-01 12 Sort the web list by due date web Open normal overdue by 4 days 2 2026-12-01 9 Focus the comment box with a keyboard shortcut Open low none 3 2026-12-01 4 Long titles are cut in the middle of a word in shoal list Open urgent overdue by 9 days 4 2026-12-01 2 Web list filter links do not show which filter is active bug web Open high none 2 2026-12-01 60 Document how the seed file is structured In progress normal due tomorrow 2 2026-11-25 59 Add labels to issues Open normal due in 45 days 3 2026-11-21 57 Add a rate limit to the comment endpoint In progress normal due in 10 days 3 2026-11-19 58 Stale issues report for issues untouched for 30 days In progress normal due in 15 days 2 2026-11-19 56 Send a due date reminder by email Open normal overdue by 6 days 1 2026-11-17 55 A body with a script tag must show as plain text Open normal overdue by 5 days 2 2026-11-17 51 Filter the list by the author of a comment In progress normal due in 2 days 2 2026-11-13 53 Accept a due date such as friday in the new form Open normal none 2 2026-11-12 52 Do closed issues still count as overdue? In progress normal none 2 2026-11-12 50 Add a stats command with totals per status Open normal none 3 2026-11-11 48 Export only the issues opened since a date Open normal due in 7 days 1 2026-11-06 47 Show the number of open issues in the page title Open normal none 3 2026-11-06 45 Server fails with a long message when port 3000 is busy Open normal overdue by 11 days 2 2026-11-04 44 Bulk close several issues from a list of ids Open normal due in 6 days 2 2026-10-31 42 Show the overdue count at the top of the list page In progress normal due in 4 days 1 2026-10-28 41 Make titles searchable from the CLI Open normal due in 17 days 2 2026-10-28 39 Keep an audit trail of status changes In progress normal due today 2 2026-10-24 38 Undo the last status change from the CLI Open normal overdue by 7 days 2 2026-10-22 35 Support a plus-one-month form in the due date field Open normal none 2 2026-10-18 36 Add a changelog file Open normal none 2 2026-10-18 33 Remember my author name between comments on the web view Open normal due in 20 days 2 2026-10-15 32 Make the list page load quickly with many comments In progress normal due in 14 days 3 2026-10-14 31 Mark an issue as a duplicate of another issue Open normal none 2 2026-10-09 29 Add a read-only share link for the web view Open normal none 3 2026-10-07 28 Explain the Scripts folder PATH warning on Windows Open normal overdue by 21 days 1 2026-10-05 26 Add a short CLI example to the README Open normal none 2 2026-10-02 24 Warn when a due date is already past on create In progress normal due in 2 days 2 2026-09-26 23 Pagination links for the list page Open normal due in 8 days 3 2026-09-25 21 Does the weekly report handle the 53rd ISO week? Open normal none 2 2026-09-19 20 Export options: choose columns for the CSV Open normal due in 13 days 3 2026-09-18 19 Read the body from standard input in the CLI In progress normal due tomorrow 3 2026-09-18 18 Label the date column in the list page as UTC Open normal none 2 2026-09-14 16 Store a link to the related branch on an issue Open normal overdue by 13 days 2 2026-09-09 15 Show comment count in the CLI list output In progress normal due in 10 days 2 2026-09-08 11 Reject a --limit above 200 in the CLI with a clear message In progress normal due in 7 days 2 2026-08-28 8 Status badges are hard to read in dark mode Open normal due tomorrow 3 2026-08-19 5 Delete an issue from the web view Open normal none 2 2026-08-14"
+  },
+  {
+   "web": "GET /nowhere",
+   "status": 404,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "page-message"
+   ],
+   "rows": [],
+   "text": "Not found - Shoal Shoal New issue Not found There is nothing at this address. Back to the list"
+  }
+ ],
+ "golden behaviour web: the list pages": [
+  {
+   "web": "GET /",
+   "status": 302,
+   "location": "/issues",
+   "testids": [],
+   "rows": [],
+   "text": ""
+  },
+  {
+   "web": "GET /issues",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "filter-active",
+    "filter-open",
+    "filter-in_progress",
+    "filter-closed",
+    "filter-all",
+    "search-form",
+    "search-input",
+    "issue-list",
+    "issue-row",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority"
+   ],
+   "rows": [
+    "12",
+    "9",
+    "4",
+    "3",
+    "2",
+    "60",
+    "59",
+    "57",
+    "58",
+    "56",
+    "55",
+    "51",
+    "53",
+    "52",
+    "50",
+    "48",
+    "47",
+    "45",
+    "44",
+    "42",
+    "41",
+    "39",
+    "38",
+    "35",
+    "36",
+    "33",
+    "32",
+    "31",
+    "29",
+    "28",
+    "26",
+    "24",
+    "23",
+    "21",
+    "20",
+    "19",
+    "18",
+    "16",
+    "15",
+    "11",
+    "8",
+    "5"
+   ],
+   "text": "Issues - Shoal Shoal New issue Issues Active Open In progress Closed All Search Search ID Title Labels Status Priority Due Comments Updated 12 Sort the web list by due date web Open normal overdue by 4 days 2 2026-12-01 9 Focus the comment box with a keyboard shortcut Open low none 3 2026-12-01 4 Long titles are cut in the middle of a word in shoal list Open urgent overdue by 9 days 3 2026-12-01 3 Show the closed date on the detail page next to the status docs Open normal due in 17 days 3 2026-12-01 2 Web list filter links do not show which filter is active bug web Open high none 2 2026-12-01 60 Document how the seed file is structured In progress normal due tomorrow 2 2026-11-25 59 Add labels to issues Open normal due in 45 days 3 2026-11-21 57 Add a rate limit to the comment endpoint In progress normal due in 10 days 3 2026-11-19 58 Stale issues report for issues untouched for 30 days In progress normal due in 15 days 2 2026-11-19 56 Send a due date reminder by email Open normal overdue by 6 days 1 2026-11-17 55 A body with a script tag must show as plain text Open normal overdue by 5 days 2 2026-11-17 51 Filter the list by the author of a comment In progress normal due in 2 days 2 2026-11-13 53 Accept a due date such as friday in the new form Open normal none 2 2026-11-12 52 Do closed issues still count as overdue? In progress normal none 2 2026-11-12 50 Add a stats command with totals per status Open normal none 3 2026-11-11 48 Export only the issues opened since a date Open normal due in 7 days 1 2026-11-06 47 Show the number of open issues in the page title Open normal none 3 2026-11-06 45 Server fails with a long message when port 3000 is busy Open normal overdue by 11 days 2 2026-11-04 44 Bulk close several issues from a list of ids Open normal due in 6 days 2 2026-10-31 42 Show the overdue count at the top of the list page In progress normal due in 4 days 1 2026-10-28 41 Make titles searchable from the CLI Open normal due in 17 days 2 2026-10-28 39 Keep an audit trail of status changes In progress normal due today 2 2026-10-24 38 Undo the last status change from the CLI Open normal overdue by 7 days 2 2026-10-22 35 Support a plus-one-month form in the due date field Open normal none 2 2026-10-18 36 Add a changelog file Open normal none 2 2026-10-18 33 Remember my author name between comments on the web view Open normal due in 20 days 2 2026-10-15 32 Make the list page load quickly with many comments In progress normal due in 14 days 3 2026-10-14 31 Mark an issue as a duplicate of another issue Open normal none 2 2026-10-09 29 Add a read-only share link for the web view Open normal none 3 2026-10-07 28 Explain the Scripts folder PATH warning on Windows Open normal overdue by 21 days 1 2026-10-05 26 Add a short CLI example to the README Open normal none 2 2026-10-02 24 Warn when a due date is already past on create In progress normal due in 2 days 2 2026-09-26 23 Pagination links for the list page Open normal due in 8 days 3 2026-09-25 21 Does the weekly report handle the 53rd ISO week? Open normal none 2 2026-09-19 20 Export options: choose columns for the CSV Open normal due in 13 days 3 2026-09-18 19 Read the body from standard input in the CLI In progress normal due tomorrow 3 2026-09-18 18 Label the date column in the list page as UTC Open normal none 2 2026-09-14 16 Store a link to the related branch on an issue Open normal overdue by 13 days 2 2026-09-09 15 Show comment count in the CLI list output In progress normal due in 10 days 2 2026-09-08 11 Reject a --limit above 200 in the CLI with a clear message In progress normal due in 7 days 2 2026-08-28 8 Status badges are hard to read in dark mode Open normal due tomorrow 3 2026-08-19 5 Delete an issue from the web view Open normal none 2 2026-08-14"
+  },
+  {
+   "web": "GET /issues?status=closed",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "filter-active",
+    "filter-open",
+    "filter-in_progress",
+    "filter-closed",
+    "filter-all",
+    "search-form",
+    "search-input",
+    "issue-list",
+    "issue-row",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority"
+   ],
+   "rows": [
+    "7",
+    "1",
+    "54",
+    "49",
+    "46",
+    "43",
+    "40",
+    "37",
+    "34",
+    "30",
+    "27",
+    "25",
+    "22",
+    "17",
+    "14",
+    "13",
+    "10",
+    "6"
+   ],
+   "text": "Issues - Shoal Shoal New issue Issues Active Open In progress Closed All Search Search ID Title Labels Status Priority Due Comments Updated 7 Keep my text when the new-issue form shows an error bug Closed high none 2 2026-12-01 1 Export has no header row when there are no issues bug export Closed normal none 2 2026-12-01 54 Line breaks in the body disappear on the detail page Closed normal none 2 2026-11-13 49 Visiting an issue with a letter in its id shows an error page Closed normal none 2 2026-11-06 46 Comments with only spaces are accepted in the web form Closed normal none 2 2026-11-03 43 Issue due today reads due in 0 days on the detail page Closed normal none 2 2026-10-28 40 Empty comment text prints a long error instead of a usage message Closed normal none 2 2026-10-26 37 Status buttons send me back to the top of the page Closed normal none 2 2026-10-20 34 Issue title with accents shows wrong in the CSV Closed normal none 2 2026-10-16 30 Crash when an issue body contains a null character Closed normal none 2 2026-10-07 27 Windows: the seed path with backslashes is not found Closed normal none 2 2026-10-05 25 Server exits with a stack trace on Node 20 Closed normal none 2 2026-10-02 22 Comments are listed newest first on the detail page Closed normal none 2 2026-09-21 17 Timestamps look off by an hour for me in the web view Closed normal none 2 2026-09-10 14 Seed should not run a second time over existing data Closed normal none 1 2026-09-03 13 Running the seed command twice doubles every issue Closed normal none 2 2026-09-01 10 How is the median close time calculated for an even count? Closed normal none 2 2026-08-26 6 Empty export on Windows gives a file with zero bytes Closed normal none 2 2026-08-07"
+  },
+  {
+   "web": "GET /issues?status=all",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "filter-active",
+    "filter-open",
+    "filter-in_progress",
+    "filter-closed",
+    "filter-all",
+    "search-form",
+    "search-input",
+    "issue-list",
+    "issue-row",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority"
+   ],
+   "rows": [
+    "12",
+    "9",
+    "7",
+    "4",
+    "3",
+    "2",
+    "1",
+    "60",
+    "59",
+    "57",
+    "58",
+    "56",
+    "55",
+    "54",
+    "51",
+    "53",
+    "52",
+    "50",
+    "49",
+    "48",
+    "47",
+    "45",
+    "46",
+    "44",
+    "43",
+    "42",
+    "41",
+    "40",
+    "39",
+    "38",
+    "37",
+    "35",
+    "36",
+    "34",
+    "33",
+    "32",
+    "31",
+    "29",
+    "30",
+    "28",
+    "27",
+    "25",
+    "26",
+    "24",
+    "23",
+    "22",
+    "21",
+    "20",
+    "19",
+    "18",
+    "17",
+    "16",
+    "15",
+    "14",
+    "13",
+    "11",
+    "10",
+    "8",
+    "5",
+    "6"
+   ],
+   "text": "Issues - Shoal Shoal New issue Issues Active Open In progress Closed All Search Search ID Title Labels Status Priority Due Comments Updated 12 Sort the web list by due date web Open normal overdue by 4 days 2 2026-12-01 9 Focus the comment box with a keyboard shortcut Open low none 3 2026-12-01 7 Keep my text when the new-issue form shows an error bug Closed high none 2 2026-12-01 4 Long titles are cut in the middle of a word in shoal list Open urgent overdue by 9 days 3 2026-12-01 3 Show the closed date on the detail page next to the status docs Open normal due in 17 days 3 2026-12-01 2 Web list filter links do not show which filter is active bug web Open high none 2 2026-12-01 1 Export has no header row when there are no issues bug export Closed normal none 2 2026-12-01 60 Document how the seed file is structured In progress normal due tomorrow 2 2026-11-25 59 Add labels to issues Open normal due in 45 days 3 2026-11-21 57 Add a rate limit to the comment endpoint In progress normal due in 10 days 3 2026-11-19 58 Stale issues report for issues untouched for 30 days In progress normal due in 15 days 2 2026-11-19 56 Send a due date reminder by email Open normal overdue by 6 days 1 2026-11-17 55 A body with a script tag must show as plain text Open normal overdue by 5 days 2 2026-11-17 54 Line breaks in the body disappear on the detail page Closed normal none 2 2026-11-13 51 Filter the list by the author of a comment In progress normal due in 2 days 2 2026-11-13 53 Accept a due date such as friday in the new form Open normal none 2 2026-11-12 52 Do closed issues still count as overdue? In progress normal none 2 2026-11-12 50 Add a stats command with totals per status Open normal none 3 2026-11-11 49 Visiting an issue with a letter in its id shows an error page Closed normal none 2 2026-11-06 48 Export only the issues opened since a date Open normal due in 7 days 1 2026-11-06 47 Show the number of open issues in the page title Open normal none 3 2026-11-06 45 Server fails with a long message when port 3000 is busy Open normal overdue by 11 days 2 2026-11-04 46 Comments with only spaces are accepted in the web form Closed normal none 2 2026-11-03 44 Bulk close several issues from a list of ids Open normal due in 6 days 2 2026-10-31 43 Issue due today reads due in 0 days on the detail page Closed normal none 2 2026-10-28 42 Show the overdue count at the top of the list page In progress normal due in 4 days 1 2026-10-28 41 Make titles searchable from the CLI Open normal due in 17 days 2 2026-10-28 40 Empty comment text prints a long error instead of a usage message Closed normal none 2 2026-10-26 39 Keep an audit trail of status changes In progress normal due today 2 2026-10-24 38 Undo the last status change from the CLI Open normal overdue by 7 days 2 2026-10-22 37 Status buttons send me back to the top of the page Closed normal none 2 2026-10-20 35 Support a plus-one-month form in the due date field Open normal none 2 2026-10-18 36 Add a changelog file Open normal none 2 2026-10-18 34 Issue title with accents shows wrong in the CSV Closed normal none 2 2026-10-16 33 Remember my author name between comments on the web view Open normal due in 20 days 2 2026-10-15 32 Make the list page load quickly with many comments In progress normal due in 14 days 3 2026-10-14 31 Mark an issue as a duplicate of another issue Open normal none 2 2026-10-09 29 Add a read-only share link for the web view Open normal none 3 2026-10-07 30 Crash when an issue body contains a null character Closed normal none 2 2026-10-07 28 Explain the Scripts folder PATH warning on Windows Open normal overdue by 21 days 1 2026-10-05 27 Windows: the seed path with backslashes is not found Closed normal none 2 2026-10-05 25 Server exits with a stack trace on Node 20 Closed normal none 2 2026-10-02 26 Add a short CLI example to the README Open normal none 2 2026-10-02 24 Warn when a due date is already past on create In progress normal due in 2 days 2 2026-09-26 23 Pagination links for the list page Open normal due in 8 days 3 2026-09-25 22 Comments are listed newest first on the detail page Closed normal none 2 2026-09-21 21 Does the weekly report handle the 53rd ISO week? Open normal none 2 2026-09-19 20 Export options: choose columns for the CSV Open normal due in 13 days 3 2026-09-18 19 Read the body from standard input in the CLI In progress normal due tomorrow 3 2026-09-18 18 Label the date column in the list page as UTC Open normal none 2 2026-09-14 17 Timestamps look off by an hour for me in the web view Closed normal none 2 2026-09-10 16 Store a link to the related branch on an issue Open normal overdue by 13 days 2 2026-09-09 15 Show comment count in the CLI list output In progress normal due in 10 days 2 2026-09-08 14 Seed should not run a second time over existing data Closed normal none 1 2026-09-03 13 Running the seed command twice doubles every issue Closed normal none 2 2026-09-01 11 Reject a --limit above 200 in the CLI with a clear message In progress normal due in 7 days 2 2026-08-28 10 How is the median close time calculated for an even count? Closed normal none 2 2026-08-26 8 Status badges are hard to read in dark mode Open normal due tomorrow 3 2026-08-19 5 Delete an issue from the web view Open normal none 2 2026-08-14 6 Empty export on Windows gives a file with zero bytes Closed normal none 2 2026-08-07"
+  },
+  {
+   "web": "GET /issues?label=bug&status=all",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "filter-active",
+    "filter-open",
+    "filter-in_progress",
+    "filter-closed",
+    "filter-all",
+    "search-form",
+    "search-input",
+    "label-filter",
+    "issue-list",
+    "issue-row",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "label",
+    "label",
+    "issue-status",
+    "issue-priority"
+   ],
+   "rows": [
+    "7",
+    "2",
+    "1"
+   ],
+   "text": "Issues - Shoal Shoal New issue Issues Active Open In progress Closed All Search Search Label: bug - show every label ID Title Labels Status Priority Due Comments Updated 7 Keep my text when the new-issue form shows an error bug Closed high none 2 2026-12-01 2 Web list filter links do not show which filter is active bug web Open high none 2 2026-12-01 1 Export has no header row when there are no issues bug export Closed normal none 2 2026-12-01"
+  },
+  {
+   "web": "GET /issues?q=export&status=all",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "filter-active",
+    "filter-open",
+    "filter-in_progress",
+    "filter-closed",
+    "filter-all",
+    "search-form",
+    "search-input",
+    "issue-list",
+    "issue-row",
+    "label",
+    "label",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority",
+    "issue-row",
+    "issue-status",
+    "issue-priority"
+   ],
+   "rows": [
+    "1",
+    "20",
+    "48",
+    "6"
+   ],
+   "text": "Issues - Shoal Shoal New issue Issues Active Open In progress Closed All Search Search ID Title Labels Status Priority Due Comments Updated 1 Export has no header row when there are no issues bug export Closed normal none 2 2026-12-01 20 Export options: choose columns for the CSV Open normal due in 13 days 3 2026-09-18 48 Export only the issues opened since a date Open normal due in 7 days 1 2026-11-06 6 Empty export on Windows gives a file with zero bytes Closed normal none 2 2026-08-07"
+  },
+  {
+   "web": "GET /issues?q=%3Cb%3Ebold%3C%2Fb%3E",
+   "status": 200,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "filter-active",
+    "filter-open",
+    "filter-in_progress",
+    "filter-closed",
+    "filter-all",
+    "search-form",
+    "search-input",
+    "issue-list"
+   ],
+   "rows": [],
+   "text": "Issues - Shoal Shoal New issue Issues Active Open In progress Closed All Search Search ID Title Labels Status Priority Due Comments Updated No issues match."
+  },
+  {
+   "web": "GET /issues?status=bad",
+   "status": 400,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "page-message"
+   ],
+   "rows": [],
+   "text": "Bad filter - Shoal Shoal New issue Bad filter unknown status: bad Back to the list"
+  },
+  {
+   "web": "GET /issues?label=Bad!",
+   "status": 400,
+   "location": null,
+   "testids": [
+    "new-issue",
+    "page-message"
+   ],
+   "rows": [],
+   "text": "Bad filter - Shoal Shoal New issue Bad filter invalid label: Bad! Back to the list"
+  }
+ ]
+}

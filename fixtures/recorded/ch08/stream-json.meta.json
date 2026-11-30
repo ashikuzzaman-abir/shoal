@@ -1,0 +1,10 @@
+{
+  "source": "scripted",
+  "model": "claude-haiku-5-5",
+  "recorded_at": null,
+  "tool": "claude -p",
+  "version": "2.1.332",
+  "command": "claude -p \"<prompt>\" --model claude-haiku-5-5 --output-format stream-json --verbose",
+  "total_cost_usd": 0.0237,
+  "notes": "Hand-written in the stream-json shape (one JSON message per line; the last result line holds the totals), checked against the docs on 2026-11-30. No model was called and nothing was run; the figures are invented for testing leverage cost import."
+}

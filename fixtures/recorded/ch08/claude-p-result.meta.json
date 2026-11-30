@@ -1,0 +1,10 @@
+{
+  "source": "scripted",
+  "model": "claude-haiku-5-5",
+  "recorded_at": null,
+  "tool": "claude -p",
+  "version": "2.1.332",
+  "command": "claude -p \"<prompt>\" --model claude-haiku-5-5 --output-format json",
+  "total_cost_usd": 0.0611,
+  "notes": "Hand-written in the shape of the result object documented for claude -p --output-format json (SDKResultMessage, checked 2026-11-30). No model was called and nothing was run; the figures are invented for testing leverage cost import. Used by checkpoints/08/sample/log-tasks.json and npm run verify:end 08."
+}

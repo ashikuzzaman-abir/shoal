@@ -155,8 +155,8 @@ class EntryPointTests(unittest.TestCase):
     def test_shim_script_end_to_end(self):
         script = os.path.join(ROOT, "leverage.py")
         result = self.run_py([script, "cost", "import", "x.json"])
-        self.assertEqual(result.returncode, 3)
-        self.assertIn("not available yet", result.stderr)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no such file: x.json", result.stderr)
 
     def test_module_entry_point(self):
         env_path = ROOT

@@ -7,7 +7,10 @@
 // 1. It makes a temporary LEVERAGE_DIR and writes the entries listed in
 //    checkpoints/NN/sample/log-tasks.json through the real `leverage start`
 //    and `leverage stop`, stamped with the current time. They are test data,
-//    not measurements.
+//    not measurements. An entry may carry a cost (Leverage Log 0.2.0):
+//    "cost_usd" (with optional "tokens_in" and "tokens_out") is passed to
+//    `leverage stop --cost-usd`, and "cost_file" is read afterwards with
+//    `leverage cost import`.
 // 2. It sets SHOAL_WORKSHEET_DIR to checkpoints/NN/sample/, where an end tag
 //    keeps reference worksheet answers when the chapter has a worksheet.
 // 3. It runs checkpoint NN with the flags the checkpoint declares (except
@@ -92,7 +95,13 @@ async function main(argv) {
         'tests',
         '--explain',
         'yes',
+        ...(e.cost_usd === undefined ? [] : ['--cost-usd', String(e.cost_usd)]),
+        ...(e.tokens_in === undefined ? [] : ['--tokens-in', String(e.tokens_in)]),
+        ...(e.tokens_out === undefined ? [] : ['--tokens-out', String(e.tokens_out)]),
       ]);
+      if (e.cost_file !== undefined) {
+        leverage(env, ['cost', 'import', join(root, e.cost_file)]);
+      }
     }
     console.log(
       `verify:end: ${entries.length} sample log entries in a temporary ` +

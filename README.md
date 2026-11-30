@@ -51,6 +51,11 @@ leverage --help
 
 If you use pipx, `pipx install ./tools/leverage-log` also works.
 
+From `ch08-start` the Leverage Log is version 0.2.0, which records what a
+session cost (`leverage cost import` and `leverage cost set`, and the cost
+flags of `leverage stop`). If you installed an earlier version, run the
+install command again; `leverage --version` shows which one you have.
+
 If you do not want to install anything, run it directly:
 
 ```text
@@ -164,6 +169,7 @@ lab's `README.md` says what it contains and how to work through it.
 | `migrations/applied/` | Released migrations, never edited |
 | `migrations/` | New, unreleased migrations |
 | `fixtures/issues.json` | Seed data: about sixty issues about Shoal itself |
+| `fixtures/recorded/` | Recorded and scripted model output, one folder per chapter; each file's `.meta.json` says which |
 | `docs/specs/` | Written specs that chapters hand to the agent |
 | `checkpoints/` | Chapter checkpoints, run with `npm run checkpoint` |
 | `transcripts/` | Session transcripts that chapters ask you to read |
