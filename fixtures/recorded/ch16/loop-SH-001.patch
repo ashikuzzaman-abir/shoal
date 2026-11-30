@@ -1,0 +1,65 @@
+commit-subject: SH-001: Show the closed date on the detail page
+base: the Chapter 16 work in the builder's scratch clone (app/src/web/pages.ts is the same as at ch16-start)
+
+diff --git a/app/src/closed-date-web.test.ts b/app/src/closed-date-web.test.ts
+new file mode 100644
+index 0000000..b681844
+--- /dev/null
++++ b/app/src/closed-date-web.test.ts
+@@ -0,0 +1,30 @@
++import { describe, expect, it } from 'vitest';
++import { addIssue, testApp } from './testing.ts';
++
++async function page(res: Response): Promise<string> {
++  return res.text();
++}
++
++describe('the closed date on the detail page', () => {
++  it('shows the closed date next to the status of a closed issue', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db, {
++      title: 'Done one',
++      status: 'closed',
++      closed_at: '2026-11-20T15:30:00.000Z',
++    });
++    const html = await page(await app.request(`/issues/${id}`));
++    expect(html).toContain('data-testid="issue-closed">Closed 2026-11-20</span>');
++    expect(html).toMatch(
++      /data-testid="issue-status">Closed<\/span>\s*<span data-testid="issue-closed">/,
++    );
++  });
++
++  it('shows no closed date on an open issue', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db, { title: 'Still open' });
++    const html = await page(await app.request(`/issues/${id}`));
++    expect(html).toContain('data-testid="issue-status"');
++    expect(html).not.toContain('data-testid="issue-closed"');
++  });
++});
+diff --git a/app/src/web/pages.ts b/app/src/web/pages.ts
+index 8798825..ae57a0d 100644
+--- a/app/src/web/pages.ts
++++ b/app/src/web/pages.ts
+@@ -71,6 +71,13 @@ function statusTag(status: Status): Html {
+   }</span>`;
+ }
+ 
++// The closed date shown beside the status of a closed issue. It is the date
++// part of the stored UTC timestamp. An open issue shows nothing.
++function closedTag(issue: Issue): Html | string {
++  if (issue.status !== 'closed' || issue.closed_at === null) return '';
++  return html`<span data-testid="issue-closed">Closed ${issue.closed_at.slice(0, 10)}</span>`;
++}
++
+ function priorityClass(priority: Priority): string {
+   return `priority priority-${priority}`;
+ }
+@@ -191,6 +198,7 @@ export function webRoutes(
+       html`<h1 data-testid="issue-title">${issue.title}</h1>
+ <p>
+   ${statusTag(issue.status)}
++  ${closedTag(issue)}
+   <span>Priority: ${priorityTag(issue.priority)}</span>
+   <span>Assignee: <span data-testid="issue-assignee">${
+     issue.assignee ?? 'nobody'

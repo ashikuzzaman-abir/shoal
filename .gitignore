@@ -53,3 +53,6 @@ Thumbs.db
 
 # Nightly audit reports (Chapter 15): written by npm run audit.
 /audit/reports/
+
+# The backlog loop (Chapter 16): worktrees, the STOP file and the report.
+/loop/

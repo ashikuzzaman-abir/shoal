@@ -1,0 +1,10 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-11-30T18:39:31Z",
+  "tool": "claude -p",
+  "version": "Claude Code 2.1.332",
+  "command": "git diff HEAD...loop/SH-001, after the run in loop-report.meta.json",
+  "total_cost_usd": 0.010504335,
+  "notes": "The change the agent made for SH-001 in that run, exactly as committed on loop/SH-001, as a diff against the commit it started from (Chapter 16 work; app/src/web/pages.ts is the same at ch16-start). Practice material for the morning review: read it as you would a colleague's pull request. It is not merged into Shoal at any tag."
+}

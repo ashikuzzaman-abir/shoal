@@ -1,0 +1,10 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-11-30T18:39:31Z",
+  "tool": "claude -p",
+  "version": "Claude Code 2.1.332",
+  "command": "node scripts/backlog-loop.mjs --max-iterations 1 --budget-usd 0.30 --task-budget-usd 0.25 --max-turns 25 (default agent command and default gate)",
+  "total_cost_usd": 0.010504335,
+  "notes": "One real iteration of the backlog loop, run by the Shoal builder through a local budget proxy in a scratch clone of the Chapter 16 work. It ran on the builder's Windows host with SHOAL_DEVCONTAINER=1 set by hand, not inside the devcontainer. The commit id b68894a belongs to that scratch clone and exists nowhere else. The loop picked SH-001, the agent's change passed the gate (typecheck and the full test suite) and was committed. total_cost_usd is Claude Code's own client-side estimate; the proxy's counters did not move for this run, as in Chapter 15. Nothing in the agent's change was reviewed by the builder: that is the reader's morning review."
+}

@@ -1,0 +1,21 @@
+{
+  "started_at": "2026-11-30T18:38:37.602Z",
+  "finished_at": "2026-11-30T18:39:31.193Z",
+  "dry_run": false,
+  "stop_reason": "max-iterations",
+  "spent_usd": 0.010504,
+  "iterations": 1,
+  "budget_usd": 0.3,
+  "max_iterations": 1,
+  "tasks": [
+    {
+      "id": "SH-001",
+      "title": "Show the closed date on the detail page",
+      "branch": "loop/SH-001",
+      "outcome": "committed",
+      "reason": "",
+      "cost_usd": 0.010504335,
+      "commit": "b68894a"
+    }
+  ]
+}
