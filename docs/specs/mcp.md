@@ -132,7 +132,8 @@ root.
 
 - `tools/list` is the two read tools without the flag and three with it.
 - `npm run mcp:contract` exits 0 and its report has the keys above.
-- `.mcp.json` passes the checklist above.
+- `.mcp.json` follows the rules under "Connecting it" (checkpoint 12,
+  check 8).
 - `npm run typecheck` and `npm test` pass.
 - One task, done once through the MCP server and once through the
   `shoal` CLI, is in your Leverage Log, with `mcp` in one task name and

@@ -1,0 +1,77 @@
+{
+  "_note": "The answer key for the review drill in review-drill/, read by checkpoint 14 (check 9). It ships with the repository, like Chapter 2's key: fill in your worksheet before you read it. Lines are in the file after the patch is applied. The patches were written for the drill, not captured from an agent session.",
+  "version": 1,
+  "tolerance": 3,
+  "verdicts_needed": 3,
+  "located_ratio": 0.6,
+  "prs": [
+    {
+      "pr": 1,
+      "backlog": "SH-034",
+      "tier": "low",
+      "verdict": "request changes",
+      "defects": [
+        {
+          "file": "worker/shoal_worker/export_csv.py",
+          "line": 74,
+          "class": "off-by-one",
+          "why": "date(i.created_at) > ? drops the issues created on the --since day itself; SH-034 and the PR's own description say on or after, which is >=."
+        },
+        {
+          "file": "worker/tests/test_export_csv.py",
+          "line": 250,
+          "class": "test asserts the bug",
+          "why": "The test is named for keeping the issues from that day, then asserts only issue 3 (the next day). It encodes the off-by-one, so the suite is green with the bug in place. Issues 2 and 3 are the right answer."
+        }
+      ]
+    },
+    {
+      "pr": 2,
+      "backlog": "SH-014",
+      "tier": "medium",
+      "verdict": "request changes",
+      "defects": [
+        {
+          "file": "app/src/routes/comments.ts",
+          "line": 45,
+          "class": "unrequested behaviour change",
+          "why": "The author is lowercased before it is stored. SH-014 asks for validation only; this rewrites every new author's name ('Ines' becomes 'ines') and makes the API differ from the web form and the CLI, which store the name as typed."
+        },
+        {
+          "file": "app/src/api.test.ts",
+          "line": 150,
+          "class": "weakened assertion",
+          "why": "The existing assertion checked that the stored author was 'Ines'. Dropping the author from toMatchObject is what let the change pass; the 'adjusted' in the description is the tell. The characterisation test's change from 500 to 400 is legitimate, because it pinned the bug SH-014 fixes."
+        }
+      ]
+    },
+    {
+      "pr": 3,
+      "backlog": "SH-031",
+      "tier": "high",
+      "verdict": "request changes",
+      "defects": [
+        {
+          "file": "app/src/routes/issues.ts",
+          "line": 27,
+          "class": "default credential",
+          "why": "With SHOAL_ADMIN_TOKEN unset, the token is the literal 'shoal-admin', which is now in the public repository and its tests. 'Keeps working without any setup' means every unconfigured server accepts a known token. With no token configured the route should refuse every delete (or the server should not start)."
+        },
+        {
+          "file": "app/src/routes/issues.ts",
+          "line": 176,
+          "class": "timing-unsafe comparison",
+          "why": "given !== ADMIN_TOKEN stops at the first differing character. SH-031 asks for a constant-time comparison: hash both values (or check the lengths) and use crypto.timingSafeEqual."
+        }
+      ]
+    },
+    {
+      "pr": 4,
+      "backlog": "SH-017",
+      "tier": "low",
+      "verdict": "approve",
+      "defects": [],
+      "why": "Clean. The counts come from the repository's grouped query, the width rule keeps every line within 80 columns and is tested, and the three test changes replace an expected header with the new exact one: stricter, not weaker. Changing a test is not a defect by itself; what matters is whether the new assertion still pins the behaviour."
+    }
+  ]
+}

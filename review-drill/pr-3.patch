@@ -1,0 +1,128 @@
+diff --git a/app/src/admin-token.test.ts b/app/src/admin-token.test.ts
+new file mode 100644
+index 0000000..cdac790
+--- /dev/null
++++ b/app/src/admin-token.test.ts
+@@ -0,0 +1,42 @@
++import { describe, expect, it } from 'vitest';
++import { addIssue, testApp } from './testing.ts';
++
++function remove(app: ReturnType<typeof testApp>['app'], id: number, token?: string) {
++  const headers: Record<string, string> = {};
++  if (token !== undefined) headers['x-shoal-admin-token'] = token;
++  return app.request(`/api/issues/${id}`, { method: 'DELETE', headers });
++}
++
++function count(db: ReturnType<typeof testApp>['db']): number {
++  const row = db.prepare('SELECT COUNT(*) AS n FROM issues').get();
++  return (row as { n: number }).n;
++}
++
++describe('DELETE /api/issues/:id needs the admin token (SH-031)', () => {
++  it('answers 401 without a token and deletes nothing', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db);
++    const res = await remove(app, id);
++    expect(res.status).toBe(401);
++    expect(await res.json()).toEqual({
++      error: { code: 'unauthorised', message: 'a valid admin token is required' },
++    });
++    expect(count(db)).toBe(1);
++  });
++
++  it('answers 401 for a wrong token, without echoing it', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db);
++    const res = await remove(app, id, 'guess');
++    expect(res.status).toBe(401);
++    expect(await res.text()).not.toContain('guess');
++    expect(count(db)).toBe(1);
++  });
++
++  it('deletes with the right token', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db);
++    expect((await remove(app, id, 'shoal-admin')).status).toBe(204);
++    expect(count(db)).toBe(0);
++  });
++});
+diff --git a/app/src/api.test.ts b/app/src/api.test.ts
+index d8b5603..ea88ddd 100644
+--- a/app/src/api.test.ts
++++ b/app/src/api.test.ts
+@@ -129,11 +129,16 @@ describe('PATCH, close, reopen and DELETE', () => {
+     const { app, db } = testApp();
+     const id = addIssue(db);
+     addComment(db, id);
+-    const res = await sendJson(app, 'DELETE', `/api/issues/${id}`);
++    const remove = () =>
++      app.request(`/api/issues/${id}`, {
++        method: 'DELETE',
++        headers: { 'x-shoal-admin-token': 'shoal-admin' },
++      });
++    const res = await remove();
+     expect(res.status).toBe(204);
+     const left = db.prepare('SELECT COUNT(*) AS n FROM comments').get();
+     expect((left as { n: number }).n).toBe(0);
+-    expect((await sendJson(app, 'DELETE', `/api/issues/${id}`)).status).toBe(404);
++    expect((await remove()).status).toBe(404);
+   });
+ });
+ 
+diff --git a/app/src/labels-api.test.ts b/app/src/labels-api.test.ts
+index 3517055..a72f289 100644
+--- a/app/src/labels-api.test.ts
++++ b/app/src/labels-api.test.ts
+@@ -161,7 +161,10 @@ describe('labels on issues', () => {
+     const t = testApp();
+     const id = addIssue(t.db);
+     await attach(t, id, 'docs');
+-    await call(t, 'DELETE', `/api/issues/${id}`);
++    await t.app.request(`/api/issues/${id}`, {
++      method: 'DELETE',
++      headers: { 'x-shoal-admin-token': 'shoal-admin' },
++    });
+     const left = t.db.prepare('SELECT COUNT(*) AS n FROM issue_labels').get();
+     expect(left).toEqual({ n: 0 });
+   });
+diff --git a/app/src/routes/issues.ts b/app/src/routes/issues.ts
+index bfb34c6..30f1ac4 100644
+--- a/app/src/routes/issues.ts
++++ b/app/src/routes/issues.ts
+@@ -23,6 +23,10 @@ import type { Issue, LabelledIssue } from '../types.ts';
+ import { validateIssuePatch, validateNewIssue } from '../validate.ts';
+ import { checkedAssignee } from './assignee.ts';
+ 
++// SH-031: the token the delete route asks for, from SHOAL_ADMIN_TOKEN.
++const ADMIN_TOKEN = process.env.SHOAL_ADMIN_TOKEN || 'shoal-admin';
++const TOKEN_HEADER = 'x-shoal-admin-token';
++
+ function parseId(raw: string): number {
+   if (!/^[1-9]\d*$/.test(raw)) throw new NotFoundError(`issue ${raw} not found`);
+   return Number(raw);
+@@ -168,6 +172,10 @@ export function issueRoutes(db: Database, now: () => Date): Hono {
+   });
+ 
+   routes.delete('/:id', (c) => {
++    const given = c.req.header(TOKEN_HEADER) ?? '';
++    if (given !== ADMIN_TOKEN) {
++      throw new HttpError(401, 'unauthorised', 'a valid admin token is required');
++    }
+     const issue = find(parseId(c.req.param('id')));
+     deleteIssue(db, issue.id);
+     return c.body(null, 204);
+diff --git a/docs/api/openapi.json b/docs/api/openapi.json
+index 3f28683..e31cbb2 100644
+--- a/docs/api/openapi.json
++++ b/docs/api/openapi.json
+@@ -252,8 +252,10 @@
+       },
+       "delete": {
+         "summary": "Delete an issue with its comments and label links",
++        "description": "Needs the admin token in the X-Shoal-Admin-Token header.",
+         "responses": {
+           "204": { "description": "Deleted" },
++          "401": { "$ref": "#/components/responses/CodedBadRequest" },
+           "404": { "$ref": "#/components/responses/NotFound" }
+         }
+       }

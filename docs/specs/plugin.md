@@ -61,12 +61,15 @@ writes nothing: it prints one `drift: <path>` line for each file that is
 missing, different or left over, and exits 1, or prints `plugin: no drift`
 and exits 0.
 
-## Installed means copied
+## Installed means copied, from a git marketplace
 
-Claude Code installs a plugin from a marketplace by copying the folder into
-its plugin cache, outside the project, and points `${CLAUDE_PLUGIN_ROOT}`
-at the copy. A hook that only works because of what sits next to
-`.claude/` in this clone will not work there. The checkpoint runs the
+A plugin installed from a GitHub, git or URL marketplace is copied into
+Claude Code's plugin cache, outside the project, and
+`${CLAUDE_PLUGIN_ROOT}` points at the copy. A plugin in a marketplace
+added from a local path, as in "Trying it" below, loads in place from its
+source folder; so does one loaded with `--plugin-dir`. A hook that only
+works because of what sits next to `.claude/` in this clone will not work
+from the copy. The checkpoint runs the
 Chapter 10 hook scenarios from the plugin's copies in a fresh clone that
 has no `node_modules` of its own; the project they act on has run `npm ci`.
 If a hook passes in `.claude/` and fails there, fix it in `.claude/`, keep
@@ -84,7 +87,8 @@ claude plugin install shoal-toolkit@shoal --scope local
 ```
 
 The clone's own `.claude/` still loads there, so with the plugin enabled
-each hook is registered twice. That is the price of a toolkit that is also
+each hook may be registered twice; step 7 of the exercise is where you
+check. That is the price of a toolkit that is also
 the project's own configuration.
 `claude plugin validate --strict plugins/shoal-toolkit` and the same on `.`
 check the plugin and the marketplace without a session or a model call.

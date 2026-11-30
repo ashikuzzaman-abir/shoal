@@ -10,9 +10,12 @@ It carries every skill in `.claude/skills/`, every subagent in
 Shoal: the hooks guard its migrations and run its tests, and the MCP
 entry starts `mcp/src/server.ts` in the project it is used in.
 
-Install it from a clone of the repository:
+Install it from a clone of the repository, for that clone only:
 
 ```bash
-claude plugin marketplace add ./
-claude plugin install shoal-toolkit@shoal
+claude plugin marketplace add ./ --scope local
+claude plugin install shoal-toolkit@shoal --scope local
 ```
+
+Without `--scope` an install is for your user, so its Stop hook would
+run `npm test` in every project on the machine.

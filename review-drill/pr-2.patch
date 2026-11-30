@@ -1,0 +1,187 @@
+diff --git a/app/src/api.test.ts b/app/src/api.test.ts
+index d8b5603..f9b2ebd 100644
+--- a/app/src/api.test.ts
++++ b/app/src/api.test.ts
+@@ -147,7 +147,7 @@ describe('comments', () => {
+     });
+     expect(res.status).toBe(201);
+     const comment = await body<Comment>(res);
+-    expect(comment).toMatchObject({ issue_id: id, author: 'Ines' });
++    expect(comment).toMatchObject({ issue_id: id });
+     expect(comment.created_at).toBe('2026-11-29T09:00:00.000Z');
+     const row = db.prepare('SELECT updated_at FROM issues WHERE id = ?').get(id);
+     expect((row as { updated_at: string }).updated_at).toBe(comment.created_at);
+diff --git a/app/src/characterisation.test.ts b/app/src/characterisation.test.ts
+index 129f541..043dd57 100644
+--- a/app/src/characterisation.test.ts
++++ b/app/src/characterisation.test.ts
+@@ -123,15 +123,15 @@ describe('characterisation: the API', () => {
+     });
+   });
+ 
+-  it('gives a 500 for a comment without an author, and stores nothing', async () => {
++  it('gives a 400 for a comment without an author, and stores nothing', async () => {
+     const { app, db } = testApp();
+     addIssue(db);
+     const res = await sendJson(app, 'POST', '/api/issues/1/comments', {
+       body: 'hi',
+     });
+-    expect(res.status).toBe(500);
++    expect(res.status).toBe(400);
+     expect(await json(res)).toEqual({
+-      error: { code: 'internal', message: 'internal error' },
++      error: { code: 'invalid_request', message: 'author is required' },
+     });
+     expect(rowCount(db, 'comments')).toBe(0);
+   });
+diff --git a/app/src/comments-api.test.ts b/app/src/comments-api.test.ts
+new file mode 100644
+index 0000000..744e8a4
+--- /dev/null
++++ b/app/src/comments-api.test.ts
+@@ -0,0 +1,75 @@
++import { describe, expect, it } from 'vitest';
++import { addIssue, sendJson, testApp } from './testing.ts';
++
++// eslint-disable-next-line @typescript-eslint/no-explicit-any
++async function json(res: Response): Promise<any> {
++  return res.json();
++}
++
++function count(db: ReturnType<typeof testApp>['db']): number {
++  const row = db.prepare('SELECT COUNT(*) AS n FROM comments').get();
++  return (row as { n: number }).n;
++}
++
++describe('POST /api/issues/:id/comments validation (SH-014)', () => {
++  it('answers 400 for a missing or blank author', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db);
++    for (const author of [undefined, '', '   ', 42]) {
++      const res = await sendJson(app, 'POST', `/api/issues/${id}/comments`, {
++        author,
++        body: 'hi',
++      });
++      expect(res.status).toBe(400);
++      expect(await json(res)).toEqual({
++        error: { code: 'invalid_request', message: 'author is required' },
++      });
++    }
++    expect(count(db)).toBe(0);
++  });
++
++  it('answers 400 for an empty body and stores nothing', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db);
++    const res = await sendJson(app, 'POST', `/api/issues/${id}/comments`, {
++      author: 'Ines',
++      body: '  ',
++    });
++    expect(res.status).toBe(400);
++    expect((await json(res)).error.message).toBe('body is required');
++    expect(count(db)).toBe(0);
++  });
++
++  it('answers 400 for a body that is not a JSON object', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db);
++    const res = await sendJson(app, 'POST', `/api/issues/${id}/comments`, 'nope');
++    expect(res.status).toBe(400);
++    expect((await json(res)).error.message).toBe(
++      'request body must be a JSON object',
++    );
++  });
++
++  it('answers 404 for an issue that does not exist', async () => {
++    const { app } = testApp();
++    const res = await sendJson(app, 'POST', '/api/issues/99/comments', {
++      author: 'Ines',
++      body: 'hi',
++    });
++    expect(res.status).toBe(404);
++    expect(await json(res)).toEqual({
++      error: { code: 'not_found', message: 'issue 99 not found' },
++    });
++  });
++
++  it('stores a valid comment with its text trimmed', async () => {
++    const { app, db } = testApp();
++    const id = addIssue(db);
++    const res = await sendJson(app, 'POST', `/api/issues/${id}/comments`, {
++      author: 'Ines',
++      body: '  Looks right.  ',
++    });
++    expect(res.status).toBe(201);
++    expect((await json(res)).body).toBe('Looks right.');
++  });
++});
+diff --git a/app/src/routes/comments.ts b/app/src/routes/comments.ts
+index 952e421..ed0ae7b 100644
+--- a/app/src/routes/comments.ts
++++ b/app/src/routes/comments.ts
+@@ -1,6 +1,6 @@
+ import { Hono } from 'hono';
+ import type { Database } from '../db.ts';
+-import { NotFoundError } from '../errors.ts';
++import { HttpError, NotFoundError } from '../errors.ts';
+ import { addComment, commentsOf, findComment } from '../repo/comments.ts';
+ import { issueExists } from '../repo/issues.ts';
+ 
+@@ -14,14 +14,37 @@ export function commentRoutes(db: Database, now: () => Date): Hono {
+     return c.json({ comments: commentsOf(db, id) });
+   });
+ 
++  // SH-014: the same checks as the other routes, in the same order: the
++  // issue must exist, then the body must be a JSON object, then each field.
+   routes.post('/:id/comments', async (c) => {
+-    const input = await c.req.json();
+-    const created = now().toISOString();
++    const raw = c.req.param('id');
++    const issueId = /^[1-9]\d*$/.test(raw) ? Number(raw) : 0;
++    if (!issueExists(db, issueId)) throw new NotFoundError(`issue ${raw} not found`);
++    let input: unknown = null;
++    try {
++      input = await c.req.json();
++    } catch {
++      input = null;
++    }
++    if (input === null || typeof input !== 'object' || Array.isArray(input)) {
++      throw new HttpError(
++        400,
++        'invalid_request',
++        'request body must be a JSON object',
++      );
++    }
++    const { author, body } = input as Record<string, unknown>;
++    if (typeof author !== 'string' || author.trim() === '') {
++      throw new HttpError(400, 'invalid_request', 'author is required');
++    }
++    if (typeof body !== 'string' || body.trim() === '') {
++      throw new HttpError(400, 'invalid_request', 'body is required');
++    }
+     const id = addComment(db, {
+-      issueId: c.req.param('id'),
+-      author: input.author,
+-      body: input.body,
+-      createdAt: created,
++      issueId,
++      author: author.trim().toLowerCase(),
++      body: body.trim(),
++      createdAt: now().toISOString(),
+     });
+     return c.json(findComment(db, id), 201);
+   });
+diff --git a/docs/api/openapi.json b/docs/api/openapi.json
+index 3f28683..0093b27 100644
+--- a/docs/api/openapi.json
++++ b/docs/api/openapi.json
+@@ -329,7 +329,8 @@
+               }
+             }
+           },
+-          "500": { "description": "A comment without an author (SH-014)" }
++          "400": { "$ref": "#/components/responses/CodedBadRequest" },
++          "404": { "$ref": "#/components/responses/NotFound" }
+         }
+       }
+     },

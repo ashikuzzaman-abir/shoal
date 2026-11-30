@@ -1,0 +1,181 @@
+diff --git a/app/src/characterisation.test.ts b/app/src/characterisation.test.ts
+index 129f541..2b4e275 100644
+--- a/app/src/characterisation.test.ts
++++ b/app/src/characterisation.test.ts
+@@ -227,7 +227,8 @@ describe('characterisation: the CLI, with no server running', () => {
+     await shoal(db, ['label', 'add', '1', 'docs']);
+     const table = await shoal(db, ['list']);
+     expect(table.out).toBe(
+-      'ID  STATUS       DUE         TITLE\n 1  open         2026-12-10  Table row\n',
++      'ID  STATUS       DUE         COMMENTS  TITLE\n' +
++        ' 1  open         2026-12-10         0  Table row\n',
+     );
+     const data = JSON.parse((await shoal(db, ['list', '--json'])).out);
+     expect(data.count).toBe(1);
+diff --git a/app/src/cli-comments.test.ts b/app/src/cli-comments.test.ts
+new file mode 100644
+index 0000000..abaa267
+--- /dev/null
++++ b/app/src/cli-comments.test.ts
+@@ -0,0 +1,53 @@
++import { describe, expect, it } from 'vitest';
++import { run } from './cli/main.ts';
++import type { Database } from './db.ts';
++import { addComment, addIssue, memoryDb, NOW } from './testing.ts';
++
++async function shoal(argv: string[], db: Database): Promise<string> {
++  let out = '';
++  const code = await run(argv, {
++    stdout: (s) => void (out += s),
++    stderr: () => undefined,
++    env: {},
++    now: () => NOW,
++    db,
++  });
++  expect(code).toBe(0);
++  return out;
++}
++
++describe('the COMMENTS column in shoal list (SH-017)', () => {
++  it('shows the number of comments on each issue, 0 for none', async () => {
++    const db = memoryDb();
++    const busy = addIssue(db, {
++      title: 'Busy',
++      updated_at: '2026-11-20T08:00:00.000Z',
++    });
++    addIssue(db, { title: 'Quiet', updated_at: '2026-11-10T08:00:00.000Z' });
++    addComment(db, busy);
++    addComment(db, busy);
++    const lines = (await shoal(['list'], db)).trimEnd().split('\n');
++    expect(lines).toEqual([
++      'ID  STATUS       DUE         COMMENTS  TITLE',
++      ' 1  open         -                  2  Busy',
++      ' 2  open         -                  0  Quiet',
++    ]);
++  });
++
++  it('keeps every line within 80 columns by shortening the title', async () => {
++    const db = memoryDb();
++    addIssue(db, { title: 'A very long title '.repeat(8), due_date: '2026-12-10' });
++    const lines = (await shoal(['list'], db)).trimEnd().split('\n');
++    for (const line of lines) expect(line.length).toBeLessThanOrEqual(80);
++    expect(lines[1]?.endsWith('...')).toBe(true);
++  });
++
++  it('shows the column in search results too', async () => {
++    const db = memoryDb();
++    const id = addIssue(db, { title: 'Searchable thing' });
++    addComment(db, id);
++    const out = await shoal(['search', 'searchable'], db);
++    expect(out.split('\n')[0]).toBe('ID  STATUS       DUE         COMMENTS  TITLE');
++    expect(out).toContain('         1  Searchable thing');
++  });
++});
+diff --git a/app/src/cli.test.ts b/app/src/cli.test.ts
+index 4c0c9f5..b017171 100644
+--- a/app/src/cli.test.ts
++++ b/app/src/cli.test.ts
+@@ -32,7 +32,7 @@ describe('shoal list', () => {
+     addIssue(db, { title: 'Done thing', status: 'closed' });
+     const res = await shoal(['list'], db);
+     expect(res.code).toBe(0);
+-    expect(res.out).toContain('ID  STATUS       DUE         TITLE');
++    expect(res.out).toContain('ID  STATUS       DUE         COMMENTS  TITLE');
+     expect(res.out).toContain('First thing');
+     expect(res.out).not.toContain('Done thing');
+   });
+diff --git a/app/src/cli/commands.ts b/app/src/cli/commands.ts
+index d088dfe..0ed8adc 100644
+--- a/app/src/cli/commands.ts
++++ b/app/src/cli/commands.ts
+@@ -8,7 +8,7 @@ import { LabelError, MAX_LABELS, normaliseLabel } from '../labels.ts';
+ import { AssigneeError, normaliseAssignee } from '../assignee.ts';
+ import { DEFAULT_PRIORITY, PriorityError, parsePriority } from '../priority.ts';
+ import type { Priority } from '../priority.ts';
+-import { addComment, commentsOf } from '../repo/comments.ts';
++import { addComment, commentCounts, commentsOf } from '../repo/comments.ts';
+ import {
+   deleteIssue,
+   findIssue as findById,
+@@ -139,7 +139,12 @@ function printIssues(ctx: Ctx, issues: Issue[]): void {
+     const items = issues.map((i) => ({ ...i, labels: names.get(i.id) ?? [] }));
+     return json(ctx, { issues: items, count: items.length });
+   }
+-  out(ctx, issues.length === 0 ? 'No issues match.' : formatList(issues));
++  if (issues.length === 0) return out(ctx, 'No issues match.');
++  const counts = commentCounts(
++    ctx.db,
++    issues.map((i) => i.id),
++  );
++  out(ctx, formatList(issues, counts));
+ }
+ 
+ export function list(ctx: Ctx): void {
+diff --git a/app/src/cli/format.ts b/app/src/cli/format.ts
+index ce25d34..ec29f33 100644
+--- a/app/src/cli/format.ts
++++ b/app/src/cli/format.ts
+@@ -9,23 +9,43 @@ function clip(text: string, width: number): string {
+   return flat.slice(0, Math.max(0, width - 3)) + '...';
+ }
+ 
+-export function formatList(issues: Issue[]): string {
++// The table `shoal list` and `shoal search` print. `counts` holds the
++// number of comments per issue id; an id that is missing has none. Every
++// line fits in WIDTH columns: the title is the column that gives way.
++export function formatList(
++  issues: Issue[],
++  counts: ReadonlyMap<number, number>,
++): string {
+   const idWidth = Math.max(2, ...issues.map((i) => String(i.id).length));
+   const statusWidth = 11;
+   const dueWidth = 10;
+-  const used = idWidth + statusWidth + dueWidth + 6;
++  const commentsWidth = 'COMMENTS'.length;
++  const used = idWidth + statusWidth + dueWidth + commentsWidth + 8;
+   const titleWidth = WIDTH - used;
+-  const line = (id: string, status: string, due: string, title: string) =>
++  const line = (
++    id: string,
++    status: string,
++    due: string,
++    comments: string,
++    title: string,
++  ) =>
+     [
+       id.padStart(idWidth),
+       status.padEnd(statusWidth),
+       due.padEnd(dueWidth),
++      comments.padStart(commentsWidth),
+       title,
+     ].join('  ');
+   const rows = issues.map((i) =>
+-    line(String(i.id), i.status, i.due_date ?? '-', clip(i.title, titleWidth)),
++    line(
++      String(i.id),
++      i.status,
++      i.due_date ?? '-',
++      String(counts.get(i.id) ?? 0),
++      clip(i.title, titleWidth),
++    ),
+   );
+-  return [line('ID', 'STATUS', 'DUE', 'TITLE'), ...rows].join('\n');
++  return [line('ID', 'STATUS', 'DUE', 'COMMENTS', 'TITLE'), ...rows].join('\n');
+ }
+ 
+ export function formatIssue(
+diff --git a/app/src/priority-cli.test.ts b/app/src/priority-cli.test.ts
+index b258369..b660b12 100644
+--- a/app/src/priority-cli.test.ts
++++ b/app/src/priority-cli.test.ts
+@@ -77,7 +77,9 @@ describe('shoal list and show with priorities', () => {
+     addIssue(db, { title: 'Urgent one', priority: 'urgent' });
+     addIssue(db, { title: 'Normal one' });
+     const res = await shoal(['list', '--priority', 'urgent'], db);
+-    expect(res.out.split('\n')[0]).toBe('ID  STATUS       DUE         TITLE');
++    expect(res.out.split('\n')[0]).toBe(
++      'ID  STATUS       DUE         COMMENTS  TITLE',
++    );
+     expect(res.out).toContain('Urgent one');
+     expect(res.out).not.toContain('Normal one');
+     const json = await shoal(['list', '--json'], db);
