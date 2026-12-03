@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 18, not measurements. One run for the TypeScript tools and one for the Python client.",
+  "entries": [
+    { "task": "sample: agent tools in TypeScript", "mode": "assisted", "tier": "high" },
+    { "task": "sample: agent tools Python client", "mode": "assisted", "tier": "high" }
+  ]
+}

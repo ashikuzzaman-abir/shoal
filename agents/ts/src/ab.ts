@@ -1,6 +1,4 @@
 // The description A/B (docs/specs/agent-tools.md, "The description A/B").
-// Provided: the types, the case loader and the command line. You write
-// firstToolUse, abReport and formatReport.
 // Two wordings of the find_duplicates description; eight cases; one turn
 // each. The default replays the sixteen recordings in fixtures/recorded/ch18
 // (made with the reference wording) and prints, per wording, how often the
@@ -14,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { repoRoot, resolveModel } from './config.ts';
 import { readRecording, recordTo } from './replay.ts';
 import { schemaContext } from './tools/context.ts';
+import { bareName } from './tools/define.ts';
 import type { ToolDef } from './tools/define.ts';
 import { toolDefs } from './tools/defs.ts';
 import type { WireMessage } from './types.ts';
@@ -51,33 +50,71 @@ export function loadCases(root: string): Case[] {
 export const recordingPath = (root: string, id: string, w: Wording) =>
   join(root, RECORDED_DIR, `ab-${id}-${w}.jsonl`);
 
-const NOT_BUILT = 'not built yet: see docs/specs/agent-tools.md, ';
-
-// The first tool the model asked for in a run, under its bare name (the
-// mcp__shoal__ prefix removed), with its input; null when it asked for none.
+// The first tool the model asked for, under its bare name, or null.
 export function firstToolUse(
-  _messages: readonly WireMessage[],
+  messages: readonly WireMessage[],
 ): { name: string; input: Record<string, unknown> } | null {
-  throw new Error(`${NOT_BUILT}"The description A/B"`);
+  for (const m of messages) {
+    if (m.type !== 'assistant') continue;
+    for (const block of m.message.content) {
+      if (block.type === 'tool_use') {
+        return { name: bareName(block.name), input: block.input };
+      }
+    }
+  }
+  return null;
 }
 
-// For each wording and case: take the first tool call of that run, count it
-// as right when it is the case's tool and as valid when its input passes the
-// schema of that tool in defsFor(wording); add the runs' costs. `verdict`
-// is always null.
 export function abReport(
-  _cases: readonly Case[],
-  _defsFor: (w: Wording) => ToolDef[],
-  _messagesFor: (c: Case, w: Wording) => WireMessage[],
-  _source = 'recordings',
+  cases: readonly Case[],
+  defsFor: (w: Wording) => ToolDef[],
+  messagesFor: (c: Case, w: Wording) => WireMessage[],
+  source = 'recordings',
 ): Report {
-  throw new Error(`${NOT_BUILT}"The description A/B"`);
+  const rates = WORDINGS.map((wording): Rate => {
+    const defs = defsFor(wording);
+    const rate: Rate = {
+      wording,
+      description_chars:
+        defs.find((d) => d.name === 'find_duplicates')?.description.length ?? 0,
+      n: cases.length,
+      right_tool: 0,
+      valid_args: 0,
+      cost_usd: null,
+    };
+    for (const c of cases) {
+      const messages = messagesFor(c, wording);
+      const call = firstToolUse(messages);
+      if (call?.name === c.expect.tool) rate.right_tool += 1;
+      const def = defs.find((d) => d.name === call?.name);
+      if (def?.inputSchema.safeParse(call?.input).success) rate.valid_args += 1;
+      const result = messages.at(-1);
+      if (result?.type === 'result' && typeof result.total_cost_usd === 'number') {
+        rate.cost_usd = (rate.cost_usd ?? 0) + result.total_cost_usd;
+      }
+    }
+    return rate;
+  });
+  return { source, rates, verdict: null };
 }
 
-// The report as text: a line per wording with both counts and n, then a
-// "no verdict" line (docs/specs/agent-tools.md, "The description A/B").
-export function formatReport(_report: Report): string {
-  throw new Error(`${NOT_BUILT}"The description A/B"`);
+export function formatReport(report: Report): string {
+  const lines = [`shoal agent:ab (${report.source})`];
+  for (const r of report.rates) {
+    lines.push(
+      `description ${r.wording} (${r.description_chars} characters): ` +
+        `right tool first ${r.right_tool} of ${r.n}, ` +
+        `valid arguments ${r.valid_args} of ${r.n} (n = ${r.n})`,
+    );
+  }
+  const n = report.rates[0]?.n ?? 0;
+  lines.push(
+    `no verdict: with n = ${n} per description, a gap of one or two cases ` +
+      'can come from chance alone.',
+    'To judge your own wording run it again with --live, add cases, and ' +
+      'repeat the runs before you decide.',
+  );
+  return `${lines.join('\n')}\n`;
 }
 
 interface Args {

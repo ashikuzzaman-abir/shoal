@@ -4,6 +4,30 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 18 (ch18-start, ch18-end), 2026-12-04
+
+- Tools for the triage agent (`docs/specs/agent-tools.md`), in TypeScript:
+  `find_duplicates` (the Chapter 7 search plus word overlap, deterministic),
+  `suggest_labels` (the vocabulary in `config/triage-labels.json` with how
+  often each label is used) and `apply_labels` (the write tool: vocabulary
+  only, at most three labels, idempotent, a dry run unless `dry_run` is
+  false). Plain handlers with zod schemas in `agents/ts/src/tools/`;
+  `live.ts` registers them with the SDK as an in-process server and the
+  scripted model runs them with no model.
+- Errors that teach: an unknown id, a label outside the vocabulary or a bad
+  argument is a result with `isError` set, naming what was wrong and the tool
+  to call next. `canUseTool` is a plain function in `guards.ts`, deny by
+  default: writes only when the run allows them and for the issue under triage.
+- `npm run agent:ab` replays sixteen recorded one-turn runs (eight cases, two
+  wordings of the `find_duplicates` description) and prints both rates with n
+  and no verdict; `-- --live --record DIR` runs them again.
+- `agents/py/shoal_agents/mcp_client.py`: a Python client for the Chapter 12
+  server on the official `mcp` package (extra `mcp`, 2.3.0, Python 3.10 or
+  newer); a tool error comes back as a value. `npm run mcp:client:py -- tools`.
+- Checkpoint 18 (`--ts`, `--py`); recordings in `fixtures/recorded/ch18/`
+  (sixteen real runs). `recordTo` keeps only the identifying fields of the
+  SDK's init message.
+
 ## Chapter 17 (ch17-start, ch17-end), 2026-12-04
 
 - `shoal-explain`, the first agent (`docs/specs/explain.md`): takes an

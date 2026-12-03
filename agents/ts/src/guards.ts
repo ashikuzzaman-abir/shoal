@@ -2,6 +2,7 @@
 // where. The scripted model passes every call through it; Chapter 19 hands
 // it to the SDK as canUseTool. No SDK import.
 import { isAbsolute, relative, resolve } from 'node:path';
+import { bareName } from './tools/define.ts';
 import { READ_TOOLS } from './types.ts';
 
 export type GuardResult =
@@ -51,12 +52,34 @@ export interface GuardContext {
   issueId: number;
 }
 
+const READ_TRIAGE = ['find_duplicates', 'suggest_labels'];
+const WRITE_TRIAGE = 'apply_labels';
+
 export function canUseTool(
-  _name: string,
-  _input: Record<string, unknown>,
-  _ctx: GuardContext,
+  name: string,
+  input: Record<string, unknown>,
+  ctx: GuardContext,
 ): GuardResult {
-  throw new Error('not built yet: see docs/specs/agent-tools.md, "The guard"');
+  const tool = bareName(name);
+  if (READ_TRIAGE.includes(tool)) return { behavior: 'allow', updatedInput: input };
+  if (tool !== WRITE_TRIAGE) {
+    return { behavior: 'deny', message: `${name} is not one of this agent's tools` };
+  }
+  if (!ctx.allowWrites) {
+    return {
+      behavior: 'deny',
+      message: 'writes are off in this run; report the labels you would add instead',
+    };
+  }
+  if (input.issue_id !== ctx.issueId) {
+    return {
+      behavior: 'deny',
+      message:
+        `this run may label issue ${ctx.issueId} only, not ` +
+        `${JSON.stringify(input.issue_id)}`,
+    };
+  }
+  return { behavior: 'allow', updatedInput: input };
 }
 
 // The same rule in the shape the SDK's canUseTool option takes.

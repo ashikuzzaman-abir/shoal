@@ -17,14 +17,13 @@ data/shoal.db) and --writes to switch the server's write tool on.
 A tool that fails comes back as a ToolResult with ok False, never as an
 exception, so an agent loop can read the message and go on. Only a server
 that cannot start or dies raises McpClientError.
-
-Provided: the types, the constants and the command line. You write
-_params, Session, open_session, list_tools and call_tool.
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
+import shutil
 import sys
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -36,12 +35,8 @@ INSTALL_HINT = (
 )
 
 try:
-    # Used by the code you write below.
-    from mcp import ClientSession, MCPError, StdioServerParameters  # noqa: F401
-    from mcp.client.stdio import (  # noqa: F401
-        get_default_environment,
-        stdio_client,
-    )
+    from mcp import ClientSession, MCPError, StdioServerParameters
+    from mcp.client.stdio import get_default_environment, stdio_client
 except ImportError as err:  # pragma: no cover - depends on the machine
     raise ImportError(INSTALL_HINT) from err
 
@@ -74,14 +69,18 @@ class ToolResult:
             return None
 
 
-NOT_BUILT = 'not built yet: see docs/specs/agent-tools.md, "The Python client"'
-
-
 def _params(root: Path, db: str | None, writes: bool) -> StdioServerParameters:
-    """How to start the server: `node --import tsx mcp/src/server.ts` in
-    `root`, with SHOAL_QUIET=1, SHOAL_MCP_ALLOW_WRITES set to 1 or 0 and
-    SHOAL_DB set when `db` is given. McpClientError when node is not found."""
-    raise NotImplementedError(NOT_BUILT)
+    node = shutil.which("node")
+    if node is None:
+        raise McpClientError("node was not found on PATH; Shoal's server needs it")
+    env = get_default_environment()
+    env["SHOAL_QUIET"] = "1"
+    env["SHOAL_MCP_ALLOW_WRITES"] = "1" if writes else "0"
+    if db is not None:
+        env["SHOAL_DB"] = str(db)
+    return StdioServerParameters(
+        command=node, args=["--import", "tsx", SERVER], cwd=root, env=env
+    )
 
 
 class Session:
@@ -91,27 +90,55 @@ class Session:
         self._session = session
 
     async def list_tools(self) -> list[ToolInfo]:
-        raise NotImplementedError(NOT_BUILT)
+        listed = await self._session.list_tools()
+        return [
+            ToolInfo(
+                name=t.name,
+                description=t.description or "",
+                read_only=bool(t.annotations and t.annotations.read_only_hint),
+            )
+            for t in listed.tools
+        ]
 
     async def call_tool(self, name: str, args: dict | None = None) -> ToolResult:
-        """A failure the server reports comes back as ToolResult(ok=False)."""
-        raise NotImplementedError(NOT_BUILT)
+        try:
+            result = await self._session.call_tool(name, args or {})
+        except MCPError as err:
+            return ToolResult(ok=False, text=str(err))
+        blocks = getattr(result, "content", None) or []
+        text = "\n".join(getattr(b, "text", "") or "" for b in blocks)
+        return ToolResult(ok=not getattr(result, "is_error", False), text=text)
 
 
 @asynccontextmanager
 async def open_session(root=None, db=None, writes=False):
     """Start the server, initialise the session, and stop the server after."""
-    raise NotImplementedError(NOT_BUILT)
-    yield  # pragma: no cover
+    params = _params(Path(root) if root else ROOT, db, writes)
+    try:
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                yield Session(session)
+    except OSError as err:
+        raise McpClientError(f"could not start the server: {err}") from err
 
 
 def list_tools(root=None, db=None, writes=False) -> list[ToolInfo]:
-    raise NotImplementedError(NOT_BUILT)
+    async def run():
+        async with open_session(root, db, writes) as s:
+            return await s.list_tools()
+
+    return asyncio.run(run())
 
 
 def call_tool(name, args=None, *, root=None, db=None, writes=False) -> ToolResult:
     """One call on a fresh server. For several calls use open_session."""
-    raise NotImplementedError(NOT_BUILT)
+
+    async def run():
+        async with open_session(root, db, writes) as s:
+            return await s.call_tool(name, args)
+
+    return asyncio.run(run())
 
 
 USAGE = (
