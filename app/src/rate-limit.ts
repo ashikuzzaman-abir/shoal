@@ -80,7 +80,7 @@ export class SlidingWindow {
   #sweep(nowMs: number): void {
     for (const [client, times] of [...this.#seen]) {
       const latest = times[times.length - 1] as number;
-      if (nowMs - latest > this.#limit.windowMs) this.#seen.delete(client);
+      if (nowMs - latest >= this.#limit.windowMs) this.#seen.delete(client);
     }
   }
 }

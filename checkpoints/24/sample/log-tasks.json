@@ -1,0 +1,183 @@
+{
+  "_note": "Test data for npm run verify:end 24, not measurements. Fifteen entries, all annotated, with one hand and one assisted replication run. build_report makes verify:end write the report from this log to a temporary file.",
+  "build_report": true,
+  "entries": [
+    {
+      "task": "sample: hand task 1",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 12,
+      "perceived": 0.9,
+      "review_min": 1,
+      "activity": "bugfix",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: hand task 2",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 14,
+      "perceived": 1.2,
+      "review_min": 2,
+      "activity": "feature",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: hand task 3",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 16,
+      "perceived": 0.9,
+      "review_min": 3,
+      "activity": "refactor",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: hand task 4",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 18,
+      "perceived": 1.2,
+      "review_min": 1,
+      "activity": "bugfix",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: hand task 5",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 20,
+      "perceived": 0.9,
+      "review_min": 2,
+      "activity": "config",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: hand task 6",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 22,
+      "perceived": 1.2,
+      "review_min": 3,
+      "activity": "feature",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: hand task 7",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 24,
+      "perceived": 0.9,
+      "review_min": 1,
+      "activity": "review",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: hand task 8",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 26,
+      "perceived": 1.2,
+      "review_min": 2,
+      "activity": "bugfix",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: hand task 9",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 28,
+      "perceived": 0.9,
+      "review_min": 3,
+      "activity": "refactor",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: replication fix (hand)",
+      "mode": "hand",
+      "tier": "low",
+      "estimate": 15,
+      "elapsed": 18,
+      "perceived": 1.5,
+      "review_min": 1,
+      "activity": "bugfix",
+      "outcome": "merged"
+    },
+    {
+      "task": "sample: replication fix (agent)",
+      "mode": "assisted",
+      "tier": "low",
+      "estimate": 15,
+      "elapsed": 9,
+      "perceived": 2,
+      "review_min": 3,
+      "activity": "bugfix",
+      "outcome": "merged",
+      "cost_usd": 0.0421,
+      "tokens_in": "182k",
+      "tokens_out": "2.4k"
+    },
+    {
+      "task": "sample: assisted feature one",
+      "mode": "assisted",
+      "tier": "low",
+      "estimate": 40,
+      "elapsed": 25,
+      "perceived": 1.5,
+      "review_min": 4,
+      "activity": "feature",
+      "outcome": "merged",
+      "cost_usd": 0.1832,
+      "tokens_in": "640k",
+      "tokens_out": "6.1k"
+    },
+    {
+      "task": "sample: assisted refactor one",
+      "mode": "assisted",
+      "tier": "medium",
+      "estimate": 30,
+      "elapsed": 38,
+      "perceived": 1.1,
+      "review_min": 6,
+      "activity": "refactor",
+      "outcome": "abandoned",
+      "cost_usd": 0.221
+    },
+    {
+      "task": "sample: delegated agent build",
+      "mode": "delegated",
+      "tier": "medium",
+      "estimate": 60,
+      "elapsed": 22,
+      "perceived": 3,
+      "review_min": 9,
+      "explain": false,
+      "activity": "agent-build",
+      "outcome": "merged",
+      "cost_usd": 0.6104,
+      "tokens_in": "2.1m",
+      "tokens_out": "18k"
+    },
+    {
+      "task": "sample: delegated config change",
+      "mode": "delegated",
+      "tier": "low",
+      "estimate": 20,
+      "elapsed": 6,
+      "perceived": 2,
+      "review_min": 2,
+      "activity": "config",
+      "outcome": "merged",
+      "cost_usd": 0.0517
+    }
+  ]
+}

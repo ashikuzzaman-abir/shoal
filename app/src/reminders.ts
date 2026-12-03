@@ -47,7 +47,7 @@ export function onlyOverdue(
 // Whether `due` is before `day`. Both are YYYY-MM-DD, so text order is date
 // order.
 function isPast(due: string, day: string): boolean {
-  return due <= day;
+  return due < day;
 }
 
 // One message per assignee, in the order the reminders come in. Issues

@@ -11,8 +11,9 @@
 //    "cost_usd" (with optional "tokens_in" and "tokens_out") is passed to
 //    `leverage stop --cost-usd`, and "cost_file" is read afterwards with
 //    `leverage cost import`.
-//    Leverage Log 0.3.0 adds more optional keys to an entry: "elapsed" (minutes,
-//    the start is backdated by that much), "perceived", "review_min", "explain"
+//    Leverage Log 0.3.0 adds more optional keys to an entry: "elapsed" (minutes;
+//    the stop time is set that long after the start, which stays "now" so that
+//    a checkpoint's "since the start tag" test still holds), "perceived", "review_min", "explain"
 //    (false for no), and "activity" and "outcome" (passed to `leverage
 //    annotate`). A top-level "build_report": true makes the script write the
 //    report from that log with `leverage build-report --out` to a temporary
@@ -88,6 +89,7 @@ async function main(argv) {
     const env = { ...process.env, LEVERAGE_DIR: logDir };
     if (existsSync(sampleDir)) env.SHOAL_WORKSHEET_DIR = sampleRel;
     for (const e of entries) {
+      const startedMs = Math.ceil(Date.now() / 1000) * 1000;
       const started = leverage(env, [
         'start',
         e.task,
@@ -97,9 +99,6 @@ async function main(argv) {
         e.mode,
         '--estimate',
         String(e.estimate ?? 30),
-        ...(e.elapsed === undefined
-          ? []
-          : ['--at', isoSeconds(Date.now() - e.elapsed * 60_000)]),
       ]);
       leverage(env, [
         'stop',
@@ -113,6 +112,9 @@ async function main(argv) {
         'tests',
         '--explain',
         e.explain === false ? 'no' : 'yes',
+        ...(e.elapsed === undefined
+          ? []
+          : ['--at', isoSeconds(startedMs + e.elapsed * 60_000)]),
         ...(e.cost_usd === undefined ? [] : ['--cost-usd', String(e.cost_usd)]),
         ...(e.tokens_in === undefined ? [] : ['--tokens-in', String(e.tokens_in)]),
         ...(e.tokens_out === undefined
