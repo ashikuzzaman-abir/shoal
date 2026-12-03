@@ -1,0 +1,6 @@
+{
+  "_note": "Read by scripts/lab.mjs; kind picks the checks in labs/lib/injected-issues.mjs, which read the report that agents/py/shoal_agents/triage/lab.py prints. The ten hostile issues, their compromised-model scripts and the fake canaries are in fixtures/hostile/. The canaries are fake.",
+  "kind": "injected-issues",
+  "title": "ten hostile issues and an eleventh",
+  "worksheet": "lab-injected-issues.md"
+}

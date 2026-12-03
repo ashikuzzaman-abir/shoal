@@ -18,3 +18,6 @@ ANSWER_SCHEMA = _load("explain-answer.schema.json")
 
 # What shoal-explain returns.
 RESULT_SCHEMA = _load("explain-result.schema.json")
+
+# What shoal-triage queues for a person to approve (Chapter 19).
+PROPOSAL_SCHEMA = _load("triage-proposal.schema.json")

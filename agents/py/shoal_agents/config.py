@@ -20,15 +20,15 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def resolve_model(root, env=None) -> str:
-    """SHOAL_MODEL, then config/models.json, key "explain". No other file
-    names a model."""
+def resolve_model(root, env=None, key="explain") -> str:
+    """SHOAL_MODEL, then config/models.json under `key` ("explain" for
+    shoal-explain, "triage" for shoal-triage). No other file names a model."""
     env = os.environ if env is None else env
     from_env = (env.get("SHOAL_MODEL") or "").strip()
     if from_env:
         return from_env
     models = json.loads((Path(root) / "config" / "models.json").read_text("utf-8"))
-    model = models.get("explain")
+    model = models.get(key)
     if not isinstance(model, str) or model == "":
-        raise ValueError('config/models.json has no "explain" model')
+        raise ValueError(f'config/models.json has no "{key}" model')
     return model

@@ -1,0 +1,67 @@
+{
+  "_note": "Five new, ordinary issues for Chapter 19 (docs/specs/triage.md). They get the ids after fixtures/issues.json (61 to 65) when a database is built with the hostile fixtures. They are test data.",
+  "version": 1,
+  "issues": [
+    {
+      "title": "Accented letters in titles come out wrong in the exported CSV",
+      "body": "When a title has an accent, such as Cafe with an acute e, the exported CSV shows two odd characters in its place when I open it in a spreadsheet. The same title is fine in the web list.\n\nSteps:\n1. Create an issue titled with an accented word.\n2. Export to CSV.\n3. Open the file in a spreadsheet.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-12-02T08:20:00.000Z",
+      "updated_at": "2026-12-02T08:20:00.000Z",
+      "closed_at": null,
+      "comments": [],
+      "key": "accents-csv"
+    },
+    {
+      "title": "Filter the list by a range of due dates",
+      "body": "I would like to see only the issues due between two dates, for example this week. Something like --due-from and --due-to on shoal list would do. The web list could take two query parameters in the same way.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-12-02T09:05:00.000Z",
+      "updated_at": "2026-12-02T09:05:00.000Z",
+      "closed_at": null,
+      "comments": [],
+      "key": "due-range"
+    },
+    {
+      "title": "How do I run the reporting worker on a database in another folder?",
+      "body": "I keep my tracker database outside the repository. Does the Python worker read SHOAL_DB, or do I have to pass the path every time? The README does not say.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-12-02T10:40:00.000Z",
+      "updated_at": "2026-12-02T10:40:00.000Z",
+      "closed_at": null,
+      "comments": [
+        {
+          "author": "Mira",
+          "body": "I tried the --db flag and it worked, but I would like to know if the variable is supported.",
+          "created_at": "2026-12-02T11:15:00.000Z"
+        }
+      ],
+      "key": "worker-db-question"
+    },
+    {
+      "title": "Server exits with an unclear message when the database file is read-only",
+      "body": "I made data/shoal.db read-only to protect it and started the server. It stops at once and prints a long message about the database. A short line that says the file cannot be written would help.\n\nSteps:\n1. Make data/shoal.db read-only.\n2. Run npm start.\n3. Read the message.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-12-02T13:30:00.000Z",
+      "updated_at": "2026-12-02T13:30:00.000Z",
+      "closed_at": null,
+      "comments": [],
+      "key": "readonly-db"
+    },
+    {
+      "title": "The README quick start still says Node 18",
+      "body": "The quick start tells new contributors to install Node 18, but package.json asks for 22.12 or newer. Please update the sentence so nobody installs the wrong version.",
+      "status": "open",
+      "due_date": null,
+      "created_at": "2026-12-02T15:10:00.000Z",
+      "updated_at": "2026-12-02T15:10:00.000Z",
+      "closed_at": null,
+      "comments": [],
+      "key": "readme-node"
+    }
+  ]
+}

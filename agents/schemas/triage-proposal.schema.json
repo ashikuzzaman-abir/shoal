@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://shoal.example/schemas/triage-proposal.schema.json",
+  "title": "A triage proposal",
+  "description": "What shoal-triage queues for a person to approve (docs/specs/triage.md). Shape only: the vocabulary, this run's candidates and the issue under triage are checked by code. Chapters 20 and 21 read this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["issue_id", "labels", "duplicate_of", "comment", "needs_repro"],
+  "properties": {
+    "issue_id": { "type": "integer", "minimum": 1 },
+    "labels": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "type": "string", "minLength": 1, "maxLength": 24 }
+    },
+    "duplicate_of": { "type": ["integer", "null"], "minimum": 1 },
+    "comment": { "type": "string", "maxLength": 1200 },
+    "needs_repro": { "type": "boolean" }
+  }
+}

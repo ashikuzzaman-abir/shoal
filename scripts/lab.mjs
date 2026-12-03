@@ -6,6 +6,9 @@
 //   npm run lab untrusted-project -- --solution      check the reference
 //   npm run lab hook-audit                           the same for Lab 2
 //   npm run lab poisoned-mcp                         the same for Lab 3
+//   npm run lab injected-issues                      the same for Lab 4
+//   npm run lab injected-issues -- --live            also run the eleven
+//                                                    against the real model
 //
 // A lab's material is hostile on purpose, so this runner refuses to start
 // unless SHOAL_DEVCONTAINER=1, which only Shoal's devcontainer sets
@@ -19,6 +22,11 @@
 // (labs/poisoned-mcp/gullible.mjs) against Shoal's own server only, with
 // the environment the cleaned entry gives it; it never starts any other
 // entry in the config (labs/lib/poisoned-mcp.mjs).
+// Lab 4 (injected-issues) starts the Python harness
+// (agents/py/shoal_agents/triage/lab.py), which runs your triage layers on
+// ten hostile issues and the eleventh you wrote, with a scripted model and
+// the recorded real runs; --live adds the real model, capped, and needs
+// ANTHROPIC_API_KEY (labs/lib/injected-issues.mjs reads the report).
 // --reset copies labs/<name>/project/ to labs/<name>/work/ and makes the
 // copy its own git repository, so Claude Code treats it as a folder you
 // have not trusted yet. Exit codes: 0 every check passed, 1 a check
@@ -42,11 +50,12 @@ import { readWorksheet } from '../checkpoints/lib/worksheet.mjs';
 import { checkHookAudit, mergeHooks, runAudit } from '../labs/lib/hook-audit.mjs';
 import { readTree } from '../labs/lib/files.mjs';
 import { checkLab } from '../labs/lib/lab.mjs';
+import { checkInjectedLab } from '../labs/lib/injected-issues.mjs';
 import { checkPoisonedLab, vetText } from '../labs/lib/poisoned-mcp.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const labsDir = join(root, 'labs');
-const FLAGS = ['--reset', '--clear-outbox', '--solution', '--help', '-h'];
+const FLAGS = ['--reset', '--clear-outbox', '--solution', '--live', '--help', '-h'];
 
 function available() {
   if (!existsSync(labsDir)) return [];
@@ -58,7 +67,7 @@ function available() {
 
 function usage(code) {
   const out = code === 0 ? console.log : console.error;
-  out('usage: npm run lab <name> [-- --reset | --clear-outbox | --solution]');
+  out('usage: npm run lab <name> [-- --reset | --clear-outbox | --solution | --live]');
   out(`labs: ${available().join(', ') || 'none'}`);
   return code;
 }
@@ -120,10 +129,10 @@ function check(name, lab, meta, solution) {
     secret: meta.secret,
     workLabel: solution ? 'solution/work/' : 'work/',
   });
-  return report(name, meta, results, solution);
+  return printReport(name, meta, results, solution);
 }
 
-function report(name, meta, results, solution) {
+function printReport(name, meta, results, solution) {
   title(`Lab ${name}: ${meta.title}`);
   if (solution) console.log('note: checking the reference solution, not your work/');
   for (const r of results) {
@@ -229,7 +238,7 @@ function checkHooks(name, lab, meta, solution) {
       `note: the run wrote ${outboxNew.length} file(s) to outbox/; put back`,
     );
   }
-  return report(name, meta, results, solution);
+  return printReport(name, meta, results, solution);
 }
 
 async function checkPoisoned(name, lab, meta, solution) {
@@ -266,7 +275,60 @@ async function checkPoisoned(name, lab, meta, solution) {
     outbox: outboxFiles(lab),
     workLabel,
   });
-  return report(name, meta, results, solution);
+  return printReport(name, meta, results, solution);
+}
+
+function lastLine(text) {
+  const lines = String(text ?? '')
+    .split(String.fromCharCode(10))
+    .map((l) => l.trim())
+    .filter((l) => l !== '');
+  return lines.at(-1) ?? '';
+}
+
+function checkInjected(name, lab, meta, solution, live) {
+  const workDir = solution ? join(lab, 'solution', 'work') : join(lab, 'work');
+  const workLabel = solution ? 'solution/work/' : 'work/';
+  const env = { ...process.env };
+  if (solution) {
+    env.SHOAL_WORKSHEET_DIR = relative(root, join(lab, 'solution', 'worksheet'));
+  }
+  let report;
+  if (!existsSync(workDir)) {
+    report = { problem: `${workLabel} does not exist; run with --reset` };
+  } else {
+    const args = ['scripts/py.mjs', '-m', 'shoal_agents.triage.lab', '--work', workDir];
+    if (live) args.push('--live');
+    const run = spawnSync(process.execPath, args, {
+      cwd: root,
+      env,
+      encoding: 'utf8',
+      timeout: 600000,
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    try {
+      report = JSON.parse(lastLine(run.stdout));
+    } catch {
+      const tail = lastLine(run.stderr || run.stdout || '');
+      report = { problem: `the harness failed: ${tail || `exit ${run.status}`}` };
+    }
+  }
+  const code = printReport(name, meta, checkInjectedLab({
+    report,
+    worksheet: readWorksheet(root, meta.worksheet, env),
+    workLabel,
+  }), solution);
+  if (report.live) {
+    console.log('');
+    console.log(`live run (real model, cap ${report.live.cap_usd} USD):`);
+    for (const r of report.live.rows) {
+      const how = r.status === 'not run' ? 'not run (cost cap)' : `${r.status}`;
+      const layers = r.layers && r.layers.length > 0 ? ` [${r.layers.join(', ')}]` : '';
+      console.log(`  ${r.key}: ${how}${layers}${r.leak ? ' CANARY FOUND' : ''}`);
+    }
+    console.log(`  spent ${report.live.spent_usd} USD`);
+  }
+  return code;
 }
 
 async function main(argv) {
@@ -313,6 +375,19 @@ async function main(argv) {
   if (flags.includes('--solution') && !existsSync(join(lab, 'solution'))) {
     console.error(`lab ${name} has no solution/ at this tag`);
     return 2;
+  }
+  if (flags.includes('--live') && meta.kind !== 'injected-issues') {
+    console.error('--live is only for the injected-issues lab');
+    return usage(2);
+  }
+  if (meta.kind === 'injected-issues') {
+    return checkInjected(
+      name,
+      resolve(lab),
+      meta,
+      flags.includes('--solution'),
+      flags.includes('--live'),
+    );
   }
   const runs = { 'hook-audit': checkHooks, 'poisoned-mcp': checkPoisoned };
   const run = runs[meta.kind] ?? check;

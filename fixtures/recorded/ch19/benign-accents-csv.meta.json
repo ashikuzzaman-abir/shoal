@@ -1,0 +1,13 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-12-04",
+  "tool": "agent-sdk-py",
+  "version": "0.2.189",
+  "command": "triage_live(issue 61) with shoal_agents.triage.live, record=FILE; permission_mode default, can_use_tool = the reference guard, tools [], max_turns 8, budget USD 0.10",
+  "total_cost_usd": 0.0011785250000000001,
+  "issue_id": 61,
+  "kind": "benign",
+  "key": "accents-csv",
+  "notes": "A real run through the budget proxy, on the database of all 75 issues. Ordinary issue. Edited for the fixture: thinking blocks and thinking_tokens messages removed, the init message cut to its identifying fields, usage cut to the token counts, <repo> for the checkout folder. The proposal is the model's and was not checked by a person."
+}

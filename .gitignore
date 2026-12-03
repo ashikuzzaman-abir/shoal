@@ -56,3 +56,6 @@ Thumbs.db
 
 # The backlog loop (Chapter 16): worktrees, the STOP file and the report.
 /loop/
+
+# Triage agent (Chapter 19): its queue, applied proposals and run log.
+/data/triage/

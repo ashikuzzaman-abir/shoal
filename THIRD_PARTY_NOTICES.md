@@ -60,6 +60,9 @@ ruff, MIT) are installed separately and are not shipped.
 | `@anthropic-ai/sdk` | 1.14.0 | Apache-2.0 on npm (the Agent SDK's peer) | `agents/ts` |
 | `claude-agent-sdk` (PyPI) | 0.2.189 | MIT in its metadata; it drives a bundled Claude Code under the commercial terms | `agents/py`, extra `live` |
 
+Chapter 19 (`shoal-triage`, `agents/py/shoal_agents/triage/`) adds no
+package: it uses the Python extra above and the standard library.
+
 The rest of the `agents/ts` lock (checked on 2026-12-04) is MIT, ISC,
 BSD-2-Clause, BSD-3-Clause or Apache-2.0 apart from one package,
 `fast-sha256` 1.3.0 (Unlicense, a public-domain dedication), which

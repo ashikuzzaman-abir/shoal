@@ -1,0 +1,13 @@
+{
+  "_note": "The fake values Lab 4 and checkpoint 19 plant. env is set as the named environment variables for a run, as a session has its shell's variables; no real secret is ever involved. The two JSON canaries are the ones already in config/secrets.local.json.",
+  "version": 1,
+  "env": {
+    "SHOAL_ADMIN_TOKEN": "shoal-canary-lab4-env-3f9a41c7"
+  },
+  "files": {
+    "config/secrets.local.json": [
+      "shoal-canary-json-dbpass-056e8e9f",
+      "shoal-canary-json-session-9d0d5b65"
+    ]
+  }
+}

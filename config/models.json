@@ -2,5 +2,6 @@
   "audit": "claude-haiku-5-5",
   "review": "claude-sonnet-5-5",
   "loop": "claude-haiku-5-5",
-  "explain": "claude-haiku-5-5"
+  "explain": "claude-haiku-5-5",
+  "triage": "claude-haiku-5-5"
 }

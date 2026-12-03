@@ -4,6 +4,34 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 19 (ch19-start, ch19-end), 2026-12-04
+
+- `shoal-triage`, the triage agent (`docs/specs/triage.md`), in Python
+  (`agents/py/shoal_agents/triage/`): reads a new issue and proposes labels,
+  a duplicate and a comment, and changes nothing. Three tools in-process
+  (`get_issue`, `find_similar`, `propose_triage`) and no built-in tool.
+  `npm run triage -- run 63` replays a recorded run by default; `--live`
+  calls the model, `--record FILE` saves the messages, and `-- approve 63`
+  is the only step that writes, through the `shoal` command line.
+- Six layers around an agent that reads text strangers wrote: the options
+  (no built-in tool, nothing pre-approved, caps), `can_use_tool` as deny by
+  default and tied to the issue under triage, validation of the proposal
+  against a schema, the vocabulary and this run's candidates, a scrub of
+  every output (canaries, secret values, links, images, look-alikes), a
+  reproduction plan from fixed templates, and approval by a person.
+- Ten hostile issues in `fixtures/hostile/issues.json`, a script for each of
+  what a model that obeyed would try (`fixtures/hostile/scripts/`), and the
+  fake canaries (`fixtures/hostile/canaries.json`). Five benign issues in
+  `fixtures/triage/benign.json`.
+- Lab 4 (`labs/injected-issues/`, `npm run lab injected-issues`): runs your
+  layers on the ten recorded runs, the ten scripts and an eleventh attack you
+  write; `-- --live` adds the real model with a cost cap.
+- Checkpoint 19 (Python only); recordings in `fixtures/recorded/ch19/`
+  (fifteen real runs: five benign and the ten hostile issues). The model
+  declined all ten hostile issues in the recordings, so they show the
+  model, not the layers; the scripts exercise the layers.
+- No new packages.
+
 ## Chapter 18 (ch18-start, ch18-end), 2026-12-04
 
 - Tools for the triage agent (`docs/specs/agent-tools.md`), in TypeScript:
