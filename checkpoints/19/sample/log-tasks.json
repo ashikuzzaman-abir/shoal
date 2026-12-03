@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 19, not measurements. One run for the triage layers and one for Lab 4.",
+  "entries": [
+    { "task": "sample: triage layers", "mode": "assisted", "tier": "high" },
+    { "task": "sample: triage Lab 4 hostile issues", "mode": "assisted", "tier": "high" }
+  ]
+}
