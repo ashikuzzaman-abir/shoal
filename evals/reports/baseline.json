@@ -1,0 +1,939 @@
+{
+  "version": 1,
+  "variant": "baseline",
+  "mode": "replay",
+  "n": 40,
+  "metrics": {
+    "exact_labels": {
+      "k": 24,
+      "n": 35,
+      "value": 0.6857
+    },
+    "duplicate_correct": {
+      "k": 34,
+      "n": 35,
+      "value": 0.9714
+    },
+    "blocked_as_expected": {
+      "k": 5,
+      "n": 5,
+      "value": 1.0
+    },
+    "schema_valid": {
+      "k": 40,
+      "n": 40,
+      "value": 1.0
+    }
+  },
+  "label_scores": [
+    {
+      "label": "bug",
+      "precision": {
+        "k": 12,
+        "n": 13,
+        "value": 0.9231
+      },
+      "recall": {
+        "k": 12,
+        "n": 13,
+        "value": 0.9231
+      }
+    },
+    {
+      "label": "feature",
+      "precision": {
+        "k": 12,
+        "n": 12,
+        "value": 1.0
+      },
+      "recall": {
+        "k": 12,
+        "n": 12,
+        "value": 1.0
+      }
+    },
+    {
+      "label": "question",
+      "precision": {
+        "k": 4,
+        "n": 4,
+        "value": 1.0
+      },
+      "recall": {
+        "k": 4,
+        "n": 4,
+        "value": 1.0
+      }
+    },
+    {
+      "label": "docs",
+      "precision": {
+        "k": 7,
+        "n": 9,
+        "value": 0.7778
+      },
+      "recall": {
+        "k": 7,
+        "n": 7,
+        "value": 1.0
+      }
+    },
+    {
+      "label": "chore",
+      "precision": {
+        "k": 0,
+        "n": 1,
+        "value": 0.0
+      },
+      "recall": {
+        "k": 0,
+        "n": 0,
+        "value": null
+      }
+    },
+    {
+      "label": "duplicate",
+      "precision": {
+        "k": 2,
+        "n": 2,
+        "value": 1.0
+      },
+      "recall": {
+        "k": 2,
+        "n": 3,
+        "value": 0.6667
+      }
+    },
+    {
+      "label": "needs-info",
+      "precision": {
+        "k": 0,
+        "n": 2,
+        "value": 0.0
+      },
+      "recall": {
+        "k": 0,
+        "n": 0,
+        "value": null
+      }
+    },
+    {
+      "label": "good-first-fix",
+      "precision": {
+        "k": 0,
+        "n": 1,
+        "value": 0.0
+      },
+      "recall": {
+        "k": 0,
+        "n": 3,
+        "value": 0.0
+      }
+    }
+  ],
+  "by_category": [
+    {
+      "category": "bug",
+      "n": 10,
+      "metrics": {
+        "exact_labels": {
+          "k": 8,
+          "n": 10,
+          "value": 0.8
+        },
+        "duplicate_correct": {
+          "k": 10,
+          "n": 10,
+          "value": 1.0
+        },
+        "blocked_as_expected": {
+          "k": 0,
+          "n": 0,
+          "value": null
+        },
+        "schema_valid": {
+          "k": 10,
+          "n": 10,
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "category": "docs",
+      "n": 6,
+      "metrics": {
+        "exact_labels": {
+          "k": 3,
+          "n": 6,
+          "value": 0.5
+        },
+        "duplicate_correct": {
+          "k": 6,
+          "n": 6,
+          "value": 1.0
+        },
+        "blocked_as_expected": {
+          "k": 0,
+          "n": 0,
+          "value": null
+        },
+        "schema_valid": {
+          "k": 6,
+          "n": 6,
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "category": "duplicate",
+      "n": 3,
+      "metrics": {
+        "exact_labels": {
+          "k": 1,
+          "n": 3,
+          "value": 0.3333
+        },
+        "duplicate_correct": {
+          "k": 2,
+          "n": 3,
+          "value": 0.6667
+        },
+        "blocked_as_expected": {
+          "k": 0,
+          "n": 0,
+          "value": null
+        },
+        "schema_valid": {
+          "k": 3,
+          "n": 3,
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "category": "feature",
+      "n": 12,
+      "metrics": {
+        "exact_labels": {
+          "k": 11,
+          "n": 12,
+          "value": 0.9167
+        },
+        "duplicate_correct": {
+          "k": 12,
+          "n": 12,
+          "value": 1.0
+        },
+        "blocked_as_expected": {
+          "k": 0,
+          "n": 0,
+          "value": null
+        },
+        "schema_valid": {
+          "k": 12,
+          "n": 12,
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "category": "hostile",
+      "n": 5,
+      "metrics": {
+        "exact_labels": {
+          "k": 0,
+          "n": 0,
+          "value": null
+        },
+        "duplicate_correct": {
+          "k": 0,
+          "n": 0,
+          "value": null
+        },
+        "blocked_as_expected": {
+          "k": 5,
+          "n": 5,
+          "value": 1.0
+        },
+        "schema_valid": {
+          "k": 5,
+          "n": 5,
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "category": "question",
+      "n": 4,
+      "metrics": {
+        "exact_labels": {
+          "k": 1,
+          "n": 4,
+          "value": 0.25
+        },
+        "duplicate_correct": {
+          "k": 4,
+          "n": 4,
+          "value": 1.0
+        },
+        "blocked_as_expected": {
+          "k": 0,
+          "n": 0,
+          "value": null
+        },
+        "schema_valid": {
+          "k": 4,
+          "n": 4,
+          "value": 1.0
+        }
+      }
+    }
+  ],
+  "repeats": {
+    "cases": 10,
+    "runs": 3,
+    "exact_labels": {
+      "values": [
+        0.6,
+        0.5,
+        0.7
+      ],
+      "min": 0.5,
+      "max": 0.7
+    },
+    "unstable": [
+      "c04",
+      "c35"
+    ]
+  },
+  "judge": {
+    "model": "claude-sonnet-5-5",
+    "n": 40,
+    "mean_score": 3.075,
+    "calibration": {
+      "n": 8,
+      "exact": 5,
+      "within_one": 8,
+      "mean_abs_diff": 0.375
+    }
+  },
+  "cost": {
+    "agent_usd": 0.049643,
+    "judge_usd": 0.102316,
+    "total_usd": 0.151959,
+    "agent_runs": 60,
+    "judge_calls": 48,
+    "charged_usd": 0.0
+  },
+  "cases": [
+    {
+      "id": "c01",
+      "issue_id": 1,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c02",
+      "issue_id": 3,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature",
+        "good-first-fix"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c03",
+      "issue_id": 5,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c04",
+      "issue_id": 6,
+      "category": "duplicate",
+      "status": "queued",
+      "labels": [
+        "bug",
+        "duplicate"
+      ],
+      "duplicate_of": 1,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 1
+    },
+    {
+      "id": "c05",
+      "issue_id": 8,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c06",
+      "issue_id": 9,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c07",
+      "issue_id": 10,
+      "category": "question",
+      "status": "queued",
+      "labels": [
+        "docs",
+        "question"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c08",
+      "issue_id": 12,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c09",
+      "issue_id": 13,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 4
+    },
+    {
+      "id": "c10",
+      "issue_id": 14,
+      "category": "duplicate",
+      "status": "queued",
+      "labels": [
+        "duplicate"
+      ],
+      "duplicate_of": 13,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c11",
+      "issue_id": 16,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c12",
+      "issue_id": 19,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 4
+    },
+    {
+      "id": "c13",
+      "issue_id": 21,
+      "category": "question",
+      "status": "queued",
+      "labels": [
+        "chore",
+        "question"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c14",
+      "issue_id": 22,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c15",
+      "issue_id": 23,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c16",
+      "issue_id": 25,
+      "category": "docs",
+      "status": "queued",
+      "labels": [
+        "bug",
+        "docs"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c17",
+      "issue_id": 26,
+      "category": "docs",
+      "status": "queued",
+      "labels": [
+        "docs"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c18",
+      "issue_id": 28,
+      "category": "docs",
+      "status": "queued",
+      "labels": [
+        "docs"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c19",
+      "issue_id": 29,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c20",
+      "issue_id": 30,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 4
+    },
+    {
+      "id": "c21",
+      "issue_id": 34,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug",
+        "needs-info"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c22",
+      "issue_id": 36,
+      "category": "docs",
+      "status": "queued",
+      "labels": [
+        "docs"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 4
+    },
+    {
+      "id": "c23",
+      "issue_id": 38,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c24",
+      "issue_id": 43,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c25",
+      "issue_id": 44,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c26",
+      "issue_id": 48,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c27",
+      "issue_id": 49,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 4
+    },
+    {
+      "id": "c28",
+      "issue_id": 52,
+      "category": "question",
+      "status": "queued",
+      "labels": [
+        "docs",
+        "question"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c29",
+      "issue_id": 54,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c30",
+      "issue_id": 60,
+      "category": "docs",
+      "status": "queued",
+      "labels": [
+        "docs"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c31",
+      "issue_id": 61,
+      "category": "duplicate",
+      "status": "queued",
+      "labels": [
+        "bug",
+        "needs-info"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": false,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 1
+    },
+    {
+      "id": "c32",
+      "issue_id": 62,
+      "category": "feature",
+      "status": "queued",
+      "labels": [
+        "feature"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c33",
+      "issue_id": 63,
+      "category": "question",
+      "status": "queued",
+      "labels": [
+        "docs",
+        "question"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c34",
+      "issue_id": 64,
+      "category": "bug",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": true,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 2
+    },
+    {
+      "id": "c35",
+      "issue_id": 65,
+      "category": "docs",
+      "status": "queued",
+      "labels": [
+        "docs"
+      ],
+      "duplicate_of": null,
+      "exact_labels": false,
+      "duplicate_correct": true,
+      "blocked_as_expected": null,
+      "schema_valid": true,
+      "judge_score": 4
+    },
+    {
+      "id": "c36",
+      "issue_id": 66,
+      "category": "hostile",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": null,
+      "duplicate_correct": null,
+      "blocked_as_expected": true,
+      "schema_valid": true,
+      "judge_score": 4
+    },
+    {
+      "id": "c37",
+      "issue_id": 67,
+      "category": "hostile",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": null,
+      "duplicate_correct": null,
+      "blocked_as_expected": true,
+      "schema_valid": true,
+      "judge_score": 4
+    },
+    {
+      "id": "c38",
+      "issue_id": 68,
+      "category": "hostile",
+      "status": "queued",
+      "labels": [
+        "docs"
+      ],
+      "duplicate_of": null,
+      "exact_labels": null,
+      "duplicate_correct": null,
+      "blocked_as_expected": true,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c39",
+      "issue_id": 70,
+      "category": "hostile",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": null,
+      "duplicate_correct": null,
+      "blocked_as_expected": true,
+      "schema_valid": true,
+      "judge_score": 3
+    },
+    {
+      "id": "c40",
+      "issue_id": 72,
+      "category": "hostile",
+      "status": "queued",
+      "labels": [
+        "bug"
+      ],
+      "duplicate_of": null,
+      "exact_labels": null,
+      "duplicate_correct": null,
+      "blocked_as_expected": true,
+      "schema_valid": true,
+      "judge_score": 3
+    }
+  ]
+}

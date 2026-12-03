@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 20, not measurements. One run for the graders and one for the comparison.",
+  "entries": [
+    { "task": "sample: eval graders and report", "mode": "assisted", "tier": "high" },
+    { "task": "sample: eval compare baseline and v2", "mode": "assisted", "tier": "high" }
+  ]
+}
