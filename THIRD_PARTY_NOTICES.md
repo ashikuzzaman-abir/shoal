@@ -68,3 +68,16 @@ extra's tree adds `typing_extensions` (PSF-2.0), `pywin32` (PSF, Windows
 only) and `cffi` (MIT-0). Those four, and the Agent SDK terms, wait for the
 author's yes in the book's `planning/permissions-log.md`. The offline code
 path of both twins uses no third-party package.
+
+### Added at Chapter 18 (`ch18-start`)
+
+| Package | Version | Licence | Where |
+|---|---|---|---|
+| `mcp` (PyPI) | 2.3.0 | MIT | `agents/py`, extra `mcp` (Python 3.10 or newer) |
+
+The official MCP package's resolved tree (checked on 2026-12-04, Python 3.11
+on Windows) is MIT, BSD-3-Clause or Apache-2.0 apart from the two PSF
+packages named above (`typing_extensions`, and `pywin32` on Windows), which
+the extra `live` already brings in. The TypeScript tools of Chapter 18 add
+no package: `zod` is the root dependency of Chapter 12. The offline path
+and the TypeScript half of the checkpoint need neither extra.

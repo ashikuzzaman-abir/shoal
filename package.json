@@ -27,6 +27,8 @@
     "loop": "node scripts/backlog-loop.mjs",
     "agent:explain": "node --import tsx agents/ts/src/main.ts",
     "agent:explain:py": "node scripts/py.mjs -m shoal_agents",
+    "agent:ab": "node --import tsx agents/ts/src/ab.ts",
+    "mcp:client:py": "node scripts/py.mjs -m shoal_agents.mcp_client",
     "smoke": "playwright test",
     "checkpoint": "node checkpoints/run.mjs",
     "worker": "node scripts/py.mjs -m shoal_worker",

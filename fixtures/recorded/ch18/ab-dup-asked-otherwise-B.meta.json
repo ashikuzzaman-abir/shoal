@@ -1,0 +1,12 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-12-04",
+  "tool": "agent-sdk-ts",
+  "version": "0.3.332",
+  "command": "npm run agent:ab -- --live --record <folder>, with the budget proxy as ANTHROPIC_BASE_URL and an installed claude 2.1.335 as SHOAL_CLAUDE_BIN",
+  "total_cost_usd": 0.000118765,
+  "case": "dup-asked-otherwise",
+  "description": "B",
+  "notes": "A real one-turn run of the reference wording of the three tools (TypeScript, Agent SDK 0.3.332, in-process tool server, no built-in tools, turn cap 1) on Windows 11, through the local budget proxy. The run stops at the first tool call, which is refused (dontAsk), so no tool ran. Edited for the fixture: thinking blocks removed, the init message keeps only its identifying fields (the machine's skill and command lists are gone), fields the consumer never reads (timestamps, request ids, tool_use_result) are dropped, and the checkout folder is <repo>. find_duplicates used wording B (written for a model).."
+}

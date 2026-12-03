@@ -39,3 +39,30 @@ export function readOnlyGuard(root: string): Guard {
     return { behavior: 'allow', updatedInput: input };
   };
 }
+
+// The guard of the triage tools (docs/specs/agent-tools.md, "The guard").
+// Deny by default: only the tools below are ever allowed, whatever the model
+// asks for. The two read tools are always allowed. The write tool is allowed
+// only when this run has writes switched on and the call is about the one
+// issue under triage.
+export interface GuardContext {
+  allowWrites: boolean;
+  // The issue the run was started for.
+  issueId: number;
+}
+
+export function canUseTool(
+  _name: string,
+  _input: Record<string, unknown>,
+  _ctx: GuardContext,
+): GuardResult {
+  throw new Error('not built yet: see docs/specs/agent-tools.md, "The guard"');
+}
+
+// The same rule in the shape the SDK's canUseTool option takes.
+export function asCanUseTool(ctx: GuardContext) {
+  return async (
+    name: string,
+    input: Record<string, unknown>,
+  ): Promise<GuardResult> => canUseTool(name, input, ctx);
+}

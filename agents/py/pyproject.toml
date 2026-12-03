@@ -13,8 +13,8 @@ dependencies = []
 [project.optional-dependencies]
 # Needed only for `--live`. The Agent SDK needs Python 3.10 or newer.
 live = ["claude-agent-sdk==0.2.189"]
-# Filled in at Chapter 18 (the MCP client).
-mcp = []
+# The MCP client of Chapter 18 (mcp_client.py). Needs Python 3.10 or newer.
+mcp = ["mcp==2.3.0"]
 
 [tool.setuptools]
 packages = ["shoal_agents"]

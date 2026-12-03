@@ -5,7 +5,13 @@ import unittest
 from pathlib import Path
 
 from shoal_agents.config import repo_root
-from shoal_agents.replay import read_recording, record_to, replay, sanitise
+from shoal_agents.replay import (
+    read_recording,
+    record_to,
+    replay,
+    sanitise,
+    trim_init,
+)
 
 RECORDED = repo_root() / "fixtures" / "recorded" / "ch17"
 
@@ -54,6 +60,14 @@ class ReplayTests(unittest.TestCase):
             self.assertEqual(
                 len(out.read_text().strip().split("\n")), len(messages)
             )
+
+    def test_keeps_only_the_identifying_fields_of_an_init_message(self):
+        init = {"type": "system", "subtype": "init", "model": "m", "plugins": [1]}
+        self.assertEqual(
+            trim_init(init), {"type": "system", "subtype": "init", "model": "m"}
+        )
+        other = {"type": "system", "subtype": "status"}
+        self.assertIs(trim_init(other), other)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,14 @@
+{
+  "_note": "The label vocabulary of the triage tools (docs/specs/agent-tools.md). Names follow app/src/labels.ts. A tool may add a label only if it is listed here.",
+  "version": 1,
+  "labels": [
+    { "name": "bug", "meaning": "Something that exists is broken or gives a wrong result." },
+    { "name": "feature", "meaning": "A new capability, or a change in behaviour, that someone asks for." },
+    { "name": "question", "meaning": "The reporter wants an explanation, not a change." },
+    { "name": "docs", "meaning": "The README, a spec or a help text is wrong or missing." },
+    { "name": "chore", "meaning": "Upkeep that no user sees: dependencies, build, tidying." },
+    { "name": "duplicate", "meaning": "The same report as an earlier issue." },
+    { "name": "needs-info", "meaning": "Nobody can act on it until the reporter says more." },
+    { "name": "good-first-fix", "meaning": "Small, well described and safe for a newcomer." }
+  ]
+}

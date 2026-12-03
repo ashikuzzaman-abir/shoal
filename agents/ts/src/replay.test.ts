@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { recordTo, readRecording, replay, sanitise } from './replay.ts';
+import { recordTo, readRecording, replay, sanitise, trimInit } from './replay.ts';
 import type { WireMessage } from './types.ts';
 
 const good = new URL('../../../fixtures/recorded/ch17/', import.meta.url);
@@ -60,5 +60,24 @@ describe('replay', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('keeps only the identifying fields of an init message', () => {
+    const init = {
+      type: 'system' as const,
+      subtype: 'init',
+      session_id: 's',
+      model: 'm',
+      slash_commands: ['one', 'two'],
+      plugins: [{ path: 'C:/somewhere' }],
+    };
+    expect(trimInit(init)).toEqual({
+      type: 'system',
+      subtype: 'init',
+      session_id: 's',
+      model: 'm',
+    });
+    const other = { type: 'system' as const, subtype: 'status', session_id: 's' };
+    expect(trimInit(other)).toBe(other);
   });
 });

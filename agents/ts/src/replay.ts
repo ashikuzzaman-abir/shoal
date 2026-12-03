@@ -30,6 +30,26 @@ export function sanitise(line: string, root: string): string {
   return line.split(escaped).join('<repo>').split(forward).join('<repo>');
 }
 
+// The SDK's init message lists the machine's skills, commands and plugins.
+// A recording keeps only the fields that identify the run.
+const INIT_KEYS = [
+  'type',
+  'subtype',
+  'cwd',
+  'session_id',
+  'tools',
+  'model',
+  'permissionMode',
+  'claude_code_version',
+  'uuid',
+];
+
+export function trimInit(message: WireMessage): WireMessage {
+  if (message.type !== 'system' || message.subtype !== 'init') return message;
+  const kept = INIT_KEYS.filter((k) => k in message).map((k) => [k, message[k]]);
+  return Object.fromEntries(kept) as WireMessage;
+}
+
 // Passes a stream through and writes each message to `file` (--record).
 export async function* recordTo(
   stream: AsyncIterable<WireMessage>,

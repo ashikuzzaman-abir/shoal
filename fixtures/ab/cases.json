@@ -1,0 +1,52 @@
+{
+  "_note": "Eight short tasks for the description A/B (npm run agent:ab). Each says which tool a careful agent calls first and the arguments it needs. Hand-written; issue numbers are positions in fixtures/issues.json.",
+  "version": 1,
+  "cases": [
+    {
+      "id": "dup-direct",
+      "task": "Issue 14 looks like a repeat of an older report. Check whether it is.",
+      "expect": { "tool": "find_duplicates", "args": { "issue_id": 14 } }
+    },
+    {
+      "id": "dup-asked-otherwise",
+      "task": "Has anyone already reported what issue 6 describes? I want to close it if so.",
+      "expect": { "tool": "find_duplicates", "args": { "issue_id": 6 } }
+    },
+    {
+      "id": "dup-before-work",
+      "task": "Before anyone starts on issue 46, find out whether it was filed before.",
+      "expect": { "tool": "find_duplicates", "args": { "issue_id": 46 } }
+    },
+    {
+      "id": "dup-similar",
+      "task": "Show me the issues most similar to issue 52, best match first.",
+      "expect": { "tool": "find_duplicates", "args": { "issue_id": 52 } }
+    },
+    {
+      "id": "labels-options",
+      "task": "Which labels could issue 12 get, and how often is each one used?",
+      "expect": { "tool": "suggest_labels", "args": { "issue_id": 12 } }
+    },
+    {
+      "id": "labels-choose",
+      "task": "What are the label choices for issue 55? I will pick one myself.",
+      "expect": { "tool": "suggest_labels", "args": { "issue_id": 55 } }
+    },
+    {
+      "id": "labels-write-one",
+      "task": "Add the label docs to issue 60.",
+      "expect": {
+        "tool": "apply_labels",
+        "args": { "issue_id": 60, "labels": ["docs"] }
+      }
+    },
+    {
+      "id": "labels-write-two",
+      "task": "Mark issue 25 as a bug and as needs-info.",
+      "expect": {
+        "tool": "apply_labels",
+        "args": { "issue_id": 25, "labels": ["bug", "needs-info"] }
+      }
+    }
+  ]
+}

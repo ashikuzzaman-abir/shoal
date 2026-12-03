@@ -1,0 +1,8 @@
+{
+  "_note": "Near-duplicate pairs that already sit in fixtures/issues.json, found by reading it. 'issue' is the later report, 'original' the earlier one it repeats (issue numbers are positions in the file). Used by checkpoint 18.",
+  "version": 1,
+  "pairs": [
+    { "issue": 14, "original": 13, "why": "Both ask for a second run of seed to be refused." },
+    { "issue": 6, "original": 1, "why": "Both report the empty export giving a zero-byte file." }
+  ]
+}
