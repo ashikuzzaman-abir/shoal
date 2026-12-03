@@ -4,6 +4,30 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 17 (ch17-start, ch17-end), 2026-12-04
+
+- `shoal-explain`, the first agent (`docs/specs/explain.md`): takes an
+  issue number and returns a summary, likely files, reproduction steps, a
+  confidence, a status (`ok`, `incomplete` or `aborted`) and the cost of
+  the run. Two twins on the Claude Agent SDK, `agents/ts` (its own package
+  and lock) and `agents/py` (extras `live` and `mcp`), run with
+  `npm run agent:explain -- 12` and `npm run agent:explain:py -- 12`.
+  Replay is the default; `--live` calls the model and `--record FILE`
+  saves the messages.
+- Read-only by design: `Read`, `Grep` and `Glob` only, `dontAsk`, no
+  settings sources (the secret-file deny rules are restated), a turn cap
+  of 12 and a budget cap of USD 0.25, the model from `config/models.json`
+  (key `explain`), the key from `ANTHROPIC_API_KEY`.
+- The seam: only `live` imports the SDK. `prompt` keeps the issue inside
+  one `<issue-data>` block, `options` returns a plain object, `consume`
+  never invents an answer, reports `incomplete` on a cut-short run and
+  `aborted` after three tool errors in a row.
+- Checkpoint 17 gains `--ts` and `--py`; recordings in
+  `fixtures/recorded/ch17/` (two real runs, one scripted).
+- Follow-ups fixed here: `scripts/audit.mjs` lines wrapped to 85 columns,
+  the workflow header comments, the devcontainer comment and the worker's
+  UTC "today" in two specs.
+
 ## Chapter 16 (ch16-start, ch16-end), 2026-12-01
 
 - Signed outbound webhooks (SH-013, `docs/specs/webhooks.md`): migration

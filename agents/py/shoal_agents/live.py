@@ -1,13 +1,31 @@
-"""The only file that may import the Agent SDK: docs/specs/explain.md,
-"The seam". live_messages yields wire dicts from a real run (wire.to_wire
-converts the SDK's objects); the key comes from ANTHROPIC_API_KEY and the
-model from the options. Add the import and write it here."""
+"""The only file that imports the Agent SDK. It runs the agent for real:
+the key comes from the environment, the model from the options."""
 
 from __future__ import annotations
 
+import os
+
+from claude_agent_sdk import ClaudeAgentOptions, query
+
+from .wire import to_wire
+
+
+class MissingKeyError(Exception):
+    pass
+
 
 async def live_messages(prompt: str, options: dict):
-    raise NotImplementedError(
-        'not built yet: see docs/specs/explain.md, "The seam"'
-    )
-    yield  # makes this an async generator, as the real one is
+    """Yields wire dicts. Closing the generator stops the run."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise MissingKeyError("ANTHROPIC_API_KEY is not set")
+    settings = dict(options)
+    # An installed `claude` can stand in for the SDK's bundled binary.
+    binary = os.environ.get("SHOAL_CLAUDE_BIN")
+    if binary:
+        settings["cli_path"] = binary
+    async for message in query(
+        prompt=prompt, options=ClaudeAgentOptions(**settings)
+    ):
+        wire = to_wire(message)
+        if wire is not None:
+            yield wire

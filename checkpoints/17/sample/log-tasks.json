@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 17, not measurements. One explain run per language.",
+  "entries": [
+    { "task": "sample: explain agent in TypeScript", "mode": "assisted", "tier": "high" },
+    { "task": "sample: explain agent in Python", "mode": "assisted", "tier": "high" }
+  ]
+}
