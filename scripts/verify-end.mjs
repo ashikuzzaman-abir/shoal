@@ -11,6 +11,12 @@
 //    "cost_usd" (with optional "tokens_in" and "tokens_out") is passed to
 //    `leverage stop --cost-usd`, and "cost_file" is read afterwards with
 //    `leverage cost import`.
+//    Leverage Log 0.3.0 adds more optional keys to an entry: "elapsed" (minutes,
+//    the start is backdated by that much), "perceived", "review_min", "explain"
+//    (false for no), and "activity" and "outcome" (passed to `leverage
+//    annotate`). A top-level "build_report": true makes the script write the
+//    report from that log with `leverage build-report --out` to a temporary
+//    file and point SHOAL_BUILD_REPORT at it, as checkpoint 24 reads it.
 // 2. It sets SHOAL_WORKSHEET_DIR to checkpoints/NN/sample/, where an end tag
 //    keeps reference worksheet answers when the chapter has a worksheet.
 // 3. It runs checkpoint NN with the flags the checkpoint declares (except
@@ -44,15 +50,20 @@ function leverage(env, args) {
     const why = (run.stderr || run.stdout || run.error?.message || '').trim();
     throw new Error(`leverage ${args[0]} failed: ${why}`);
   }
+  return run.stdout;
 }
 
-function sampleEntries(file) {
-  if (!existsSync(file)) return [];
+function sampleData(file) {
+  if (!existsSync(file)) return { entries: [], buildReport: false };
   const data = JSON.parse(readFileSync(file, 'utf8'));
   if (!Array.isArray(data.entries)) {
     throw new Error(`${file} has no "entries" list`);
   }
-  return data.entries;
+  return { entries: data.entries, buildReport: data.build_report === true };
+}
+
+function isoSeconds(ms) {
+  return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
 async function main(argv) {
@@ -65,7 +76,7 @@ async function main(argv) {
 
   const sampleRel = `checkpoints/${number}/sample`;
   const sampleDir = join(root, 'checkpoints', number, 'sample');
-  const entries = sampleEntries(join(sampleDir, 'log-tasks.json'));
+  const { entries, buildReport } = sampleData(join(sampleDir, 'log-tasks.json'));
   const mod = await import(pathToFileURL(checkFile).href);
   const declared = (mod.flags ?? [])
     .filter((f) => f !== 'live')
@@ -77,7 +88,7 @@ async function main(argv) {
     const env = { ...process.env, LEVERAGE_DIR: logDir };
     if (existsSync(sampleDir)) env.SHOAL_WORKSHEET_DIR = sampleRel;
     for (const e of entries) {
-      leverage(env, [
+      const started = leverage(env, [
         'start',
         e.task,
         '--tier',
@@ -86,19 +97,22 @@ async function main(argv) {
         e.mode,
         '--estimate',
         String(e.estimate ?? 30),
+        ...(e.elapsed === undefined
+          ? []
+          : ['--at', isoSeconds(Date.now() - e.elapsed * 60_000)]),
       ]);
       leverage(env, [
         'stop',
         '--perceived',
-        '1',
+        String(e.perceived ?? 1),
         '--interventions',
         '0',
         '--review-min',
-        '1',
+        String(e.review_min ?? 1),
         '--verification',
         'tests',
         '--explain',
-        'yes',
+        e.explain === false ? 'no' : 'yes',
         ...(e.cost_usd === undefined ? [] : ['--cost-usd', String(e.cost_usd)]),
         ...(e.tokens_in === undefined ? [] : ['--tokens-in', String(e.tokens_in)]),
         ...(e.tokens_out === undefined
@@ -108,11 +122,27 @@ async function main(argv) {
       if (e.cost_file !== undefined) {
         leverage(env, ['cost', 'import', join(root, e.cost_file)]);
       }
+      if (e.activity !== undefined || e.outcome !== undefined) {
+        const id = /^Started (\w+):/.exec(started)?.[1];
+        if (!id) throw new Error(`no id in: ${started.trim()}`);
+        leverage(env, [
+          'annotate',
+          id,
+          ...(e.activity === undefined ? [] : ['--activity', e.activity]),
+          ...(e.outcome === undefined ? [] : ['--outcome', e.outcome]),
+        ]);
+      }
+    }
+    if (buildReport) {
+      const file = join(logDir, 'build-report.md');
+      leverage(env, ['build-report', '--out', file]);
+      env.SHOAL_BUILD_REPORT = file;
     }
     console.log(
       `verify:end: ${entries.length} sample log entries in a temporary ` +
         `LEVERAGE_DIR` +
-        (env.SHOAL_WORKSHEET_DIR ? `; worksheets from ${sampleRel}/` : ''),
+        (env.SHOAL_WORKSHEET_DIR ? `; worksheets from ${sampleRel}/` : '') +
+        (env.SHOAL_BUILD_REPORT ? '; build report in the same folder' : ''),
     );
     const run = spawnSync(
       process.execPath,

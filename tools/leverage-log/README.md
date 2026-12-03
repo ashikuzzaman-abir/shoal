@@ -137,15 +137,65 @@ client-side estimates, not your bill. A run that resumed a session with
 
 | Command | What it does |
 |---|---|
-| `leverage list [--repo NAME] [--running] [--limit N]` | Recent entries, newest first. |
+| `leverage list [--repo NAME] [--running] [--unannotated] [--limit N]` | Recent entries, newest first. |
 | `leverage defect ID --note TEXT [--severity low\|medium\|high]` | Record a defect found after the task was closed. |
+| `leverage annotate ID [--activity NAME] [--outcome NAME]` | Say what kind of work an entry was, and how it ended (see below). |
 | `leverage report [--repo NAME] [--tier T] [--mode M] [--since DATE] [--json]` | Medians and ranges per tier and mode. |
+| `leverage build-report [--repo NAME] [--out FILE] [--json]` | The one-page build report: aggregates only (see below). |
 | `leverage path` | Print where `log.jsonl` lives. |
 | `leverage cost import FILE [--id ID] [--replace]` | Store the cost of a `claude -p` run on an entry (see above). |
 | `leverage cost set --usd X [--tokens-in N] [--tokens-out N] [--id ID] [--replace]` | Type in a cost read off `/usage` (see above). |
 
 An `ID` can be shortened to any prefix that is unambiguous. `--repo .` means
 the repository you are standing in.
+
+## Annotating an entry
+
+`annotate` adds two optional keys to an entry, now or months after it was
+stopped:
+
+```text
+leverage annotate a3f9c2 --activity bugfix --outcome merged
+leverage list --repo shoal --unannotated
+```
+
+`--activity` is one of `feature`, `bugfix`, `refactor`, `review`, `config`,
+`agent-build` or `other`. `--outcome` is `merged` or `abandoned`. Either may
+be given alone, and giving one again replaces it. Entries written by an
+older version have neither key and stay valid: the schema number is still 1.
+The build report counts them as `unannotated`.
+
+## The build report
+
+```text
+leverage build-report --repo shoal --out docs/build-report.md
+leverage build-report --repo shoal --json
+```
+
+The report is one page of Markdown between the lines `<!-- leverage:begin -->`
+and `<!-- leverage:end -->`: how many entries stand behind it, then tables by
+risk tier and mode (elapsed time, measured and perceived speedup, the
+perception gap, review minutes, interventions, explain-back, defects found
+later), by activity, and the cost per merged change. Every figure is a
+median with its range, or a count, and every row shows its n. A row with
+fewer than 10 entries carries `n < 10` in its Note column, and the warning
+line follows the tables.
+
+By design it holds no task text and no id, no figure for "all entries" and no
+single multiplier, and nothing by day or by person. Groups are never
+combined.
+
+With `--out FILE` the block replaces the marked block in the file and leaves
+the rest of the file alone; a file without markers gets the block added at the
+end, and a missing file is created. A file whose markers are damaged is
+refused and left as it was. Without `--out` the block is printed. `--json`
+prints the figures the block is made from, which is what a checker compares
+the block with.
+
+Cost per merged change is the spend of every entry that carries a cost
+(abandoned ones too) divided by the entries marked `merged`. An entry with a
+cost and no outcome adds to the spend and is shown in its own column, so
+annotate outcomes before you read the figure.
 
 ## Reading the report
 
@@ -178,10 +228,11 @@ A finished entry looks like this:
  "explain_without_looking": true, "defects": [],
  "cost": {"tokens_in": 51200, "tokens_out": 1900, "usd": 0.08,
           "source": "claude-json", "imported_at": "2026-11-29T09:20:00Z"},
- "tool_version": "0.2.0"}
+ "tool_version": "0.3.0"}
 ```
 
-(The real file keeps each entry on one line.) `measured_speedup` is the
+(The real file keeps each entry on one line. `leverage annotate` adds
+`"activity"` and `"outcome"` after `tool_version`.) `measured_speedup` is the
 estimate divided by the elapsed time. `cost` is `null` until you add one;
 its `source` is `claude-json`, `stream-json` or `manual`, and its token
 counts may be `null` when only a dollar figure was typed in.

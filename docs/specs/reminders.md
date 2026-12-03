@@ -74,6 +74,7 @@ appears every day until it is closed or its date moves.
 | some due | `Reminders for 2026-12-01:` then one line per issue, `  #3 Fix the login (due 2026-12-01, ines)`; `nobody` when unassigned |
 | none due | `No reminders for 2026-12-01.` |
 | `--json` | the API's JSON object |
+| `--overdue` | only the issues whose date has passed: due before D, not on D |
 
 `shoal reminders send --outbox DIR [--date D] [--db PATH]` sends them:
 

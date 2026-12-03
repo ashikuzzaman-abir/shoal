@@ -53,8 +53,10 @@ If you use pipx, `pipx install ./tools/leverage-log` also works.
 
 From `ch08-start` the Leverage Log is version 0.2.0, which records what a
 session cost (`leverage cost import` and `leverage cost set`, and the cost
-flags of `leverage stop`). If you installed an earlier version, run the
-install command again; `leverage --version` shows which one you have.
+flags of `leverage stop`). From `ch24-start` it is version 0.3.0, which adds
+`leverage annotate` and `leverage build-report`. If you installed an earlier
+version, run the install command again; `leverage --version` shows which one
+you have.
 
 If you do not want to install anything, run it directly:
 
@@ -102,7 +104,8 @@ npm run triage:service -- status --json  the triage service, TypeScript twin (Ch
 `SHOAL_TZ_OFFSET`, for example `+06:00`, sets which day "today" is for due
 dates and reminders; the default is UTC. `shoal reminders send --outbox DIR`
 writes each person's reminders as a text file in DIR (no mail is sent), once
-per issue and day.
+per issue and day. `--overdue` keeps only the issues due before the day, not
+on it.
 
 `SHOAL_RATE_LIMIT` limits how many comments one client may post through the
 API: `10/60` (the default) is ten in any sixty seconds, and `off` turns the

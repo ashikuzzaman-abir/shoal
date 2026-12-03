@@ -18,6 +18,11 @@ TIERS = ("low", "medium", "high")
 MODES = ("hand", "assisted", "delegated")
 SEVERITIES = ("low", "medium", "high")
 VERIFICATION = ("types", "tests", "ran", "line-review")
+ACTIVITIES = (
+    "feature", "bugfix", "refactor", "review", "config", "agent-build",
+    "other",
+)
+OUTCOMES = ("merged", "abandoned")
 
 
 # Git Bash (mintty) gives a native Windows program a named pipe instead of a

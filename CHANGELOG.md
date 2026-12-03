@@ -4,6 +4,29 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 24 (ch24-start, ch24-end), 2026-12-04
+
+- Leverage Log 0.3.0 (`tools/leverage-log/`, provided at the start tag):
+  `leverage annotate ID [--activity ...] [--outcome ...]` adds two optional keys
+  to an entry (the schema number stays 1, older entries stay valid),
+  `leverage list --unannotated`, and `leverage build-report [--repo NAME]
+  [--out FILE] [--json]`, which writes one page of aggregates between
+  `<!-- leverage:begin -->` and `<!-- leverage:end -->` markers (by tier and
+  mode, by activity, cost per merged change; no task text, no single
+  multiplier, `n < 10` beside every small row). 39 new tests.
+- The matched replication: two equivalent seeded defects, one in the rate
+  limiter's forgetting of idle clients and one in the new `--overdue` flag of
+  `shoal reminders`, one failing test each in `app/src/replication.test.ts`.
+  The end tag holds the two fixes and nothing else in the application.
+- Checkpoint 24 (`checkpoints/24/`): the two tests and their Chapter 14
+  acceptance suites, the unchanged-tests guard, a hand and an agent run in the
+  log, 80 percent of Shoal entries annotated, the report's marked block read
+  against `leverage build-report --json`, and the block's own promises. Its
+  rules are in `rules.mjs` with tests. `npm run verify:end 24` writes the
+  report from a sample log to a temporary file.
+- `docs/specs/build-report.md` describes the task. `docs/build-report.md`
+  (end tag) holds one placeholder line: the report is your data, not Shoal's.
+
 ## Chapter 23 (ch23-start, ch23-end), 2026-12-04
 
 - The team kit (`team-kit/`): templates with `[FILL: ...]` slots at the start

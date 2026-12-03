@@ -173,9 +173,15 @@ export const COMMANDS: CommandSpec[] = [
     name: 'reminders',
     summary: 'List the issues due by a day, or write their reminders',
     usage:
-      'shoal reminders [--date D] [--json] [--db PATH] | ' +
-      'shoal reminders send --outbox DIR [--date D] [--db PATH]',
-    options: { date: TEXT, json: JSON_FLAG, outbox: TEXT, db: DB },
+      'shoal reminders [--date D] [--overdue] [--json] [--db PATH] | ' +
+      'shoal reminders send --outbox DIR [--date D] [--overdue] [--db PATH]',
+    options: {
+      date: TEXT,
+      json: JSON_FLAG,
+      outbox: TEXT,
+      overdue: JSON_FLAG,
+      db: DB,
+    },
     min: 0,
     max: 1,
   },

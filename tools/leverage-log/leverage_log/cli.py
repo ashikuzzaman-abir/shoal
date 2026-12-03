@@ -4,13 +4,16 @@ from __future__ import annotations
 import argparse
 import codecs
 import json
+import os
 import sys
+from pathlib import Path
 from typing import Any, Callable, List, Optional
 
-from . import __version__, cost as cost_tools, prompts, repo as repo_tools
+from . import __version__, buildreport, cost as cost_tools, prompts
+from . import repo as repo_tools
 from . import report, store, timeutil
 from .errors import LeverageError, UsageError
-from .prompts import MODES, SEVERITIES, TIERS
+from .prompts import ACTIVITIES, MODES, OUTCOMES, SEVERITIES, TIERS
 
 BOM = "\ufeff"
 
@@ -21,7 +24,9 @@ Typical use:
   leverage start "Fix date parsing" --tier low --mode hand --estimate 20
   leverage stop
   leverage cost import result.json
+  leverage annotate a3f9c2 --activity bugfix --outcome merged
   leverage report
+  leverage build-report --out docs/build-report.md
 """
 
 
@@ -293,6 +298,32 @@ def cmd_defect(args: argparse.Namespace) -> int:
     return 0
 
 
+# annotate ------------------------------------------------------------------
+
+
+def cmd_annotate(args: argparse.Namespace) -> int:
+    if args.activity is None and args.outcome is None:
+        raise UsageError(
+            "nothing to annotate: pass --activity (%s) and/or --outcome (%s)"
+            % (", ".join(ACTIVITIES), ", ".join(OUTCOMES))
+        )
+    db = store.Store()
+    lines = db.load()
+    line = store.resolve(lines, args.id)
+    record = dict(line.record)
+    said = []
+    if args.activity is not None:
+        record["activity"] = args.activity
+        said.append("activity %s" % args.activity)
+    if args.outcome is not None:
+        record["outcome"] = args.outcome
+        said.append("outcome %s" % args.outcome)
+    line.set_record(record)
+    db.save(lines)
+    print("Annotated %s: %s." % (record["id"], ", ".join(said)))
+    return 0
+
+
 # list ----------------------------------------------------------------------
 
 
@@ -304,6 +335,7 @@ def cmd_list(args: argparse.Namespace) -> int:
         if l.record is not None
         and (repo is None or l.record.get("repo") == repo)
         and (not args.running or store.is_running(l.record))
+        and (not args.unannotated or l.record.get("activity") is None)
     ]
     chosen.sort(
         key=lambda l: (str(l.record.get("started_at")), l.number),
@@ -463,6 +495,34 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_build_report(args: argparse.Namespace) -> int:
+    if args.json and args.out:
+        raise UsageError("--json prints the figures; it cannot be combined "
+                         "with --out")
+    lines = store.Store().load()
+    repo = _resolve_repo(args.repo)
+    figures = buildreport.aggregate(store.records(lines), repo)
+    if args.json:
+        print(json.dumps(figures, indent=2))
+        return 0
+    block = buildreport.render(figures)
+    if not args.out:
+        sys.stdout.write(block)
+        return 0
+    path = Path(args.out).expanduser()
+    existing = None
+    if path.exists():
+        existing = _decode(path.read_bytes(), str(path))
+    merged = buildreport.merge_block(existing, block)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(merged.encode("utf-8"))
+    os.replace(str(tmp), str(path))
+    print("Wrote the build report for %s to %s (%d stopped entries)."
+          % (repo, path, figures["entries"]["stopped"]))
+    return 0
+
+
 def cmd_path(args: argparse.Namespace) -> int:
     print(store.log_path())
     return 0
@@ -555,6 +615,25 @@ def build_parser() -> argparse.ArgumentParser:
                    help="when it was found (default: now)")
     p.set_defaults(func=cmd_defect)
 
+    p = sub.add_parser(
+        "annotate", help="say what kind of work an entry was, and how it ended",
+        description="Add an activity and/or an outcome to an entry, now or "
+        "long after it was stopped. Both are optional keys; older entries "
+        "without them stay valid.",
+        epilog="activities: %s. outcomes: %s. ID may be any unambiguous "
+        "prefix." % (", ".join(ACTIVITIES), ", ".join(OUTCOMES)),
+    )
+    p.add_argument("id", help="entry id or unambiguous prefix")
+    p.add_argument("--activity",
+                   type=_arg(prompts.parse_choice(ACTIVITIES, "activity"),
+                             "activity"),
+                   metavar="NAME", help="one of: %s" % ", ".join(ACTIVITIES))
+    p.add_argument("--outcome",
+                   type=_arg(prompts.parse_choice(OUTCOMES, "outcome"),
+                             "outcome"),
+                   metavar="NAME", help="merged or abandoned")
+    p.set_defaults(func=cmd_annotate)
+
     p = sub.add_parser("list", help="show entries, newest first",
                        description="Show entries, newest first.")
     p.add_argument("--repo", help="only this repo ('.' for the current one)")
@@ -562,6 +641,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="only entries that are still running")
     p.add_argument("--limit", type=_arg(_positive, "count"), default=20,
                    metavar="N", help="how many to show (default: 20)")
+    p.add_argument("--unannotated", action="store_true",
+                   help="only entries with no activity (see annotate)")
     p.set_defaults(func=cmd_list)
 
     p = sub.add_parser(
@@ -578,6 +659,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true",
                    help="print the groups as JSON")
     p.set_defaults(func=cmd_report)
+
+    p = sub.add_parser(
+        "build-report", help="write the one-page build report",
+        description="Summarise one repository's stopped entries as a page "
+        "of aggregates between <!-- leverage:begin --> and <!-- "
+        "leverage:end --> markers: entries by tier and mode, review and "
+        "quality, cost by activity and cost per merged change. It holds no "
+        "task text and no single multiplier. Without --out the block is "
+        "printed; with --out it replaces the marked block in FILE (or is "
+        "added to the end of it, or creates it).",
+    )
+    p.add_argument("--repo", help="repository name (default: the git top "
+                   "level folder)")
+    p.add_argument("--out", metavar="FILE",
+                   help="write the block into this file")
+    p.add_argument("--json", action="store_true",
+                   help="print the figures as JSON instead")
+    p.set_defaults(func=cmd_build_report)
 
     p = sub.add_parser(
         "cost", help="attach token and cost figures to an entry",

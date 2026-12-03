@@ -35,6 +35,21 @@ function message(to: string, day: string, items: readonly DueReminder[]): string
   ].join('\n');
 }
 
+// With --overdue: only the issues whose date has passed, not those due on
+// `day` itself.
+export function onlyOverdue(
+  reminders: readonly DueReminder[],
+  day: string,
+): DueReminder[] {
+  return reminders.filter((r) => isPast(r.due_date, day));
+}
+
+// Whether `due` is before `day`. Both are YYYY-MM-DD, so text order is date
+// order.
+function isPast(due: string, day: string): boolean {
+  return due <= day;
+}
+
 // One message per assignee, in the order the reminders come in. Issues
 // with nobody go to `<day>-unassigned.txt`. Assignee names are already
 // limited to a-z, 0-9, dot, underscore and hyphen, so they are safe in a

@@ -408,7 +408,7 @@ class HelpTests(CliTestCase):
     def test_version(self):
         code, out, _ = self.run_cli("--version")
         self.assertEqual(code, 0)
-        self.assertEqual(out.strip(), "leverage 0.2.0")
+        self.assertEqual(out.strip(), "leverage 0.3.0")
 
     def test_no_command_prints_help_and_fails(self):
         code, _, err = self.run_cli()

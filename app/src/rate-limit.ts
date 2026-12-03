@@ -76,10 +76,11 @@ export class SlidingWindow {
     return times.filter((t) => nowMs - t < this.#limit.windowMs);
   }
 
-  // Forgets every client with no request in the last window.
+  // Forgets every client whose latest request is a full window old.
   #sweep(nowMs: number): void {
-    for (const client of [...this.#seen.keys()]) {
-      if (this.#recent(client, nowMs).length === 0) this.#seen.delete(client);
+    for (const [client, times] of [...this.#seen]) {
+      const latest = times[times.length - 1] as number;
+      if (nowMs - latest > this.#limit.windowMs) this.#seen.delete(client);
     }
   }
 }

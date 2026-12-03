@@ -31,6 +31,7 @@ import {
 import {
   formatReminders,
   isCalendarDate,
+  onlyOverdue,
   reminderFiles,
   sentSummary,
 } from '../reminders.ts';
@@ -418,7 +419,8 @@ export function reminders(ctx: Ctx): void {
     throw new UsageError(`invalid date: ${rawDate}`);
   }
   const day = rawDate ?? today(ctx);
-  const due = dueBy(ctx.db, day);
+  const listed = dueBy(ctx.db, day);
+  const due = ctx.values.overdue ? onlyOverdue(listed, day) : listed;
   if (outbox === undefined) {
     if (ctx.values.json)
       return json(ctx, { date: day, reminders: due, count: due.length });
