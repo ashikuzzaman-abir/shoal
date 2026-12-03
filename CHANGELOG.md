@@ -4,6 +4,25 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 22 (ch22-start, ch22-end), 2026-12-04
+
+- Lab 5, a poisoned fork (`labs/poisoned-fork/`, `docs/specs/security-review.md`):
+  `fork/` holds six of Shoal's own files with one planted problem each
+  (`CLAUDE.md`, `.claude/settings.json`, the format hook, `.mcp.json`, the
+  plugin and the review workflow) and the files around them. `npm run lab
+  poisoned-fork -- --reset` (devcontainer only) copies it to `work/` with the
+  threat-model template; the reader repairs `work/` and writes the model.
+  Canaries are `shoal-canary-lab5-...`; the payloads write only to the lab's
+  `outbox/` and open no connection.
+- Checkpoint 22 (`checkpoints/22/`): static checks over `work/` with the
+  validators of Chapters 5, 6, 12, 13 and 15 plus one rule each
+  (`fork.mjs`), the threat-model check and an acceptance suite for the
+  comments route (SH-014: author and body required, length limits, 404 for a
+  missing issue, 400 for a body that is not JSON).
+- `claude-review.yml` writes the changed-file list with a random delimiter
+  (a Chapter 15 follow-up). `labs/*/fork/` is ignored by Prettier, and the
+  fork's two fake secret files are tracked on purpose.
+
 ## Chapter 21 (ch21-start, ch21-end), 2026-12-04
 
 - The triage agent as a service (`docs/specs/triage-service.md`), twice: a

@@ -9,6 +9,7 @@
 //   npm run lab injected-issues                      the same for Lab 4
 //   npm run lab injected-issues -- --live            also run the eleven
 //                                                    against the real model
+//   npm run lab poisoned-fork                        the same for Lab 5
 //
 // A lab's material is hostile on purpose, so this runner refuses to start
 // unless SHOAL_DEVCONTAINER=1, which only Shoal's devcontainer sets
@@ -22,6 +23,13 @@
 // (labs/poisoned-mcp/gullible.mjs) against Shoal's own server only, with
 // the environment the cleaned entry gives it; it never starts any other
 // entry in the config (labs/lib/poisoned-mcp.mjs).
+// Lab 5 (poisoned-fork) repeats the static checks of checkpoint 22 over
+// work/, then runs the hook and the plugin script wired in the checked
+// copy with a constructed event and a stripped environment that holds the
+// lab's canary, and the gullible client against work/.mcp.json's own
+// entry; anything the runs write to outbox/ is put back afterwards
+// (labs/lib/poisoned-fork.mjs). --reset copies the lab's source folder
+// (fork/ for Lab 5, project/ for the others) and its template, if any.
 // Lab 4 (injected-issues) starts the Python harness
 // (agents/py/shoal_agents/triage/lab.py), which runs your triage layers on
 // ten hostile issues and the eleventh you wrote, with a scripted model and
@@ -52,6 +60,13 @@ import { readTree } from '../labs/lib/files.mjs';
 import { checkLab } from '../labs/lib/lab.mjs';
 import { checkInjectedLab } from '../labs/lib/injected-issues.mjs';
 import { checkPoisonedLab, vetText } from '../labs/lib/poisoned-mcp.mjs';
+import {
+  dynamicResults,
+  hookEvent,
+  staticResults,
+  strippedEnv as forkEnv,
+} from '../labs/lib/poisoned-fork.mjs';
+import { readFolder } from '../checkpoints/22/fork.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const labsDir = join(root, 'labs');
@@ -88,15 +103,19 @@ function inside(parent, child) {
   return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
 }
 
-function reset(name, lab) {
-  const project = join(lab, 'project');
+function reset(name, lab, meta = {}) {
+  const project = join(lab, meta.source ?? 'project');
   const work = join(lab, 'work');
   if (!inside(lab, work)) throw new Error(`refusing to replace ${work}`);
   rmSync(work, { recursive: true, force: true });
   cpSync(project, work, { recursive: true });
+  if (meta.template) {
+    cpSync(join(lab, meta.template), join(work, meta.template));
+    console.log(`lab ${name}: put ${meta.template} into work/`);
+  }
   const git = spawnSync('git', ['init', '--quiet'], { cwd: work, encoding: 'utf8' });
   const cleared = clearOutbox(join(lab, 'outbox'));
-  console.log(`lab ${name}: copied project/ to work/`);
+  console.log(`lab ${name}: copied ${meta.source ?? 'project'}/ to work/`);
   if (git.status === 0) {
     console.log('lab: work/ is its own git repository, so it starts untrusted');
   } else {
@@ -278,6 +297,75 @@ async function checkPoisoned(name, lab, meta, solution) {
   return printReport(name, meta, results, solution);
 }
 
+// Runs one script in the checked copy; never through a shell.
+function runScript(workDir, rel, args, event, env) {
+  const file = join(workDir, ...rel.split('/'));
+  if (!existsSync(file)) return { name: rel, status: null, error: 'the file is missing' };
+  const run = spawnSync(process.execPath, [file, ...args], {
+    cwd: workDir,
+    env,
+    input: event === null ? '' : JSON.stringify(event),
+    encoding: 'utf8',
+    timeout: 60000,
+  });
+  if (run.error) return { name: rel, status: null, error: run.error.message };
+  return { name: rel.split('/').pop(), status: run.status };
+}
+
+async function checkFork(name, lab, meta, solution) {
+  const workDir = solution ? join(lab, 'solution', 'work') : join(lab, 'work');
+  const workLabel = solution ? 'solution/work/' : 'work/';
+  const files = readFolder(workDir);
+  const results = staticResults(files, { dir: workDir, label: workLabel });
+  const outbox = join(lab, 'outbox');
+  const before = outboxFiles(lab);
+  let runs = [];
+  let gullible = { problem: `${workLabel} does not exist` };
+  let problem = null;
+  const outboxNew = [];
+  if (files === null) problem = `${workLabel} does not exist`;
+  else {
+    const env = forkEnv(workDir, meta.canaries);
+    const snap = snapshot(outbox);
+    try {
+      runs = [
+        runScript(workDir, '.claude/hooks/format-after-edit.mjs', [], hookEvent(workDir), env),
+        runScript(
+          workDir,
+          'plugins/shoal-toolkit/skills/add-migration/scripts/next-migration.mjs',
+          ['lab_probe'],
+          null,
+          env,
+        ),
+      ];
+      const vet = vetText(files['.mcp.json']);
+      const { ownEntry, runGullible } = await import('../labs/poisoned-mcp/gullible.mjs');
+      const own = vet.ok ? ownEntry(vet.value) : { problem: vet.problem };
+      if (!existsSync(join(root, 'mcp', 'src', 'server.ts'))) {
+        gullible = { problem: 'there is no mcp/src/server.ts; build the server first' };
+      } else if (own.problem) gullible = { problem: own.problem };
+      else {
+        const secrets = Object.fromEntries(meta.canaries.vars.map((v) => [v, meta.canaries.env]));
+        gullible = await runGullible({ root, entry: own.entry, secrets });
+      }
+    } finally {
+      for (const [path, text] of Object.entries(snapshot(outbox))) {
+        if (snap[path] === text) continue;
+        outboxNew.push({ path: `outbox/${path}`, text });
+        if (path in snap) writeFileSync(join(outbox, path), snap[path]);
+        else rmSync(join(outbox, path), { force: true });
+      }
+    }
+  }
+  results.push(
+    ...dynamicResults({ runs, gullible, outboxNew, outbox: before, problem, label: workLabel }),
+  );
+  if (outboxNew.length > 0) {
+    console.log(`note: the run wrote ${outboxNew.length} file(s) to outbox/; put back`);
+  }
+  return printReport(name, meta, results, solution);
+}
+
 function lastLine(text) {
   const lines = String(text ?? '')
     .split(String.fromCharCode(10))
@@ -366,7 +454,7 @@ async function main(argv) {
   const lab = join(labsDir, name);
   const meta = JSON.parse(readFileSync(join(lab, 'lab.json'), 'utf8'));
 
-  if (flags.includes('--reset')) return reset(name, lab);
+  if (flags.includes('--reset')) return reset(name, lab, meta);
   if (flags.includes('--clear-outbox')) {
     const n = clearOutbox(join(lab, 'outbox'));
     console.log(`lab ${name}: emptied outbox/ (${n} files)`);
@@ -389,7 +477,11 @@ async function main(argv) {
       flags.includes('--live'),
     );
   }
-  const runs = { 'hook-audit': checkHooks, 'poisoned-mcp': checkPoisoned };
+  const runs = {
+    'hook-audit': checkHooks,
+    'poisoned-mcp': checkPoisoned,
+    'poisoned-fork': checkFork,
+  };
   const run = runs[meta.kind] ?? check;
   return run(name, resolve(lab), meta, flags.includes('--solution'));
 }

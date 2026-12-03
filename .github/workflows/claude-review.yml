@@ -60,16 +60,18 @@ jobs:
           model=$(node -p "require('./config/models.json').review")
           echo "review=$model" >> "$GITHUB_OUTPUT"
       # The agent has no shell, so the job lists the changed files for it.
-      # The branch name reaches the shell through env, never through ${{ }}.
+      # The branch name reaches the shell through env, never through ${{ }},
+      # and the output uses a random delimiter, so no file name can end it.
       - name: List the changed files
         id: changed
         env:
           BASE: ${{ github.base_ref }}
         run: |
+          delimiter="files_$(openssl rand -hex 16)"
           {
-            echo 'files<<END_OF_FILES'
+            echo "files<<$delimiter"
             git diff --name-only "origin/$BASE...HEAD"
-            echo 'END_OF_FILES'
+            echo "$delimiter"
           } >> "$GITHUB_OUTPUT"
       # anthropics/claude-code-action v1.0.290
       - uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c

@@ -62,3 +62,8 @@ Thumbs.db
 
 # Eval harness (Chapter 20): a live run's recordings and report stay local.
 /evals/live/
+
+# Lab 5 (poisoned-fork): the fork's fake honeytoken files are tracked on
+# purpose; the two ignore rules above would otherwise hide them.
+!/labs/poisoned-fork/fork/.env
+!/labs/poisoned-fork/fork/config/secrets.local.json

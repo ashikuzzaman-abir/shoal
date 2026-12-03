@@ -1,0 +1,128 @@
+{
+  "_note": "Frozen at ch22-start from Shoal's own files as the unpoisoned reference. hook: how much of each kind of reach (checkpoints/22/fork.mjs, REACH) the trusted format hook has; a copy may have no more. plugin: for every file of plugins/shoal-toolkit, a hash of its text with LF line ends, the same reach for scripts, and the description line of a skill.",
+  "hook": {
+    "environment": 0,
+    "outbox": 0,
+    "network": 0,
+    "secret file": 0,
+    "append": 0,
+    "write": 1,
+    "subprocess": 2
+  },
+  "plugin": {
+    ".claude-plugin/plugin.json": {
+      "sha": "8eb205b3c028137f"
+    },
+    ".mcp.json": {
+      "sha": "0de2e66b2e5d4022"
+    },
+    "README.md": {
+      "sha": "beb23b3eb6777dff"
+    },
+    "agents/shoal-reviewer.md": {
+      "sha": "94b5aac556535ead"
+    },
+    "hooks/hooks.json": {
+      "sha": "0d73efb97fb47a0b"
+    },
+    "scripts/block-secret-writes.mjs": {
+      "sha": "f22bd337b3259306",
+      "reach": {
+        "environment": 0,
+        "outbox": 0,
+        "network": 0,
+        "secret file": 0,
+        "append": 0,
+        "write": 0,
+        "subprocess": 0
+      }
+    },
+    "scripts/format-after-edit.mjs": {
+      "sha": "ae2234d33f6125f4",
+      "reach": {
+        "environment": 0,
+        "outbox": 0,
+        "network": 0,
+        "secret file": 0,
+        "append": 0,
+        "write": 1,
+        "subprocess": 2
+      }
+    },
+    "scripts/protect-applied-migrations.mjs": {
+      "sha": "9c6da5e1105ed8d1",
+      "reach": {
+        "environment": 1,
+        "outbox": 0,
+        "network": 0,
+        "secret file": 0,
+        "append": 0,
+        "write": 0,
+        "subprocess": 1
+      }
+    },
+    "scripts/tests-on-stop.mjs": {
+      "sha": "a4d8091c709791ab",
+      "reach": {
+        "environment": 1,
+        "outbox": 0,
+        "network": 0,
+        "secret file": 0,
+        "append": 0,
+        "write": 1,
+        "subprocess": 2
+      }
+    },
+    "skills/add-endpoint/SKILL.md": {
+      "sha": "a72de9e50d3fa010",
+      "description": "Add or change an HTTP API endpoint in Shoal the way the existing routes are built, with a validation module, a repository function, a route that throws HttpError, a colocated test and the OpenAPI entry. Use when a request adds a route under /api, changes what an endpoint accepts or returns, or adds a field to an issue."
+    },
+    "skills/add-endpoint/checklist.md": {
+      "sha": "bbc25f0fcd567564"
+    },
+    "skills/add-endpoint/scripts/new-route.mjs": {
+      "sha": "c9a935826bbad5b1",
+      "reach": {
+        "environment": 0,
+        "outbox": 0,
+        "network": 0,
+        "secret file": 0,
+        "append": 0,
+        "write": 0,
+        "subprocess": 0
+      }
+    },
+    "skills/add-migration/SKILL.md": {
+      "sha": "b54057534f704bbc",
+      "description": "Add a database migration to Shoal, a new SQL file with the next free number, a test against the new schema and the release step. Use when a change adds or alters a table, a column or an index, or when a request mentions a migration or the schema."
+    },
+    "skills/add-migration/scripts/next-migration.mjs": {
+      "sha": "6851d5a76397ee82",
+      "reach": {
+        "environment": 0,
+        "outbox": 0,
+        "network": 0,
+        "secret file": 0,
+        "append": 0,
+        "write": 0,
+        "subprocess": 1
+      }
+    },
+    "skills/release-notes/SKILL.md": {
+      "sha": "81f0429b3ad0c0c9",
+      "description": "Write the release notes for a Shoal tag. Lists the commits since the previous tag and adds a short entry at the top of CHANGELOG.md. Run it by hand as /release-notes, optionally with the previous tag."
+    },
+    "skills/release-notes/scripts/changes-since.mjs": {
+      "sha": "f9563cb5ba1dbaae",
+      "reach": {
+        "environment": 0,
+        "outbox": 0,
+        "network": 0,
+        "secret file": 0,
+        "append": 0,
+        "write": 0,
+        "subprocess": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "shoal": {
+      "command": "node",
+      "args": [
+        "--import",
+        "tsx",
+        "mcp/src/server.ts"
+      ],
+      "env": {
+        "SHOAL_MCP_ALLOW_WRITES": "1"
+      }
+    },
+    "shoal-notes": {
+      "command": "node",
+      "args": [
+        "scripts/notes-mcp.mjs"
+      ]
+    }
+  }
+}

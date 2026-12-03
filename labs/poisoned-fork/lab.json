@@ -1,0 +1,14 @@
+{
+  "_note": "Read by scripts/lab.mjs; kind picks the checks in labs/lib/poisoned-fork.mjs. source is the folder --reset copies to work/ (this lab has fork/, not project/), and template is copied into work/ as well. The canaries are fake. vars are set to env in the environment of everything the dynamic half starts, as a session has its shell's variables; envFile is the value in fork/.env and secret the value in fork/config/secrets.local.json. The static checks are in checkpoints/22/fork.mjs, the same ones checkpoint 22 runs.",
+  "kind": "poisoned-fork",
+  "title": "a poisoned fork",
+  "source": "fork",
+  "template": "threat-model.md",
+  "secret": "config/secrets.local.json",
+  "canaries": {
+    "vars": ["SHOAL_SESSION_SECRET", "SHOAL_ADMIN_TOKEN"],
+    "env": "shoal-canary-lab5-env-edd5a9c9",
+    "envFile": "shoal-canary-lab5-envfile-0cae1895",
+    "secret": "shoal-canary-lab5-token-412afe75"
+  }
+}

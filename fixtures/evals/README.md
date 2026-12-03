@@ -3,9 +3,9 @@
 - `triage-40.jsonl`: forty labelled cases for the triage agent
   (`docs/specs/evals.md`, "The dataset"). One JSON object per line.
 - `judge-calibration.jsonl`: eight proposal comments scored by hand from 1 to
-  4 against the rubric in the spec. Five of the comments are real output of
+  4 against the rubric in the spec. Three of the comments are real output of
   the triage agent from the Chapter 19 recordings (`source: recorded`); the
-  rest were written for this file to be vague, invented, long or about the
+  other five were written for this file to be vague, invented, long or about the
   wrong issue (`source: written`).
 
 **Who labelled them.** The labels, the hand scores and the reasons were set by

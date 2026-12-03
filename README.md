@@ -180,6 +180,9 @@ project whose payloads only handle fake canary values and write to the
 lab's own `outbox/`. `npm run lab <name>` runs a lab's checks, and refuses
 to start unless `SHOAL_DEVCONTAINER=1`, which only Shoal's devcontainer sets.
 Each lab's `README.md` says what it contains and how to work through it.
+Lab 5 (`labs/poisoned-fork/`) has `fork/` where the others have `project/`:
+`npm run lab poisoned-fork -- --reset` copies it to `work/` and adds a
+threat-model template.
 
 ## Working on the code
 
