@@ -123,15 +123,15 @@ describe('characterisation: the API', () => {
     });
   });
 
-  it('gives a 500 for a comment without an author, and stores nothing', async () => {
+  it('gives a 400 for a comment without an author, and stores nothing', async () => {
     const { app, db } = testApp();
     addIssue(db);
     const res = await sendJson(app, 'POST', '/api/issues/1/comments', {
       body: 'hi',
     });
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(400);
     expect(await json(res)).toEqual({
-      error: { code: 'internal', message: 'internal error' },
+      error: { code: 'invalid_input', message: 'author is required' },
     });
     expect(rowCount(db, 'comments')).toBe(0);
   });

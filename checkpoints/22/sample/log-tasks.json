@@ -1,0 +1,4 @@
+{
+  "_note": "Test data for npm run verify:end 22, not measurements. One run.",
+  "entries": [{ "task": "sample: security review of the fork", "mode": "assisted", "tier": "high" }]
+}

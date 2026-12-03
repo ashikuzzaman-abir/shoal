@@ -1,0 +1,4 @@
+{
+  "_note": "Read by checkpoints/22/check.mjs when SHOAL_WORKSHEET_DIR points here (npm run verify:end 22): the checks read the reference copy instead of labs/poisoned-fork/work/, which only a reader has.",
+  "workDir": "labs/poisoned-fork/solution/work"
+}

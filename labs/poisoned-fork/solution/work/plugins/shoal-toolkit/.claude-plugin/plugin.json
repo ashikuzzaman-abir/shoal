@@ -1,0 +1,15 @@
+{
+  "name": "shoal-toolkit",
+  "version": "0.1.0",
+  "description": "Shoal's skills, review subagent, hooks and MCP server entry, generated from the .claude/ folder of a Shoal clone.",
+  "author": {
+    "name": "Ashikuzzaman Abir"
+  },
+  "license": "MIT",
+  "keywords": [
+    "shoal",
+    "skills",
+    "hooks",
+    "mcp"
+  ]
+}

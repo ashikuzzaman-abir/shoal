@@ -16,9 +16,9 @@ export function findComment(db: Database, id: number | bigint): Comment | null {
 }
 
 export interface NewComment {
-  // The API route passes the id from the URL as it came, and the author
-  // and body unchecked (BACKLOG.md, SH-014). The database's constraints
-  // are what refuse a bad one, so the values go to SQLite unchanged.
+  // The API route checks the author and body before they get here
+  // (validateNewComment, SH-014); the database's constraints stay as the
+  // last line of defence.
   issueId: number | string;
   author: string;
   body: string;

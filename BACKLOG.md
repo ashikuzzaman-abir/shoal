@@ -178,7 +178,7 @@ Done when:
 
 ## SH-014 Posting a comment without an author returns a server error
 
-chapter: any | difficulty: moderate | tier: medium | area: api
+chapter: any | difficulty: moderate | tier: medium | area: api | status: done (ch22)
 
 A comment posted through the API with no author gets a server error instead of
 a clear message. An empty body is also accepted and stored. Users expect the

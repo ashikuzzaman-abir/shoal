@@ -19,6 +19,15 @@ its end tag holds the finished work. Dates are the tags' commit dates.
   (`fork.mjs`), the threat-model check and an acceptance suite for the
   comments route (SH-014: author and body required, length limits, 404 for a
   missing issue, 400 for a body that is not JSON).
+- The reference: `POST /api/issues/:id/comments` validates its input
+  (`validateNewComment` in `app/src/validate.ts`; issue 404 first, then
+  400 `invalid_json` or `invalid_input`, author at most 100 characters
+  without control characters, body non-blank and at most 10000), which pays
+  debt D2 and SH-014. `app/src/characterisation.test.ts` changes in one test
+  (the 500 it pinned is now a 400). Tests in `validate-comment.test.ts` and
+  `comments.test.ts`.
+- `labs/poisoned-fork/solution/work/`: the six surfaces repaired and a
+  reference threat model; `npm run lab poisoned-fork -- --solution` checks it.
 - `claude-review.yml` writes the changed-file list with a random delimiter
   (a Chapter 15 follow-up). `labs/*/fork/` is ignored by Prettier, and the
   fork's two fake secret files are tracked on purpose.

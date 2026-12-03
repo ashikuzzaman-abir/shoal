@@ -134,3 +134,51 @@ export function validateIssuePatch(
   if (!title.ok) return title;
   return { ok: true, value: { ...rest.value, title: title.value } };
 }
+
+export interface NewComment {
+  author: string;
+  body: string;
+}
+
+export const MAX_AUTHOR = 100;
+export const MAX_COMMENT = 10_000;
+// Code points 0 to 31 and 127: no newline or escape can pass for a name.
+// eslint-disable-next-line no-control-regex
+const CONTROL = /[\u0000-\u001f\u007f]/;
+
+function checkAuthor(raw: unknown): Result<string> {
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    return fail('author is required');
+  }
+  const author = raw.trim();
+  if (author.length > MAX_AUTHOR) {
+    return fail(`author must be at most ${MAX_AUTHOR} characters`);
+  }
+  if (CONTROL.test(author)) {
+    return fail('author must not contain control characters');
+  }
+  return { ok: true, value: author };
+}
+
+function checkCommentBody(raw: unknown): Result<string> {
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    return fail('body is required');
+  }
+  if (raw.length > MAX_COMMENT) {
+    return fail(`body must be at most ${MAX_COMMENT} characters`);
+  }
+  return { ok: true, value: raw };
+}
+
+// A comment is text an agent may have written or will read, so the route
+// takes only the two fields it needs: the author, trimmed, and the body as
+// written. Anything else in the input is ignored.
+export function validateNewComment(input: unknown): Result<NewComment> {
+  const fields = asObject(input);
+  if (!fields) return fail('request body must be a JSON object');
+  const author = checkAuthor(fields.author);
+  if (!author.ok) return author;
+  const body = checkCommentBody(fields.body);
+  if (!body.ok) return body;
+  return { ok: true, value: { author: author.value, body: body.value } };
+}
