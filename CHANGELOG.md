@@ -4,6 +4,24 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 23 (ch23-start, ch23-end), 2026-12-04
+
+- The team kit (`team-kit/`): templates with `[FILL: ...]` slots at the start
+  tag, filled in for Shoal at the end tag. Files: `README.md` (making the
+  folder a template repository), `CONTRIBUTING-with-agents.md`,
+  `managed-settings.example.json`, `agent-pr-template.md`,
+  `review-policy.md`, `pilot-plan.md`, `measurement-plan.md`,
+  `data-handling-questions.md`, `workshop-90min.md` and `rubric.md` (the
+  pilot-plan rubric, complete from the start).
+- Checkpoint 23 (`checkpoints/23/`): the rules of `kit.mjs` read the kit as
+  text (slots, the managed settings against the Chapter 6 validator and its
+  deny probes, the four boxes of the pull request template, the review
+  policy, the pilot-plan table, six data-handling questions, the workshop
+  minutes, and the Chapter 13 plugin and marketplace validators), with
+  unit tests in `kit.test.mjs`. No application code changes.
+- The kit holds no invented team, number or result: what a team must supply
+  from its own work is left out or marked `[EXAMPLE: ...]`.
+
 ## Chapter 22 (ch22-start, ch22-end), 2026-12-04
 
 - Lab 5, a poisoned fork (`labs/poisoned-fork/`, `docs/specs/security-review.md`):

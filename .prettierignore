@@ -21,3 +21,5 @@ labs/*/outbox/
 plugins/
 .claude-plugin/
 labs/*/fork/
+# The team kit is prose and JSON that readers edit by hand.
+team-kit/

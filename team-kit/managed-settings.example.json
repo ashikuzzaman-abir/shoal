@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": ["[FILL: permission rules that deny the secret files, the database and git push]"],
+    "ask": ["[FILL: rules for what needs a prompt]"],
+    "allow": ["[FILL: a short list of narrow, read-only or test commands]"],
+    "disableBypassPermissionsMode": "[FILL: the one value this key can take]"
+  },
+  "allowManagedPermissionRulesOnly": "[FILL: true or false, and the cost of true]",
+  "strictKnownMarketplaces": ["[FILL: the marketplace that plugins may come from]"],
+  "companyAnnouncements": ["[FILL: one line shown at the start of a session]"]
+}

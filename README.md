@@ -184,6 +184,13 @@ Lab 5 (`labs/poisoned-fork/`) has `fork/` where the others have `project/`:
 `npm run lab poisoned-fork -- --reset` copies it to `work/` and adds a
 threat-model template.
 
+The team kit (`team-kit/`, from `ch23-start`) is Markdown and JSON: a
+contributing guide for working with agents, a managed-settings example, an
+agent pull request template, a review policy, a pilot plan, a measurement
+plan, data-handling questions and a 90-minute workshop script. At the start
+tag the files carry `[FILL: ...]` slots; `npm run checkpoint 23` checks the
+kit once you have filled them in.
+
 ## Working on the code
 
 - The migrations rule: files in `migrations/applied/` are released. Never edit,
