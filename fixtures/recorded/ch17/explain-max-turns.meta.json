@@ -1,0 +1,11 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-12-04",
+  "tool": "agent-sdk-ts",
+  "version": "0.3.332",
+  "command": "npm run agent:explain -- 12 --live --max-turns 2 --record <file>, with the budget proxy as ANTHROPIC_BASE_URL and an installed claude 2.1.335 as SHOAL_CLAUDE_BIN",
+  "total_cost_usd": 0.001131965,
+  "issue_id": 12,
+  "notes": "A real run cut short by a turn cap of 2: the result message has subtype error_max_turns, is_error true, num_turns 3 and the error 'Reached maximum number of turns (2)'. There is no structured answer, so a consumer reports incomplete. Edited as explain-ok.jsonl was (thinking removed, init message reduced, extra fields dropped, long tool results cut, <repo>)."
+}

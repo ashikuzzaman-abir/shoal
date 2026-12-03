@@ -137,7 +137,9 @@ function answerFrom(result, ajv) {
   }
   const validAnswer = ajv.compile(readJson('audit/answer.schema.json'));
   if (!validAnswer(result.structured_output)) {
-    throw new AuditError(`the answer breaks its schema: ${errorsText(validAnswer.errors)}`);
+    throw new AuditError(
+      `the answer breaks its schema: ${errorsText(validAnswer.errors)}`,
+    );
   }
   return result.structured_output;
 }
@@ -170,7 +172,9 @@ function main(argv) {
   };
   const validReport = ajv.compile(readJson('audit/schema.json'));
   if (!validReport(report)) {
-    throw new AuditError(`the report breaks audit/schema.json: ${errorsText(validReport.errors)}`);
+    throw new AuditError(
+      `the report breaks audit/schema.json: ${errorsText(validReport.errors)}`,
+    );
   }
 
   const dir = join(root, 'audit', 'reports');
@@ -190,7 +194,8 @@ try {
 } catch (err) {
   // Anything unexpected (a missing file, bad JSON in config) is a failed
   // run too: exit 2, never the 1 that means "a high finding".
-  const why = err instanceof AuditError ? err.message : `${err.name}: ${err.message}`;
+  const why =
+    err instanceof AuditError ? err.message : `${err.name}: ${err.message}`;
   console.error(`audit: ${why}; no report written`);
   process.exitCode = 2;
 }

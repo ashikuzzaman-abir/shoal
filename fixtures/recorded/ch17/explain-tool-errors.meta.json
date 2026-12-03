@@ -1,0 +1,11 @@
+{
+  "source": "scripted",
+  "model": "none (scripted)",
+  "recorded_at": null,
+  "tool": "agent-sdk-ts",
+  "version": "0.3.332",
+  "command": "the scripted model (agents/ts/src/scripted.ts): six Read calls for a file that does not exist, turn cap 6",
+  "total_cost_usd": 0,
+  "issue_id": 12,
+  "notes": "Hand-scripted, not recorded: no model was called and nothing here was observed from a real session. A real run was not produced on demand, so the scripted model made the stream: the same Read of a missing file six times, each answered with an error, then the turn cap. The cost is 0 because no model ran. It is in the wire shape of the other two recordings."
+}

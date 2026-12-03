@@ -3,8 +3,8 @@
 # file. The turn cap, budget cap, tools and model are in the script and
 # config/models.json, not here.
 #
-# Runs only when the repository variable SHOAL_CLAUDE is "on" and the
-# secret ANTHROPIC_API_KEY is set. A high finding makes the script exit 1,
+# Runs only when the repository variable SHOAL_CLAUDE is "on" (the switch:
+# with it on and no ANTHROPIC_API_KEY the job fails). A high finding makes the script exit 1,
 # so the run shows as failed; the report is uploaded either way.
 name: Nightly audit
 

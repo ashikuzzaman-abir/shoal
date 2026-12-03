@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shoal-agents"
+version = "0.1.0"
+description = "Shoal's agents, Python twin. The offline path is standard library only."
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+# Needed only for `--live`. The Agent SDK needs Python 3.10 or newer.
+live = ["claude-agent-sdk==0.2.189"]
+# Filled in at Chapter 18 (the MCP client).
+mcp = []
+
+[tool.setuptools]
+packages = ["shoal_agents"]

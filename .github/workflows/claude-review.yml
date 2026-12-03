@@ -4,7 +4,8 @@
 # rules; npm run checkpoint 15 lints this file.
 #
 # The review job runs only when the repository variable SHOAL_CLAUDE is
-# "on" and the secret ANTHROPIC_API_KEY is set, so a fork without them
+# "on" (a job's if cannot test a secret, so the variable is the switch: with
+# it on and no ANTHROPIC_API_KEY the job fails). A fork that leaves it off
 # still gets its tests. GitHub gives no secrets to a run for a pull
 # request from a fork, so the review runs for branches in this repository.
 name: Claude review

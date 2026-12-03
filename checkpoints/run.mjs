@@ -17,7 +17,7 @@ import { fail, pass, skip, summary, title } from './lib/output.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
-const KNOWN_FLAGS = ['--mutate', '--live', '--json'];
+const KNOWN_FLAGS = ['--mutate', '--live', '--json', '--ts', '--py'];
 
 function available() {
   return readdirSync(here, { withFileTypes: true })
@@ -30,7 +30,7 @@ function available() {
 function usage(code) {
   const list = available();
   const out = code === 0 ? console.log : console.error;
-  out('usage: npm run checkpoint NN [-- --mutate|--live|--json]');
+  out('usage: npm run checkpoint NN [-- --mutate|--live|--json|--ts|--py]');
   out(`available checkpoints: ${list.length ? list.join(', ') : 'none'}`);
   return code;
 }
@@ -72,8 +72,36 @@ async function main(argv) {
     }
   }
 
+  // A checkpoint may stop before any check when a flag cannot work, such
+  // as --live without a key (exit 2).
+  const refusal = mod.preflight ? mod.preflight(ctx) : null;
+  if (refusal) {
+    console.error(refusal);
+    return 2;
+  }
+
+  // A check may belong to a language flag (--ts, --py): with one of them
+  // only that language's checks run; with neither, all run. A check that
+  // `requires` a flag (--live) runs only when it was passed. Checks left
+  // out are not skipped, so they do not change the exit code.
+  const langs = ['ts', 'py'].filter((l) => ctx.flags[l]);
+  const left = {};
+  const list = mod.checks.filter((check) => {
+    if (check.requires && !ctx.flags[check.requires]) return false;
+    if (check.flag && langs.length > 0 && !langs.includes(check.flag)) {
+      left[check.flag] = (left[check.flag] ?? 0) + 1;
+      return false;
+    }
+    return true;
+  });
+  const leftOut = Object.entries(left);
+  if (!json && leftOut.length > 0) {
+    const parts = leftOut.map(([f, n]) => `${n} --${f} checks`);
+    console.log(`note: left out ${parts.join(' and ')} (pass the flag, or none, to run them)`);
+  }
+
   const results = [];
-  for (const check of mod.checks) {
+  for (const check of list) {
     let result;
     try {
       result = await check.run(ctx);

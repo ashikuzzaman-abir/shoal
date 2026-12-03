@@ -1,8 +1,8 @@
 // Runs Python with the given arguments on any OS, so npm scripts never
 // depend on whether the interpreter is called python, python3 or py.
 // SHOAL_PYTHON overrides the search. worker/.venv is used when it exists.
-// worker/ and tools/leverage-log/ are put on PYTHONPATH so
-// `-m shoal_worker` and `-m leverage_log` resolve.
+// worker/, tools/leverage-log/ and agents/py/ are put on PYTHONPATH so
+// `-m shoal_worker`, `-m leverage_log` and `-m shoal_agents` resolve.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
@@ -48,7 +48,11 @@ if (!python) {
   process.exit(127);
 }
 
-const extraPath = [join(root, 'worker'), join(root, 'tools', 'leverage-log')];
+const extraPath = [
+  join(root, 'worker'),
+  join(root, 'tools', 'leverage-log'),
+  join(root, 'agents', 'py'),
+];
 const env = { ...process.env };
 env.PYTHONPATH = [...extraPath, env.PYTHONPATH].filter(Boolean).join(delimiter);
 

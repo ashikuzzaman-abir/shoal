@@ -1,0 +1,11 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-12-04",
+  "tool": "agent-sdk-ts",
+  "version": "0.3.332",
+  "command": "npm run agent:explain -- 12 --live --record <file>, with the budget proxy as ANTHROPIC_BASE_URL and an installed claude 2.1.335 as SHOAL_CLAUDE_BIN",
+  "total_cost_usd": 0.00414835,
+  "issue_id": 12,
+  "notes": "A real run of the reference shoal-explain (TypeScript, Agent SDK 0.3.332) on Windows 11, in a checkout of the Chapter 16 end state plus the reference agents/, through the local budget proxy. Turn cap 12 and budget cap USD 0.25 (the defaults); the run took 11 turns. The structured answer is the model's own and was not checked: it is what a run returned, not a list of Shoal's real defects (the paths do exist). Edited for the fixture: the thinking blocks and thinking_tokens progress messages are removed, the init message keeps only its identifying fields (the machine's skill and plugin lists are gone), fields the consumer never reads (timestamps, request ids, tool_use_result) are dropped, each tool result is cut to 1200 characters (the cut is marked in the text), and the checkout folder is <repo>."
+}

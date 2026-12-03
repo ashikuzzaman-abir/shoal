@@ -46,3 +46,25 @@ node -e "const l=require('./package-lock.json');const c={};for(const[p,v]of Obje
 The Python worker and the Leverage Log use the standard library only; the
 worker's development tools (`worker/requirements-dev.txt`: pytest, MIT, and
 ruff, MIT) are installed separately and are not shipped.
+
+## The agents (Chapter 17 on)
+
+`agents/ts/` is its own package with its own lock, installed only with
+`npm install --prefix agents/ts --omit=optional`; `agents/py/` has the extra
+`live`. Nothing in the root install, and no checkpoint, needs either.
+
+| Package | Version | Licence | Where |
+|---|---|---|---|
+| `@anthropic-ai/claude-agent-sdk` | 0.3.332 | Anthropic's commercial terms (the one exception to the permissive rule) | `agents/ts` |
+| `@anthropic-ai/claude-agent-sdk-<platform>` (eight, optional) | 0.3.332 | the same terms; the Windows one is about 400 MB, which is why it stays out | `agents/ts`, not installed by `--omit=optional` |
+| `@anthropic-ai/sdk` | 1.14.0 | Apache-2.0 on npm (the Agent SDK's peer) | `agents/ts` |
+| `claude-agent-sdk` (PyPI) | 0.2.189 | MIT in its metadata; it drives a bundled Claude Code under the commercial terms | `agents/py`, extra `live` |
+
+The rest of the `agents/ts` lock (checked on 2026-12-04) is MIT, ISC,
+BSD-2-Clause, BSD-3-Clause or Apache-2.0 apart from one package,
+`fast-sha256` 1.3.0 (Unlicense, a public-domain dedication), which
+`@anthropic-ai/sdk` pulls in through `standardwebhooks`. The Python
+extra's tree adds `typing_extensions` (PSF-2.0), `pywin32` (PSF, Windows
+only) and `cffi` (MIT-0). Those four, and the Agent SDK terms, wait for the
+author's yes in the book's `planning/permissions-log.md`. The offline code
+path of both twins uses no third-party package.

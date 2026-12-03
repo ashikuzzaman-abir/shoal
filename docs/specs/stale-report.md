@@ -17,7 +17,8 @@ npm run worker -- stale-report [--db PATH] [--days N] [--today D] [--json]
 - `--days N`: a whole number from 1 to 3650, default 30. Anything else is
   a usage mistake: exit 2, and the message names `--days`.
 - `--today D`: treat this UTC date (`YYYY-MM-DD`) as today. Default: the
-  UTC date now. A bad date exits 2.
+  UTC date now. A bad date exits 2. The worker's today is UTC on purpose:
+  `SHOAL_TZ_OFFSET` does not apply to it.
 
 ## Which issues are stale
 

@@ -18,7 +18,8 @@ calendar day, which is the wrong day for half the world in the evening.
   offset: at `2026-12-01T20:00:00Z` with `+06:00`, today is `2026-12-02`.
 - Every "today" Shoal works out uses it: the reminders' default date, and
   `today`, `tomorrow`, `+3d` and `+2w` in a due date, through the API and
-  the CLI. Stored timestamps stay UTC.
+  the CLI. Stored timestamps stay UTC. The Python worker is outside this
+  rule on purpose: its "today" stays UTC (docs/specs/stale-report.md).
 - The API gets it as an option, `createApp({ db, now, tzOffset })`; the
   server reads the variable through `loadConfig`. A bad value makes
   `createApp` and `loadConfig` throw, and the server does not start.

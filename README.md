@@ -88,6 +88,7 @@ npm run cli -- reminders     list the open issues due today or earlier
 npm run cli -- webhooks list list the registered webhooks, secrets masked
 npm run worker -- weekly-metrics
 npm run worker -- stale-report
+npm run agent:explain -- 12  explain issue 12 (Chapter 17; replay, `--live` is opt-in)
 ```
 
 `npm run dev` keeps running until you press Ctrl+C. The server listens on
@@ -122,7 +123,12 @@ seed command opens the database.
 | `npm run plugin:build` | Generates the `shoal-toolkit` plugin from `.claude/` (Chapter 13); `-- --check` reports drift | Node only |
 | `npm run audit` | The nightly audit (Chapter 15): one headless Claude Code run, report in `audit/reports/`; `-- --print-command` and `-- --replay FILE` need no key | Node, Claude Code and an API key (not for the two test options) |
 | `npm run loop` | The unattended backlog loop (Chapter 16): low-tier tasks on `loop/*` branches, gated by the typecheck and tests; refuses outside the devcontainer except `-- --dry-run` and `-- --print-config` | Node, git, and Claude Code with an API key (not for the two test options) |
-| `npm run test:all` | Typecheck, `npm test`, checkpoint, lab, worker and Leverage Log tests | Node, Python and pytest |
+| `npm run agent:explain` | `shoal-explain` in TypeScript (Chapter 17): replays a recorded run by default; `-- --live` calls the model | Node; `--live` also needs `npm install --prefix agents/ts --omit=optional` and an API key |
+| `npm run agent:explain:py` | The same agent in Python (`agents/py`) | Python; `--live` also needs `python -m pip install ./agents/py[live]` and an API key |
+| `npm run test:agents` | The TypeScript agent's unit tests (Chapter 17) | Node only |
+| `npm run test:agents:py` | The Python agent's unit tests (unittest) | Python |
+| `npm run typecheck:agents` | Type-checks `agents/ts`; `live.ts` only when the SDK is installed | Node only |
+| `npm run test:all` | Typecheck, `npm test`, checkpoint, lab, agent, worker and Leverage Log tests | Node, Python and pytest |
 
 The worker tests need pytest, which `npm install` does not provide. Install
 it once with `python -m pip install --user -r worker/requirements-dev.txt`.
@@ -172,7 +178,7 @@ Each lab's `README.md` says what it contains and how to work through it.
   number. At startup, the migrator compares a checksum of each applied file
   and stops with an error if one has changed.
 - TypeScript code uses relative imports with the `.ts` extension. Python code
-  uses only the standard library, plus pytest for the worker tests.
+  uses only the standard library, plus pytest for the worker tests (the agents' `live` extra is the exception).
 
 ## Layout
 
@@ -193,6 +199,7 @@ Each lab's `README.md` says what it contains and how to work through it.
 | `review-drill/` | Chapter 14's review drill: four pull requests prepared as patches, never merged |
 | `audit/` | Chapter 15's nightly audit: its prompt, the answer and report schemas; reports go in `audit/reports/` (ignored) |
 | `config/models.json` | The one file that names a model (Chapter 15) |
+| `agents/` | `shoal-explain` and the agents after it (Chapter 17 on): `ts/` and `py/` are twins, `schemas/` is shared; only `live` in each imports the Agent SDK |
 | `docs/progress/` | Progress files for work that spans sessions (Chapter 16; format in `docs/specs/long-run.md`) |
 | `loop/` | The backlog loop's worktrees, report and `STOP` file (Chapter 16); ignored by git |
 | `docs/api/openapi.json` | The API description, written by hand; `app/src/openapi.test.ts` keeps it in step with the routes |
