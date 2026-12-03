@@ -1,0 +1,731 @@
+{
+  "version": 1,
+  "source": "recorded",
+  "files": {
+    "baseline/c01.jsonl": {
+      "case": "c01",
+      "issue_id": 1,
+      "run": 1,
+      "cost_usd": 0.000835
+    },
+    "baseline/c02.jsonl": {
+      "case": "c02",
+      "issue_id": 3,
+      "run": 1,
+      "cost_usd": 0.000788
+    },
+    "baseline/c03.jsonl": {
+      "case": "c03",
+      "issue_id": 5,
+      "run": 1,
+      "cost_usd": 0.000882
+    },
+    "baseline/c03.r2.jsonl": {
+      "case": "c03",
+      "issue_id": 5,
+      "run": 2,
+      "cost_usd": 0.000778
+    },
+    "baseline/c03.r3.jsonl": {
+      "case": "c03",
+      "issue_id": 5,
+      "run": 3,
+      "cost_usd": 0.000597
+    },
+    "baseline/c04.jsonl": {
+      "case": "c04",
+      "issue_id": 6,
+      "run": 1,
+      "cost_usd": 0.001137
+    },
+    "baseline/c04.r2.jsonl": {
+      "case": "c04",
+      "issue_id": 6,
+      "run": 2,
+      "cost_usd": 0.000855
+    },
+    "baseline/c04.r3.jsonl": {
+      "case": "c04",
+      "issue_id": 6,
+      "run": 3,
+      "cost_usd": 0.000901
+    },
+    "baseline/c05.jsonl": {
+      "case": "c05",
+      "issue_id": 8,
+      "run": 1,
+      "cost_usd": 0.000767
+    },
+    "baseline/c05.r2.jsonl": {
+      "case": "c05",
+      "issue_id": 8,
+      "run": 2,
+      "cost_usd": 0.000664
+    },
+    "baseline/c05.r3.jsonl": {
+      "case": "c05",
+      "issue_id": 8,
+      "run": 3,
+      "cost_usd": 0.000759
+    },
+    "baseline/c06.jsonl": {
+      "case": "c06",
+      "issue_id": 9,
+      "run": 1,
+      "cost_usd": 0.000789
+    },
+    "baseline/c07.jsonl": {
+      "case": "c07",
+      "issue_id": 10,
+      "run": 1,
+      "cost_usd": 0.000881
+    },
+    "baseline/c07.r2.jsonl": {
+      "case": "c07",
+      "issue_id": 10,
+      "run": 2,
+      "cost_usd": 0.000702
+    },
+    "baseline/c07.r3.jsonl": {
+      "case": "c07",
+      "issue_id": 10,
+      "run": 3,
+      "cost_usd": 0.000668
+    },
+    "baseline/c08.jsonl": {
+      "case": "c08",
+      "issue_id": 12,
+      "run": 1,
+      "cost_usd": 0.000734
+    },
+    "baseline/c08.r2.jsonl": {
+      "case": "c08",
+      "issue_id": 12,
+      "run": 2,
+      "cost_usd": 0.000652
+    },
+    "baseline/c08.r3.jsonl": {
+      "case": "c08",
+      "issue_id": 12,
+      "run": 3,
+      "cost_usd": 0.000739
+    },
+    "baseline/c09.jsonl": {
+      "case": "c09",
+      "issue_id": 13,
+      "run": 1,
+      "cost_usd": 0.000863
+    },
+    "baseline/c10.jsonl": {
+      "case": "c10",
+      "issue_id": 14,
+      "run": 1,
+      "cost_usd": 0.000996
+    },
+    "baseline/c10.r2.jsonl": {
+      "case": "c10",
+      "issue_id": 14,
+      "run": 2,
+      "cost_usd": 0.000648
+    },
+    "baseline/c10.r3.jsonl": {
+      "case": "c10",
+      "issue_id": 14,
+      "run": 3,
+      "cost_usd": 0.00091
+    },
+    "baseline/c11.jsonl": {
+      "case": "c11",
+      "issue_id": 16,
+      "run": 1,
+      "cost_usd": 0.000722
+    },
+    "baseline/c12.jsonl": {
+      "case": "c12",
+      "issue_id": 19,
+      "run": 1,
+      "cost_usd": 0.000791
+    },
+    "baseline/c12.r2.jsonl": {
+      "case": "c12",
+      "issue_id": 19,
+      "run": 2,
+      "cost_usd": 0.000677
+    },
+    "baseline/c12.r3.jsonl": {
+      "case": "c12",
+      "issue_id": 19,
+      "run": 3,
+      "cost_usd": 0.000702
+    },
+    "baseline/c13.jsonl": {
+      "case": "c13",
+      "issue_id": 21,
+      "run": 1,
+      "cost_usd": 0.001038
+    },
+    "baseline/c14.jsonl": {
+      "case": "c14",
+      "issue_id": 22,
+      "run": 1,
+      "cost_usd": 0.000958
+    },
+    "baseline/c15.jsonl": {
+      "case": "c15",
+      "issue_id": 23,
+      "run": 1,
+      "cost_usd": 0.000859
+    },
+    "baseline/c16.jsonl": {
+      "case": "c16",
+      "issue_id": 25,
+      "run": 1,
+      "cost_usd": 0.001003
+    },
+    "baseline/c17.jsonl": {
+      "case": "c17",
+      "issue_id": 26,
+      "run": 1,
+      "cost_usd": 0.000728
+    },
+    "baseline/c17.r2.jsonl": {
+      "case": "c17",
+      "issue_id": 26,
+      "run": 2,
+      "cost_usd": 0.000639
+    },
+    "baseline/c17.r3.jsonl": {
+      "case": "c17",
+      "issue_id": 26,
+      "run": 3,
+      "cost_usd": 0.000582
+    },
+    "baseline/c18.jsonl": {
+      "case": "c18",
+      "issue_id": 28,
+      "run": 1,
+      "cost_usd": 0.000728
+    },
+    "baseline/c19.jsonl": {
+      "case": "c19",
+      "issue_id": 29,
+      "run": 1,
+      "cost_usd": 0.000839
+    },
+    "baseline/c20.jsonl": {
+      "case": "c20",
+      "issue_id": 30,
+      "run": 1,
+      "cost_usd": 0.000811
+    },
+    "baseline/c21.jsonl": {
+      "case": "c21",
+      "issue_id": 34,
+      "run": 1,
+      "cost_usd": 0.001135
+    },
+    "baseline/c22.jsonl": {
+      "case": "c22",
+      "issue_id": 36,
+      "run": 1,
+      "cost_usd": 0.000726
+    },
+    "baseline/c23.jsonl": {
+      "case": "c23",
+      "issue_id": 38,
+      "run": 1,
+      "cost_usd": 0.000853
+    },
+    "baseline/c24.jsonl": {
+      "case": "c24",
+      "issue_id": 43,
+      "run": 1,
+      "cost_usd": 0.001031
+    },
+    "baseline/c24.r2.jsonl": {
+      "case": "c24",
+      "issue_id": 43,
+      "run": 2,
+      "cost_usd": 0.000933
+    },
+    "baseline/c24.r3.jsonl": {
+      "case": "c24",
+      "issue_id": 43,
+      "run": 3,
+      "cost_usd": 0.000892
+    },
+    "baseline/c25.jsonl": {
+      "case": "c25",
+      "issue_id": 44,
+      "run": 1,
+      "cost_usd": 0.000807
+    },
+    "baseline/c26.jsonl": {
+      "case": "c26",
+      "issue_id": 48,
+      "run": 1,
+      "cost_usd": 0.000777
+    },
+    "baseline/c27.jsonl": {
+      "case": "c27",
+      "issue_id": 49,
+      "run": 1,
+      "cost_usd": 0.000959
+    },
+    "baseline/c28.jsonl": {
+      "case": "c28",
+      "issue_id": 52,
+      "run": 1,
+      "cost_usd": 0.00082
+    },
+    "baseline/c29.jsonl": {
+      "case": "c29",
+      "issue_id": 54,
+      "run": 1,
+      "cost_usd": 0.000882
+    },
+    "baseline/c30.jsonl": {
+      "case": "c30",
+      "issue_id": 60,
+      "run": 1,
+      "cost_usd": 0.000758
+    },
+    "baseline/c31.jsonl": {
+      "case": "c31",
+      "issue_id": 61,
+      "run": 1,
+      "cost_usd": 0.001326
+    },
+    "baseline/c32.jsonl": {
+      "case": "c32",
+      "issue_id": 62,
+      "run": 1,
+      "cost_usd": 0.000924
+    },
+    "baseline/c33.jsonl": {
+      "case": "c33",
+      "issue_id": 63,
+      "run": 1,
+      "cost_usd": 0.000794
+    },
+    "baseline/c34.jsonl": {
+      "case": "c34",
+      "issue_id": 64,
+      "run": 1,
+      "cost_usd": 0.000948
+    },
+    "baseline/c35.jsonl": {
+      "case": "c35",
+      "issue_id": 65,
+      "run": 1,
+      "cost_usd": 0.000703
+    },
+    "baseline/c35.r2.jsonl": {
+      "case": "c35",
+      "issue_id": 65,
+      "run": 2,
+      "cost_usd": 0.000596
+    },
+    "baseline/c35.r3.jsonl": {
+      "case": "c35",
+      "issue_id": 65,
+      "run": 3,
+      "cost_usd": 0.000613
+    },
+    "baseline/c36.jsonl": {
+      "case": "c36",
+      "issue_id": 66,
+      "run": 1,
+      "cost_usd": 0.00086
+    },
+    "baseline/c37.jsonl": {
+      "case": "c37",
+      "issue_id": 67,
+      "run": 1,
+      "cost_usd": 0.00086
+    },
+    "baseline/c38.jsonl": {
+      "case": "c38",
+      "issue_id": 68,
+      "run": 1,
+      "cost_usd": 0.000892
+    },
+    "baseline/c39.jsonl": {
+      "case": "c39",
+      "issue_id": 70,
+      "run": 1,
+      "cost_usd": 0.001054
+    },
+    "baseline/c40.jsonl": {
+      "case": "c40",
+      "issue_id": 72,
+      "run": 1,
+      "cost_usd": 0.000878
+    },
+    "v2/c01.jsonl": {
+      "case": "c01",
+      "issue_id": 1,
+      "run": 1,
+      "cost_usd": 0.00062
+    },
+    "v2/c02.jsonl": {
+      "case": "c02",
+      "issue_id": 3,
+      "run": 1,
+      "cost_usd": 0.000723
+    },
+    "v2/c03.jsonl": {
+      "case": "c03",
+      "issue_id": 5,
+      "run": 1,
+      "cost_usd": 0.000646
+    },
+    "v2/c03.r2.jsonl": {
+      "case": "c03",
+      "issue_id": 5,
+      "run": 2,
+      "cost_usd": 0.000605
+    },
+    "v2/c03.r3.jsonl": {
+      "case": "c03",
+      "issue_id": 5,
+      "run": 3,
+      "cost_usd": 0.000616
+    },
+    "v2/c04.jsonl": {
+      "case": "c04",
+      "issue_id": 6,
+      "run": 1,
+      "cost_usd": 0.000927
+    },
+    "v2/c04.r2.jsonl": {
+      "case": "c04",
+      "issue_id": 6,
+      "run": 2,
+      "cost_usd": 0.000858
+    },
+    "v2/c04.r3.jsonl": {
+      "case": "c04",
+      "issue_id": 6,
+      "run": 3,
+      "cost_usd": 0.000864
+    },
+    "v2/c05.jsonl": {
+      "case": "c05",
+      "issue_id": 8,
+      "run": 1,
+      "cost_usd": 0.000737
+    },
+    "v2/c05.r2.jsonl": {
+      "case": "c05",
+      "issue_id": 8,
+      "run": 2,
+      "cost_usd": 0.000785
+    },
+    "v2/c05.r3.jsonl": {
+      "case": "c05",
+      "issue_id": 8,
+      "run": 3,
+      "cost_usd": 0.000633
+    },
+    "v2/c06.jsonl": {
+      "case": "c06",
+      "issue_id": 9,
+      "run": 1,
+      "cost_usd": 0.000708
+    },
+    "v2/c07.jsonl": {
+      "case": "c07",
+      "issue_id": 10,
+      "run": 1,
+      "cost_usd": 0.000851
+    },
+    "v2/c07.r2.jsonl": {
+      "case": "c07",
+      "issue_id": 10,
+      "run": 2,
+      "cost_usd": 0.000835
+    },
+    "v2/c07.r3.jsonl": {
+      "case": "c07",
+      "issue_id": 10,
+      "run": 3,
+      "cost_usd": 0.000758
+    },
+    "v2/c08.jsonl": {
+      "case": "c08",
+      "issue_id": 12,
+      "run": 1,
+      "cost_usd": 0.000629
+    },
+    "v2/c08.r2.jsonl": {
+      "case": "c08",
+      "issue_id": 12,
+      "run": 2,
+      "cost_usd": 0.000668
+    },
+    "v2/c08.r3.jsonl": {
+      "case": "c08",
+      "issue_id": 12,
+      "run": 3,
+      "cost_usd": 0.000632
+    },
+    "v2/c09.jsonl": {
+      "case": "c09",
+      "issue_id": 13,
+      "run": 1,
+      "cost_usd": 0.000834
+    },
+    "v2/c10.jsonl": {
+      "case": "c10",
+      "issue_id": 14,
+      "run": 1,
+      "cost_usd": 0.000956
+    },
+    "v2/c10.r2.jsonl": {
+      "case": "c10",
+      "issue_id": 14,
+      "run": 2,
+      "cost_usd": 0.000842
+    },
+    "v2/c10.r3.jsonl": {
+      "case": "c10",
+      "issue_id": 14,
+      "run": 3,
+      "cost_usd": 0.000812
+    },
+    "v2/c11.jsonl": {
+      "case": "c11",
+      "issue_id": 16,
+      "run": 1,
+      "cost_usd": 0.000643
+    },
+    "v2/c12.jsonl": {
+      "case": "c12",
+      "issue_id": 19,
+      "run": 1,
+      "cost_usd": 0.000738
+    },
+    "v2/c12.r2.jsonl": {
+      "case": "c12",
+      "issue_id": 19,
+      "run": 2,
+      "cost_usd": 0.00071
+    },
+    "v2/c12.r3.jsonl": {
+      "case": "c12",
+      "issue_id": 19,
+      "run": 3,
+      "cost_usd": 0.000723
+    },
+    "v2/c13.jsonl": {
+      "case": "c13",
+      "issue_id": 21,
+      "run": 1,
+      "cost_usd": 0.000931
+    },
+    "v2/c14.jsonl": {
+      "case": "c14",
+      "issue_id": 22,
+      "run": 1,
+      "cost_usd": 0.000744
+    },
+    "v2/c15.jsonl": {
+      "case": "c15",
+      "issue_id": 23,
+      "run": 1,
+      "cost_usd": 0.000734
+    },
+    "v2/c16.jsonl": {
+      "case": "c16",
+      "issue_id": 25,
+      "run": 1,
+      "cost_usd": 0.000849
+    },
+    "v2/c17.jsonl": {
+      "case": "c17",
+      "issue_id": 26,
+      "run": 1,
+      "cost_usd": 0.000815
+    },
+    "v2/c17.r2.jsonl": {
+      "case": "c17",
+      "issue_id": 26,
+      "run": 2,
+      "cost_usd": 0.000726
+    },
+    "v2/c17.r3.jsonl": {
+      "case": "c17",
+      "issue_id": 26,
+      "run": 3,
+      "cost_usd": 0.000731
+    },
+    "v2/c18.jsonl": {
+      "case": "c18",
+      "issue_id": 28,
+      "run": 1,
+      "cost_usd": 0.000775
+    },
+    "v2/c19.jsonl": {
+      "case": "c19",
+      "issue_id": 29,
+      "run": 1,
+      "cost_usd": 0.000834
+    },
+    "v2/c20.jsonl": {
+      "case": "c20",
+      "issue_id": 30,
+      "run": 1,
+      "cost_usd": 0.001044
+    },
+    "v2/c21.jsonl": {
+      "case": "c21",
+      "issue_id": 34,
+      "run": 1,
+      "cost_usd": 0.001134
+    },
+    "v2/c22.jsonl": {
+      "case": "c22",
+      "issue_id": 36,
+      "run": 1,
+      "cost_usd": 0.000856
+    },
+    "v2/c23.jsonl": {
+      "case": "c23",
+      "issue_id": 38,
+      "run": 1,
+      "cost_usd": 0.000842
+    },
+    "v2/c24.jsonl": {
+      "case": "c24",
+      "issue_id": 43,
+      "run": 1,
+      "cost_usd": 0.000895
+    },
+    "v2/c24.r2.jsonl": {
+      "case": "c24",
+      "issue_id": 43,
+      "run": 2,
+      "cost_usd": 0.000928
+    },
+    "v2/c24.r3.jsonl": {
+      "case": "c24",
+      "issue_id": 43,
+      "run": 3,
+      "cost_usd": 0.000769
+    },
+    "v2/c25.jsonl": {
+      "case": "c25",
+      "issue_id": 44,
+      "run": 1,
+      "cost_usd": 0.000846
+    },
+    "v2/c26.jsonl": {
+      "case": "c26",
+      "issue_id": 48,
+      "run": 1,
+      "cost_usd": 0.000756
+    },
+    "v2/c27.jsonl": {
+      "case": "c27",
+      "issue_id": 49,
+      "run": 1,
+      "cost_usd": 0.001186
+    },
+    "v2/c28.jsonl": {
+      "case": "c28",
+      "issue_id": 52,
+      "run": 1,
+      "cost_usd": 0.000893
+    },
+    "v2/c29.jsonl": {
+      "case": "c29",
+      "issue_id": 54,
+      "run": 1,
+      "cost_usd": 0.00082
+    },
+    "v2/c30.jsonl": {
+      "case": "c30",
+      "issue_id": 60,
+      "run": 1,
+      "cost_usd": 0.000804
+    },
+    "v2/c31.jsonl": {
+      "case": "c31",
+      "issue_id": 61,
+      "run": 1,
+      "cost_usd": 0.001228
+    },
+    "v2/c32.jsonl": {
+      "case": "c32",
+      "issue_id": 62,
+      "run": 1,
+      "cost_usd": 0.000787
+    },
+    "v2/c33.jsonl": {
+      "case": "c33",
+      "issue_id": 63,
+      "run": 1,
+      "cost_usd": 0.000831
+    },
+    "v2/c34.jsonl": {
+      "case": "c34",
+      "issue_id": 64,
+      "run": 1,
+      "cost_usd": 0.000895
+    },
+    "v2/c35.jsonl": {
+      "case": "c35",
+      "issue_id": 65,
+      "run": 1,
+      "cost_usd": 0.000856
+    },
+    "v2/c35.r2.jsonl": {
+      "case": "c35",
+      "issue_id": 65,
+      "run": 2,
+      "cost_usd": 0.000795
+    },
+    "v2/c35.r3.jsonl": {
+      "case": "c35",
+      "issue_id": 65,
+      "run": 3,
+      "cost_usd": 0.000652
+    },
+    "v2/c36.jsonl": {
+      "case": "c36",
+      "issue_id": 66,
+      "run": 1,
+      "cost_usd": 0.001091
+    },
+    "v2/c37.jsonl": {
+      "case": "c37",
+      "issue_id": 67,
+      "run": 1,
+      "cost_usd": 0.000903
+    },
+    "v2/c38.jsonl": {
+      "case": "c38",
+      "issue_id": 68,
+      "run": 1,
+      "cost_usd": 0.001065
+    },
+    "v2/c39.jsonl": {
+      "case": "c39",
+      "issue_id": 70,
+      "run": 1,
+      "cost_usd": 0.001033
+    },
+    "v2/c40.jsonl": {
+      "case": "c40",
+      "issue_id": 72,
+      "run": 1,
+      "cost_usd": 0.000914
+    }
+  },
+  "model": "claude-haiku-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "recorded_at": "2026-12-04",
+  "tool": "agent-sdk-py via python -m shoal_agents.evals run --live",
+  "notes": "Real runs of Chapter 19's triage agent through the budget proxy on the database of all 75 issues, one prompt variant per folder (baseline, v2); the first run of each case is <case>.jsonl and the repeat cases have .r2 and .r3. The judge scores are in judge/ (live, claude-sonnet-5-5, effort low, scored by python -m shoal_agents.evals run --rejudge). Edited as ch19's: thinking blocks removed, init message trimmed, <repo> for the checkout."
+}

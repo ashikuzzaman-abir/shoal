@@ -4,6 +4,32 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 20 (ch20-start, ch20-end), 2026-12-04
+
+- `shoal-evals`, an eval harness for the triage agent
+  (`docs/specs/evals.md`), in Python (`agents/py/shoal_agents/evals/`):
+  `npm run evals -- run --variant NAME` replays recorded runs of forty
+  labelled issues and writes `evals/reports/NAME.json` (every figure with its
+  n, by category, the range over three runs of ten cases, the judge's
+  agreement with eight hand scores, and the cost of the run);
+  `-- compare A B` lists the cases that flipped in each direction and gives no
+  verdict; `-- gate --baseline A --candidate B --max-drop X --max-cost-usd Y`
+  exits 1 on a regression or a cost over the cap. `-- run ... --live` runs the
+  real model and the judge with a cost cap and records the runs.
+- The dataset `fixtures/evals/triage-40.jsonl` (ten bugs, twelve features,
+  four questions, six docs, three duplicates, five hostile) and the judge's
+  calibration set `fixtures/evals/judge-calibration.jsonl`.
+- Two variants of the Chapter 19 prompt: `baseline` and `v2` (the same prompt
+  plus what each label means). `triage_live` gained an optional `prompt_fn`.
+- Recordings of both variants in `fixtures/recorded/ch20/` (forty runs and
+  twenty repeat runs each, all real, with the judge's scores, from Haiku
+  through the budget proxy; the judge is Sonnet), `config/models.json` gains
+  `"judge"`, and the report schema is `agents/schemas/eval-report.schema.json`.
+- Checkpoint 20 (Python only), and at the end tag the graders, both reports
+  and `.github/workflows/evals.yml` (replay by default; a live run only on a
+  manual dispatch, with a cost cap).
+- No new packages: the judge call uses the standard library.
+
 ## Chapter 19 (ch19-start, ch19-end), 2026-12-04
 
 - `shoal-triage`, the triage agent (`docs/specs/triage.md`), in Python

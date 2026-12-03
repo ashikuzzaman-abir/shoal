@@ -226,10 +226,19 @@ def triage_replay(
 
 
 async def triage_live(
-    root, issue_id, model, db=None, triage_dir=None, env=None, record=None
+    root,
+    issue_id,
+    model,
+    db=None,
+    triage_dir=None,
+    env=None,
+    record=None,
+    prompt_fn=None,
 ) -> dict:
     """The real model, through live.py (the only file that imports the SDK).
-    The turn and cost caps are in the options; the time cap is here."""
+    The turn and cost caps are in the options; the time cap is here.
+    `prompt_fn(issue, vocabulary)` replaces the prompt (Chapter 20's
+    variants); the default is build_prompt."""
     import importlib
 
     from .options import build_options
@@ -244,7 +253,7 @@ async def triage_live(
             raise ValueError(f"no issue {issue_id}")
         live = importlib.import_module("shoal_agents.triage.live")
         options = build_options(model, root)
-        prompt = build_prompt(issue, load_vocabulary(root))
+        prompt = (prompt_fn or build_prompt)(issue, load_vocabulary(root))
         handlers = make_handlers(ctx, conn)
         trace = []
 

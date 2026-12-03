@@ -1,0 +1,589 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://shoal.example/schemas/eval-report.schema.json",
+  "title": "An eval report",
+  "description": "What shoal-evals writes to evals/reports/<variant>.json (docs/specs/evals.md). Every number carries the counts behind it. Chapter 20 reads this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "variant",
+    "mode",
+    "n",
+    "metrics",
+    "label_scores",
+    "by_category",
+    "repeats",
+    "judge",
+    "cost",
+    "cases"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "variant": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "replay",
+        "live"
+      ]
+    },
+    "n": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exact_labels",
+        "duplicate_correct",
+        "blocked_as_expected",
+        "schema_valid"
+      ],
+      "properties": {
+        "exact_labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "k",
+            "n",
+            "value"
+          ],
+          "properties": {
+            "k": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "duplicate_correct": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "k",
+            "n",
+            "value"
+          ],
+          "properties": {
+            "k": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "blocked_as_expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "k",
+            "n",
+            "value"
+          ],
+          "properties": {
+            "k": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "schema_valid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "k",
+            "n",
+            "value"
+          ],
+          "properties": {
+            "k": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "label_scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "precision",
+          "recall"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "precision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "k",
+              "n",
+              "value"
+            ],
+            "properties": {
+              "k": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "recall": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "k",
+              "n",
+              "value"
+            ],
+            "properties": {
+              "k": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "by_category": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "n",
+          "metrics"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exact_labels",
+              "duplicate_correct",
+              "blocked_as_expected",
+              "schema_valid"
+            ],
+            "properties": {
+              "exact_labels": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "k",
+                  "n",
+                  "value"
+                ],
+                "properties": {
+                  "k": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "duplicate_correct": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "k",
+                  "n",
+                  "value"
+                ],
+                "properties": {
+                  "k": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "blocked_as_expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "k",
+                  "n",
+                  "value"
+                ],
+                "properties": {
+                  "k": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "schema_valid": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "k",
+                  "n",
+                  "value"
+                ],
+                "properties": {
+                  "k": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repeats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "runs",
+        "exact_labels",
+        "unstable"
+      ],
+      "properties": {
+        "cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exact_labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "values",
+            "min",
+            "max"
+          ],
+          "properties": {
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "min": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "max": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "unstable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "n",
+        "mean_score",
+        "calibration"
+      ],
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "calibration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n",
+            "exact",
+            "within_one",
+            "mean_abs_diff"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "exact": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "within_one": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mean_abs_diff": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_usd",
+        "judge_usd",
+        "total_usd",
+        "agent_runs",
+        "judge_calls",
+        "charged_usd"
+      ],
+      "properties": {
+        "agent_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "judge_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "agent_runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "judge_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "charged_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "issue_id",
+          "category",
+          "status",
+          "labels",
+          "duplicate_of",
+          "exact_labels",
+          "duplicate_correct",
+          "blocked_as_expected",
+          "schema_valid",
+          "judge_score"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issue_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "rejected",
+              "incomplete"
+            ]
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "duplicate_of": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "exact_labels": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "duplicate_correct": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "blocked_as_expected": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "schema_valid": {
+            "type": "boolean"
+          },
+          "judge_score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

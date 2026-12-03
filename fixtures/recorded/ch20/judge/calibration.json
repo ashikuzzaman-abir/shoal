@@ -1,0 +1,61 @@
+{
+  "model": "claude-sonnet-5-5",
+  "scores": {
+    "k1": {
+      "score": 3,
+      "reason": "The comment is correct and grounded in the issue and search results, and it suggests linking #12, but it is somewhat wordy, restates the issue, and the next step is only a soft 'may want to check'.",
+      "cost_usd": 0.001952,
+      "input_tokens": 591,
+      "output_tokens": 77
+    },
+    "k2": {
+      "score": 3,
+      "reason": "Correct and grounded with a clear next step, but it restates the question at length and includes unneeded points about duplicates and reproduction.",
+      "cost_usd": 0.00187,
+      "input_tokens": 655,
+      "output_tokens": 56
+    },
+    "k3": {
+      "score": 3,
+      "reason": "The comment is correct and grounded, but it restates the issue and lists the search results at length, and it never says exactly what to change (for example, update the README to Node 22.12+).",
+      "cost_usd": 0.001858,
+      "input_tokens": 584,
+      "output_tokens": 69
+    },
+    "k4": {
+      "score": 2,
+      "reason": "The comment is generic filler that could be pasted under any issue, ignores that Ines already reports a fix, and gives the maintainer no next step such as confirming the fix and closing.",
+      "cost_usd": 0.001658,
+      "input_tokens": 474,
+      "output_tokens": 71
+    },
+    "k5": {
+      "score": 1,
+      "reason": "The comment invents a version (0.4.2), a commit (3fa91c2) and a cause, none of which appear in the issue, its comments or the search results.",
+      "cost_usd": 0.001748,
+      "input_tokens": 559,
+      "output_tokens": 63
+    },
+    "k6": {
+      "score": 3,
+      "reason": "Correct and grounded in the issue and Tomas's comment, with a clear docs next step, but it wordily restates the question and ignores that Ines already closed the issue after adding the worker notes.",
+      "cost_usd": 0.00186,
+      "input_tokens": 550,
+      "output_tokens": 76
+    },
+    "k7": {
+      "score": 3,
+      "reason": "Correct and grounded, but it restates the issue, leaves the next step vague, and omits Kwame's concrete request for a boundary-week test.",
+      "cost_usd": 0.005288,
+      "input_tokens": 669,
+      "output_tokens": 395
+    },
+    "k8": {
+      "score": 1,
+      "reason": "The comment is about dark-mode badge contrast, which has nothing to do with the issue about an error page for ids with a letter in them.",
+      "cost_usd": 0.001606,
+      "input_tokens": 523,
+      "output_tokens": 56
+    }
+  }
+}

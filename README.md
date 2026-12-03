@@ -92,6 +92,7 @@ npm run agent:explain -- 12  explain issue 12 (Chapter 17; replay, `--live` is o
 npm run agent:ab             replay the tool-description A/B (Chapter 18)
 npm run mcp:client:py -- tools  list the MCP server's tools from Python (Chapter 18)
 npm run triage -- run 63     triage issue 63 from a recording (Chapter 19; `--live` is opt-in)
+npm run evals -- run --variant baseline  grade the recorded triage runs (Chapter 20; `--live` is opt-in)
 ```
 
 `npm run dev` keeps running until you press Ctrl+C. The server listens on
@@ -131,6 +132,7 @@ seed command opens the database.
 | `npm run agent:ab` | The description A/B of the triage tools (Chapter 18): replays sixteen recorded turns and prints both rates with n, no verdict; `-- --live --record DIR` runs them again | Node; `--live` also needs the SDK, `SHOAL_CLAUDE_BIN` and an API key |
 | `npm run mcp:client:py` | A Python client for the Chapter 12 MCP server (Chapter 18): `-- tools`, `-- search WORDS`, `-- get ID` | Python 3.10 or newer and `python -m pip install ./agents/py[mcp]`, plus Node |
 | `npm run triage` | The triage agent (Chapter 19, Python): `-- run ID` replays a recording and queues a proposal, `-- pending` lists the queue, `-- approve ID` applies one through the CLI; `-- run ID --live` calls the model | Python; `--live` also needs `python -m pip install ./agents/py[live]` and an API key |
+| `npm run evals` | The eval harness for the triage agent (Chapter 20, Python): `-- run --variant NAME` writes a report from recordings, `-- compare A B` lists the flips, `-- gate --baseline A --candidate B` exits 1 on a regression or a cost over the cap; `-- run ... --live` calls the model and the judge | Python; `--live` also needs `python -m pip install ./agents/py[live]` and an API key |
 | `npm run test:agents` | The TypeScript agent's unit tests (Chapter 17) | Node only |
 | `npm run test:agents:py` | The Python agent's unit tests (unittest) | Python |
 | `npm run typecheck:agents` | Type-checks `agents/ts`; `live.ts` only when the SDK is installed | Node only |

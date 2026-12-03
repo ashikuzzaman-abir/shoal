@@ -21,3 +21,6 @@ RESULT_SCHEMA = _load("explain-result.schema.json")
 
 # What shoal-triage queues for a person to approve (Chapter 19).
 PROPOSAL_SCHEMA = _load("triage-proposal.schema.json")
+
+# What shoal-evals writes for a variant (Chapter 20).
+EVAL_REPORT_SCHEMA = _load("eval-report.schema.json")

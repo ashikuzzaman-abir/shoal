@@ -59,3 +59,6 @@ Thumbs.db
 
 # Triage agent (Chapter 19): its queue, applied proposals and run log.
 /data/triage/
+
+# Eval harness (Chapter 20): a live run's recordings and report stay local.
+/evals/live/
