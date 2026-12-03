@@ -1,0 +1,4 @@
+{
+  "_note": "Test data for npm run verify:end 23, not measurements. One run.",
+  "entries": [{ "task": "sample: onboarding run of a second developer", "mode": "assisted", "tier": "low" }]
+}

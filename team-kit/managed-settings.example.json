@@ -1,12 +1,53 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-    "deny": ["[FILL: permission rules that deny the secret files, the database and git push]"],
-    "ask": ["[FILL: rules for what needs a prompt]"],
-    "allow": ["[FILL: a short list of narrow, read-only or test commands]"],
-    "disableBypassPermissionsMode": "[FILL: the one value this key can take]"
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Read(./config/secrets.local.json)",
+      "Edit(./config/secrets.local.json)",
+      "Read(./data/*.db*)",
+      "Edit(./data/*.db*)",
+      "Bash(git push *)"
+    ],
+    "ask": [
+      "WebFetch",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git clone *)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm ci *)",
+      "Bash(npx *)",
+      "Bash(pip install *)",
+      "Bash(python -m pip *)",
+      "Bash(python3 -m pip *)"
+    ],
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run checkpoint *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)"
+    ],
+    "disableBypassPermissionsMode": "disable"
   },
-  "allowManagedPermissionRulesOnly": "[FILL: true or false, and the cost of true]",
-  "strictKnownMarketplaces": ["[FILL: the marketplace that plugins may come from]"],
-  "companyAnnouncements": ["[FILL: one line shown at the start of a session]"]
+  "allowManagedPermissionRulesOnly": true,
+  "strictKnownMarketplaces": [
+    {
+      "source": "github",
+      "repo": "ashikuzzaman-abir/shoal"
+    }
+  ],
+  "companyAnnouncements": [
+    "Before your first agent session, read CONTRIBUTING-with-agents.md."
+  ]
 }
