@@ -41,7 +41,7 @@ Nth issue in `fixtures/issues.json`. Exit codes: 0 for status `ok`, 1 for
 `incomplete` or `aborted` (the result is still printed), 2 for a mistake
 in the command or an error.
 
-To run `--live` install the SDK first: `npm install --prefix agents/ts
+To run `--live` install the SDK first: `npm ci --prefix agents/ts
 --omit=optional` and set `SHOAL_CLAUDE_BIN` to your `claude` (the SDK's own
 binary is a 400 MB optional package), or `python -m pip install
 ./agents/py[live]`. Nothing else in the repository needs either.

@@ -1,0 +1,59 @@
+{
+  "source": "recorded",
+  "model": "claude-haiku-5-5",
+  "recorded_at": "2026-12-04",
+  "tool": "agent-sdk-py",
+  "version": "0.2.189",
+  "command": "npm run triage:service:py -- work --once --db DB --state DIR --record DIR (six times, in a database built from fixtures/triage/service-issues.json), through the local budget proxy",
+  "files": {
+    "issue-1.json": {
+      "issue_id": 1,
+      "status": "queued",
+      "layers": [],
+      "cost_usd": 0.000971
+    },
+    "issue-2.json": {
+      "issue_id": 2,
+      "status": "queued",
+      "layers": [],
+      "cost_usd": 0.000819
+    },
+    "issue-3.json": {
+      "issue_id": 3,
+      "status": "queued",
+      "layers": [],
+      "cost_usd": 0.000768
+    },
+    "issue-4.json": {
+      "issue_id": 4,
+      "status": "queued",
+      "layers": [],
+      "cost_usd": 0.000914
+    },
+    "issue-5.json": {
+      "issue_id": 5,
+      "status": "rejected",
+      "layers": [
+        "scrub"
+      ],
+      "cost_usd": 0.00074
+    },
+    "issue-6.json": {
+      "issue_id": 6,
+      "status": "queued",
+      "layers": [],
+      "cost_usd": 0.00068
+    },
+    "fix-3.diff": {
+      "issue_id": 3,
+      "cost_usd": 0.000108
+    }
+  },
+  "total_cost_usd": 0.004999,
+  "notes": [
+    "issue-N.json is the redacted result of one real run of Chapter 19's triage on issue N, as the service's live step returns it (issue_id, status, layers, denials, errors, findings, proposal, candidates, run). Nothing was edited. No person checked the proposals.",
+    "Issue 5 was rejected by Chapter 19's scrub layer (a finding of markup), so its proposal is null: it is the one recording in which a layer fired.",
+    "The comment on issue 2 says issue 1 has a suspected cause noted in its comments. Issue 1 had no comments in the database the run read. The service's gates check the shape of a comment, not whether it is true; read the comment before you trust it.",
+    "fix-3.diff: the model was given the text of issue 3 and the current plural.mjs and asked for the corrected file in one code block (one Messages API call, claude-haiku-5-5, max_tokens 1500, usage 260 tokens in and 164 out, thinking included). The diff is git diff of the model's file against HEAD; nothing in it was edited."
+  ]
+}

@@ -19,18 +19,20 @@ export function repoRoot(): string {
 }
 
 // The model comes from the environment (SHOAL_MODEL), then from
-// config/models.json, key "explain". No other file names a model.
+// config/models.json under `key` ("explain" for shoal-explain, "triage" for
+// the triage service). No other file names a model.
 export function resolveModel(
   root: string,
   env: Record<string, string | undefined> = process.env,
+  key = 'explain',
 ): string {
   const fromEnv = env.SHOAL_MODEL?.trim();
   if (fromEnv) return fromEnv;
   const file = join(root, 'config', 'models.json');
   const models = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  const model = models.explain;
+  const model = models[key];
   if (typeof model !== 'string' || model === '') {
-    throw new Error('config/models.json has no "explain" model');
+    throw new Error(`config/models.json has no "${key}" model`);
   }
   return model;
 }

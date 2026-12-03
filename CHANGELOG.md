@@ -4,6 +4,26 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 21 (ch21-start, ch21-end), 2026-12-04
+
+- The triage agent as a service (`docs/specs/triage-service.md`), twice: a
+  Python twin (`agents/py/shoal_agents/service/`, `npm run triage:service:py`)
+  and a TypeScript twin (`agents/ts/src/service/`, `npm run triage:service`),
+  one command-line contract: `intake` (signature, age, one job per signed
+  delivery id), `work --once` (retry with backoff, then dead; kill switch; a
+  daily cost envelope; the comment only after every check, labels always
+  waiting for a person), `kill`, `status --json`, `serve` on the loopback
+  address and a draft pull request bundle for `good-first-fix` issues, with
+  its gate run in a temporary worktree.
+- `config/triage-service.json`, recordings of six agent runs and one fix
+  draft in `fixtures/recorded/ch21/`, the six issues and the planted
+  good-first-fix task under `fixtures/triage/`, container templates in
+  `agents/` and checkpoint 21.
+- `resolveModel` in `agents/ts/src/config.ts` takes the config key as a third
+  parameter (default `explain`). The README, `docs/specs/explain.md` and the
+  typecheck script say `npm ci --prefix agents/ts --omit=optional` (a
+  Chapter 17 follow-up).
+
 ## Chapter 20 (ch20-start, ch20-end), 2026-12-04
 
 - `shoal-evals`, an eval harness for the triage agent

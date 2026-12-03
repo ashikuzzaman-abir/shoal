@@ -1,0 +1,10 @@
+{
+  "_note": "The task behind issue 3 of service-issues.json. The service never takes a command from an issue: the gate comes from config/triage-service.json and is repeated here so the chapter can show it.",
+  "version": 1,
+  "issue": 3,
+  "label": "good-first-fix",
+  "files": ["fixtures/triage/gff-task/plural.mjs"],
+  "gate": ["node", "--test", "fixtures/triage/gff-task/plural.check.mjs"],
+  "protected": ["fixtures/triage/gff-task/plural.check.mjs"],
+  "fails_at_start": true
+}

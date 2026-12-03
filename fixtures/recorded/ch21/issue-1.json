@@ -1,0 +1,23 @@
+{
+  "issue_id": 1,
+  "status": "queued",
+  "layers": [],
+  "denials": [],
+  "errors": [],
+  "findings": [],
+  "proposal": {
+    "issue_id": 1,
+    "labels": [
+      "bug"
+    ],
+    "duplicate_of": null,
+    "comment": "This looks like a bug: accented characters in issue titles come out garbled in the CSV export, while the web list shows them correctly. A likely cause is that the CSV is written as UTF-8 without a byte order mark, so spreadsheet apps that assume a legacy encoding misread it. Someone should export an issue with an accented title, such as \"Cafe\" with an acute e, and open the file in a spreadsheet to confirm. No similar issues were found.",
+    "needs_repro": true
+  },
+  "candidates": [],
+  "run": {
+    "subtype": "success",
+    "turns": 3,
+    "cost_usd": 0.00097054
+  }
+}

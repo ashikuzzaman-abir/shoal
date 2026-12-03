@@ -1,0 +1,10 @@
+diff --git a/fixtures/triage/gff-task/plural.mjs b/fixtures/triage/gff-task/plural.mjs
+index a8cfa8c..48163c6 100644
+--- a/fixtures/triage/gff-task/plural.mjs
++++ b/fixtures/triage/gff-task/plural.mjs
+@@ -1,4 +1,4 @@
+ // Builds the count phrase of the summary line: "3 issues".
+ export function pluralise(count, word) {
+-  return `${count} ${word}s`;
++  return count === 1 ? `${count} ${word}` : `${count} ${word}s`;
+ }

@@ -93,6 +93,7 @@ npm run agent:ab             replay the tool-description A/B (Chapter 18)
 npm run mcp:client:py -- tools  list the MCP server's tools from Python (Chapter 18)
 npm run triage -- run 63     triage issue 63 from a recording (Chapter 19; `--live` is opt-in)
 npm run evals -- run --variant baseline  grade the recorded triage runs (Chapter 20; `--live` is opt-in)
+npm run triage:service -- status --json  the triage service, TypeScript twin (Chapter 21; `triage:service:py` is the Python twin)
 ```
 
 `npm run dev` keeps running until you press Ctrl+C. The server listens on
@@ -127,11 +128,12 @@ seed command opens the database.
 | `npm run plugin:build` | Generates the `shoal-toolkit` plugin from `.claude/` (Chapter 13); `-- --check` reports drift | Node only |
 | `npm run audit` | The nightly audit (Chapter 15): one headless Claude Code run, report in `audit/reports/`; `-- --print-command` and `-- --replay FILE` need no key | Node, Claude Code and an API key (not for the two test options) |
 | `npm run loop` | The unattended backlog loop (Chapter 16): low-tier tasks on `loop/*` branches, gated by the typecheck and tests; refuses outside the devcontainer except `-- --dry-run` and `-- --print-config` | Node, git, and Claude Code with an API key (not for the two test options) |
-| `npm run agent:explain` | `shoal-explain` in TypeScript (Chapter 17): replays a recorded run by default; `-- --live` calls the model | Node; `--live` also needs `npm install --prefix agents/ts --omit=optional` and an API key |
+| `npm run agent:explain` | `shoal-explain` in TypeScript (Chapter 17): replays a recorded run by default; `-- --live` calls the model | Node; `--live` also needs `npm ci --prefix agents/ts --omit=optional` and an API key |
 | `npm run agent:explain:py` | The same agent in Python (`agents/py`) | Python; `--live` also needs `python -m pip install ./agents/py[live]` and an API key |
 | `npm run agent:ab` | The description A/B of the triage tools (Chapter 18): replays sixteen recorded turns and prints both rates with n, no verdict; `-- --live --record DIR` runs them again | Node; `--live` also needs the SDK, `SHOAL_CLAUDE_BIN` and an API key |
 | `npm run mcp:client:py` | A Python client for the Chapter 12 MCP server (Chapter 18): `-- tools`, `-- search WORDS`, `-- get ID` | Python 3.10 or newer and `python -m pip install ./agents/py[mcp]`, plus Node |
 | `npm run triage` | The triage agent (Chapter 19, Python): `-- run ID` replays a recording and queues a proposal, `-- pending` lists the queue, `-- approve ID` applies one through the CLI; `-- run ID --live` calls the model | Python; `--live` also needs `python -m pip install ./agents/py[live]` and an API key |
+| `npm run triage:service` | The triage agent as a service (Chapter 21, TypeScript twin; `triage:service:py` is the Python twin): `-- intake` checks one signed webhook delivery and queues a job, `-- work --once --replay fixtures/recorded/ch21` works it, `-- kill on`, `-- status --json`, `-- serve` on the loopback address | Node (Python for the twin); without `--replay` a job is worked live and needs an API key |
 | `npm run evals` | The eval harness for the triage agent (Chapter 20, Python): `-- run --variant NAME` writes a report from recordings, `-- compare A B` lists the flips, `-- gate --baseline A --candidate B` exits 1 on a regression or a cost over the cap; `-- run ... --live` calls the model and the judge | Python; `--live` also needs `python -m pip install ./agents/py[live]` and an API key |
 | `npm run test:agents` | The TypeScript agent's unit tests (Chapter 17) | Node only |
 | `npm run test:agents:py` | The Python agent's unit tests (unittest) | Python |

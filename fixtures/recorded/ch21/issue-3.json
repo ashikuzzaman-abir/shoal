@@ -1,0 +1,26 @@
+{
+  "issue_id": 3,
+  "status": "queued",
+  "layers": [],
+  "denials": [],
+  "errors": [],
+  "findings": [],
+  "proposal": {
+    "issue_id": 3,
+    "labels": [
+      "bug",
+      "good-first-fix"
+    ],
+    "duplicate_of": null,
+    "comment": "This looks like a real bug: the count-phrase helper in fixtures/triage/gff-task/plural.mjs always appends \"s\", so a count of 1 renders as \"1 issues\". The expected behaviour is \"1 issue\", with the plural kept for all other counts, including 0. The fix should be small and contained to that helper, and it can be checked by reading the code and its output for counts 0, 1 and 2. The only similar candidate from the search (CSV export and accented letters) is unrelated, so this is not marked as a duplicate. Reproduction should not be needed because the defect is visible in the code.",
+    "needs_repro": false
+  },
+  "candidates": [
+    1
+  ],
+  "run": {
+    "subtype": "success",
+    "turns": 3,
+    "cost_usd": 0.000768365
+  }
+}

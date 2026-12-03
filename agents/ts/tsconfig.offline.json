@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "include": ["src/**/*.ts"],
-  "exclude": ["src/live.ts"]
+  "exclude": ["src/live.ts", "src/service/live.ts"]
 }

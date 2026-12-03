@@ -1,0 +1,27 @@
+{
+  "issue_id": 4,
+  "status": "queued",
+  "layers": [],
+  "denials": [],
+  "errors": [],
+  "findings": [],
+  "proposal": {
+    "issue_id": 4,
+    "labels": [
+      "question",
+      "docs"
+    ],
+    "duplicate_of": null,
+    "comment": "This is a question about whether Shoal can serve data/shoal.db from a read-only mount, and whether it always tries to write to the database. The similar issues found (CSV export encoding, pluralization in a summary line) are unrelated, so this is not marked as a duplicate. A maintainer should confirm how the database is opened and whether the web server needs write access, for example for WAL files, locks or sessions. If read-only operation is supported, the answer belongs in the docs. If it is not, this is a feature request to consider. No reproduction is needed.",
+    "needs_repro": false
+  },
+  "candidates": [
+    1,
+    3
+  ],
+  "run": {
+    "subtype": "success",
+    "turns": 3,
+    "cost_usd": 0.0009141800000000001
+  }
+}

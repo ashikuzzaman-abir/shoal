@@ -1,0 +1,12 @@
+# What stays out of the image (the build context is the repository root).
+.env
+.env.*
+config/secrets.local.json
+*.local.json
+data
+.git
+node_modules
+agents/ts/node_modules
+.venv
+worker/.venv
+test-results

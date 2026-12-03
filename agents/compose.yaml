@@ -1,0 +1,31 @@
+# Template for the triage service of Chapter 21. From the repository root:
+#   export SHOAL_WEBHOOK_SECRET=...        (the secret of your Shoal webhook)
+#   docker compose -f agents/compose.yaml up --build
+# The secret is passed through from your shell, never written here. The port
+# is published on the loopback address only; to take webhooks from another
+# machine put a reverse proxy with TLS in front of it, do not open the port.
+# The checkpoint reads this file; it never runs it.
+services:
+  triage-service:
+    build:
+      context: ..
+      dockerfile: agents/Dockerfile
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      SHOAL_WEBHOOK_SECRET: ${SHOAL_WEBHOOK_SECRET:?set it in your shell}
+    volumes:
+      - triage-state:/app/data/triage
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    # The Python twin instead:
+    # command: ["node", "scripts/py.mjs", "-m", "shoal_agents.service", "serve", "--host", "0.0.0.0"]
+
+volumes:
+  triage-state: {}

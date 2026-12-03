@@ -28,6 +28,8 @@
     "agent:explain": "node --import tsx agents/ts/src/main.ts",
     "agent:explain:py": "node scripts/py.mjs -m shoal_agents",
     "triage": "node scripts/py.mjs -m shoal_agents.triage",
+    "triage:service": "node --import tsx agents/ts/src/service/main.ts",
+    "triage:service:py": "node scripts/py.mjs -m shoal_agents.service",
     "evals": "node scripts/py.mjs -m shoal_agents.evals",
     "agent:ab": "node --import tsx agents/ts/src/ab.ts",
     "mcp:client:py": "node scripts/py.mjs -m shoal_agents.mcp_client",

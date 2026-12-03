@@ -1,0 +1,31 @@
+{
+  "_note": "Six issues for Chapter 21, created in this order in an empty database (ids 1 to 6). The recordings in fixtures/recorded/ch21 are runs on exactly these. Issue 3 is the good-first-fix task (fixtures/triage/good-first-fix.json). Issue 2 repeats issue 1 on purpose.",
+  "version": 1,
+  "issues": [
+    {
+      "title": "CSV export mangles accented letters",
+      "body": "Exporting issues whose titles contain accents, such as 'Cafe' with an acute accent on the e, gives garbled letters when the file is opened in a spreadsheet. The same issue looks fine in the web list."
+    },
+    {
+      "title": "Accents are broken in the CSV export",
+      "body": "When I export to CSV, names with accented letters come out wrong in my spreadsheet program. Plain ASCII titles are fine."
+    },
+    {
+      "title": "Summary line says 1 issues instead of 1 issue",
+      "body": "The helper that builds the count phrase in the summary line (fixtures/triage/gff-task/plural.mjs) always adds an s, so one issue reads '1 issues'. It should say '1 issue' and keep the s for every other count, including 0.",
+      "labels": ["good-first-fix"]
+    },
+    {
+      "title": "Can I open Shoal on a read-only database file?",
+      "body": "I want to point the web server at a copy of data/shoal.db that sits on a read-only mount, so people can browse it. Does Shoal support that, or does it always try to write?"
+    },
+    {
+      "title": "Add a --due-before filter to shoal list",
+      "body": "I would like to see only the issues due before a given date, for example shoal list --due-before 2026-12-31, so I can plan the month. Today I list everything and read the dates by eye."
+    },
+    {
+      "title": "README quick start names the wrong Node version",
+      "body": "The quick start says Node 18 is enough, but package.json asks for Node 22.12 or newer and the install fails on 18. Please make the README match."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "_note": "Settings of the triage service (docs/specs/triage-service.md). Every key is optional; these are the defaults. The webhook secret is never here: it comes from SHOAL_WEBHOOK_SECRET.",
+  "version": 1,
+  "daily_cap_usd": 0.5,
+  "max_attempts": 3,
+  "backoff_seconds": [60, 300],
+  "tolerance_seconds": 300,
+  "gate": ["node", "--test", "fixtures/triage/gff-task/plural.check.mjs"],
+  "protected_paths": ["fixtures/triage/gff-task/plural.check.mjs"],
+  "max_patch_bytes": 20000
+}

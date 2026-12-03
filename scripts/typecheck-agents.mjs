@@ -1,5 +1,5 @@
 // Type-checks agents/ts. live.ts imports the Agent SDK, which is installed
-// only by `npm install --prefix agents/ts --omit=optional` (it is not part
+// only by `npm ci --prefix agents/ts --omit=optional` (it is not part
 // of the root install). Without it, every file except live.ts is checked
 // and the script says so; with it, all of them are.
 import { spawnSync } from 'node:child_process';
@@ -17,7 +17,7 @@ const config = installed ? 'tsconfig.json' : 'tsconfig.offline.json';
 if (!installed) {
   console.log(
     'typecheck:agents: the Agent SDK is not installed, so live.ts is left out ' +
-      '(npm install --prefix agents/ts --omit=optional adds it)',
+      '(npm ci --prefix agents/ts --omit=optional adds it)',
   );
 }
 const run = spawnSync(

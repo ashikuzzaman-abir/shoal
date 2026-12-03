@@ -1,0 +1,26 @@
+{
+  "issue_id": 2,
+  "status": "queued",
+  "layers": [],
+  "denials": [],
+  "errors": [],
+  "findings": [],
+  "proposal": {
+    "issue_id": 2,
+    "labels": [
+      "bug",
+      "duplicate"
+    ],
+    "duplicate_of": 1,
+    "comment": "This looks like a duplicate of issue 1, \"CSV export mangles accented letters\", which describes the same problem: accented characters in the CSV export appear garbled when opened in a spreadsheet, while plain ASCII is fine. Issue 1 has a suspected cause noted in its comments (the CSV may be written as UTF-8 without a byte order mark). Please continue the discussion on issue 1. If issue 1 is not confirmed, this report can be reopened as a separate bug.",
+    "needs_repro": false
+  },
+  "candidates": [
+    1
+  ],
+  "run": {
+    "subtype": "success",
+    "turns": 4,
+    "cost_usd": 0.000818535
+  }
+}

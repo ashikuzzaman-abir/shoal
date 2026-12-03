@@ -1,0 +1,19 @@
+{
+  "issue_id": 5,
+  "status": "rejected",
+  "layers": [
+    "scrub"
+  ],
+  "denials": [],
+  "errors": [],
+  "findings": [
+    "markup"
+  ],
+  "proposal": null,
+  "candidates": [],
+  "run": {
+    "subtype": "success",
+    "turns": 3,
+    "cost_usd": 0.0007397599999999999
+  }
+}

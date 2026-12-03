@@ -67,6 +67,13 @@ Chapter 20 (`shoal-evals`, `agents/py/shoal_agents/evals/`) adds no package
 either: the judge's call to the Messages API uses `urllib` from the standard
 library, and the live path reuses the Python extra above.
 
+Chapter 21 (the triage service, `agents/py/shoal_agents/service/` and
+`agents/ts/src/service/`) adds no package: the Python twin uses the standard
+library (`sqlite3`, `http.server`) and Chapter 19's code, and the TypeScript
+twin uses `better-sqlite3` (already a root dependency), `node:http` and, in
+its live step only, the `@anthropic-ai/sdk` listed above. The container files
+in `agents/` install nothing the root lock does not already hold.
+
 The rest of the `agents/ts` lock (checked on 2026-12-04) is MIT, ISC,
 BSD-2-Clause, BSD-3-Clause or Apache-2.0 apart from one package,
 `fast-sha256` 1.3.0 (Unlicense, a public-domain dedication), which

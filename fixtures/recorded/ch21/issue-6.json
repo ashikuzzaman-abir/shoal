@@ -1,0 +1,26 @@
+{
+  "issue_id": 6,
+  "status": "queued",
+  "layers": [],
+  "denials": [],
+  "errors": [],
+  "findings": [],
+  "proposal": {
+    "issue_id": 6,
+    "labels": [
+      "docs"
+    ],
+    "duplicate_of": null,
+    "comment": "The README quick start says Node 18 is enough, but package.json requires Node 22.12 or newer, so the install fails on 18. This is a documentation error: the README should state the same minimum Node version as package.json. The similar issues returned (CSV accents, summary pluralization) are unrelated, so this is not marked as a duplicate. No reproduction needed beyond checking package.json against the README.",
+    "needs_repro": false
+  },
+  "candidates": [
+    2,
+    3
+  ],
+  "run": {
+    "subtype": "success",
+    "turns": 3,
+    "cost_usd": 0.0006799550000000001
+  }
+}
