@@ -1,0 +1,7 @@
+{
+  "_note": "Test data for npm run verify:end 21, not measurements. One run per twin.",
+  "entries": [
+    { "task": "sample: service python twin", "mode": "assisted", "tier": "high" },
+    { "task": "sample: service typescript twin", "mode": "assisted", "tier": "high" }
+  ]
+}
