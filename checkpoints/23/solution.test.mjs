@@ -34,19 +34,22 @@ test('reference kit: managed settings pass check 2', () => {
   assert.deepEqual(checkManaged(text('managed-settings.example.json')), []);
 });
 
-test('reference kit: the managed file repeats every permission rule of the project file', () => {
-  const project = JSON.parse(readFileSync(join(root, '.claude', 'settings.json'), 'utf8'));
+test('reference kit: the managed file repeats each rule of the project file', () => {
+  const settings = join(root, '.claude', 'settings.json');
+  const project = JSON.parse(readFileSync(settings, 'utf8'));
   const managed = JSON.parse(text('managed-settings.example.json'));
   for (const list of ['deny', 'ask', 'allow']) {
     for (const rule of project.permissions[list]) {
-      assert.ok(managed.permissions[list].includes(rule), `${list} rule ${rule} is missing`);
+      const found = managed.permissions[list].includes(rule);
+      assert.ok(found, `${list} rule ${rule} is missing`);
     }
   }
 });
 
 test('reference kit: the pull request template has exactly four boxes', () => {
   assert.deepEqual(checkPrTemplate(text('agent-pr-template.md')), []);
-  assert.equal((text('agent-pr-template.md').match(/^- \[ \]/gm) ?? []).length, 4);
+  const boxes = text('agent-pr-template.md').match(/^- \[ \]/gm) ?? [];
+  assert.equal(boxes.length, 4);
 });
 
 test('reference kit: the review policy passes check 4', () => {
@@ -69,11 +72,11 @@ test('reference kit: workshop segments are eight and add up to 90', () => {
   assert.equal(workshopSegments(text('workshop-90min.md')).segments.length, 8);
 });
 
-test('reference kit: the workshop times the onboarding run the log looks for', () => {
+test('reference kit: the workshop times the onboarding run the log wants', () => {
   assert.match(text('workshop-90min.md'), /onboarding/);
 });
 
-test('reference kit: the plugin and the marketplace file are named and validate', () => {
+test('reference kit: the plugin and marketplace file are named and valid', () => {
   assert.deepEqual(checkPointers(kit.files, root), []);
 });
 
