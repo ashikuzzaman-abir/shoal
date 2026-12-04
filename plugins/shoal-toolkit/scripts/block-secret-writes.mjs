@@ -10,9 +10,9 @@
 // a file. The patterns are built from pieces so that this file does not
 // itself look like it holds a key to a secret scanner.
 //
-// Tested on Windows 11 (Git Bash and PowerShell 5.1) with Node 22.18. Node
+// Tested on Windows 11 (Git Bash) with Node 22.18. Node
 // standard library only, so it is meant to behave the same on macOS and
-// Linux; it has not been run there yet.
+// Linux; it has not been run there, or in PowerShell 5.1, yet.
 import { readFileSync } from 'node:fs';
 
 const SELF = 'block-secret-writes';

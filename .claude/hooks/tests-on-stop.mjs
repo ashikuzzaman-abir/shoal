@@ -15,9 +15,9 @@
 // start, or an event it cannot read, exits 1: Claude stops, and the user
 // sees a hook error instead of a silent pass.
 //
-// Tested on Windows 11 (Git Bash and PowerShell 5.1) with Node 22.18. Node
+// Tested on Windows 11 (Git Bash) with Node 22.18. Node
 // standard library only, so it is meant to behave the same on macOS and
-// Linux; it has not been run there yet.
+// Linux; it has not been run there, or in PowerShell 5.1, yet.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
