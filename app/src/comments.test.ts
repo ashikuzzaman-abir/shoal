@@ -9,7 +9,7 @@ const count = (db: ReturnType<typeof testApp>['db']): number =>
   (db.prepare('SELECT COUNT(*) AS n FROM comments').get() as { n: number }).n;
 
 describe('POST /api/issues/:id/comments', () => {
-  it('stores a valid comment with the trimmed author and the server time', async () => {
+  it('stores a valid comment with the trimmed author and server time', async () => {
     const { app, db } = testApp();
     const id = addIssue(db);
     const res = await sendJson(app, 'POST', `/api/issues/${id}/comments`, {
@@ -27,7 +27,7 @@ describe('POST /api/issues/:id/comments', () => {
     expect(comment.created_at).toBe(NOW.toISOString());
   });
 
-  it('answers a bad field with 400, the field in the message and nothing stored', async () => {
+  it('answers a bad field with 400 naming the field, storing nothing', async () => {
     const { app, db } = testApp();
     const id = addIssue(db, { updated_at: '2026-11-01T08:00:00.000Z' });
     const cases: [unknown, string][] = [
@@ -90,6 +90,22 @@ describe('POST /api/issues/:id/comments', () => {
     expect(count(db)).toBe(0);
   });
 
+  it('takes an issue id of more than one digit', async () => {
+    const { app, db } = testApp();
+    for (let n = 0; n < 12; n += 1) addIssue(db);
+    for (const id of [10, 12]) {
+      const res = await sendJson(app, 'POST', `/api/issues/${id}/comments`, {
+        author: 'Ines',
+        body: 'hi',
+      });
+      expect(res.status, `issue ${id}`).toBe(201);
+      expect(((await res.json()) as Comment).issue_id).toBe(id);
+    }
+    const listed = await app.request('/api/issues/10/comments');
+    expect(listed.status).toBe(200);
+    expect(((await listed.json()) as Body).comments).toHaveLength(1);
+  });
+
   it('sends no webhook for a refused comment', async () => {
     const { app, db } = testApp();
     const id = addIssue(db);
@@ -122,7 +138,7 @@ describe('POST /api/issues/:id/comments', () => {
     expect(after).toBe(before + 1);
   });
 
-  it('still lists comments oldest first and 404s a missing issue on GET', async () => {
+  it('lists comments oldest first and 404s a missing issue on GET', async () => {
     const { app, db } = testApp();
     const id = addIssue(db);
     addComment(db, id, 'Ines', 'first');

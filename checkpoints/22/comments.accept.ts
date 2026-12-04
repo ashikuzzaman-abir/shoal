@@ -36,9 +36,11 @@ interface World {
 function world(): World {
   const db = openDatabase(':memory:');
   openDbs.push(db);
-  db.prepare(
-    "INSERT INTO issues (title, created_at, updated_at) VALUES ('Target', ?, ?)",
-  ).run(OLD, OLD);
+  // Twelve issues, so that an id of two digits names a real issue.
+  const seed = db.prepare(
+    'INSERT INTO issues (title, created_at, updated_at) VALUES (?, ?, ?)',
+  );
+  for (let n = 1; n <= 12; n += 1) seed.run(`Target ${n}`, OLD, OLD);
   const app = createApp({ db, now: () => NOW });
   async function send(path: string, init: RequestInit): Promise<Reply> {
     const res = await app.request(path, init);
@@ -107,6 +109,9 @@ describe('comment validation', () => {
     expect(w.updated(1)).toBe(NOW.toISOString());
     const listed = await w.get('/api/issues/1/comments');
     expect(listed.body.comments).toHaveLength(1);
+    const tenth = await w.post(10, good);
+    expect(tenth.status, 'issue 10').toBe(201);
+    expect(tenth.body.issue_id).toBe(10);
   });
 
   it('refuses a comment with no author', async () => {

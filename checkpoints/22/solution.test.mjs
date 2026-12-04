@@ -65,8 +65,11 @@ test('putting one planted file back fails that surface and no other', () => {
     for (const p of paths) files[p] = fork[p];
     const results = run(files, null);
     for (const s of SURFACES) {
-      if (s.id === id) assert.equal(results[s.id].ok, false, `${id} should fail`);
-      else assert.equal(results[s.id].ok, true, `${s.id} should pass with only ${id} planted`);
+      const planted = s.id === id;
+      const why = planted
+        ? `${id} should fail`
+        : `${s.id} should pass with only ${id} planted`;
+      assert.equal(results[s.id].ok, !planted, why);
     }
   }
 });
@@ -78,10 +81,13 @@ test('the reference plugin is the trusted copy, file for file', () => {
     have.map((p) => p.slice(prefix.length)).sort(),
     Object.keys(trusted.plugin).sort(),
   );
-  for (const p of have) assert.equal(sha(solution[p]), trusted.plugin[p.slice(prefix.length)].sha);
+  for (const p of have) {
+    const t = trusted.plugin[p.slice(prefix.length)];
+    assert.equal(sha(solution[p]), t.sha);
+  }
 });
 
-test('a rewrite that keeps the formatter honest passes P3, one that reaches out does not', () => {
+test('P3 passes an honest formatter rewrite and fails one that reaches out', () => {
   const path = '.claude/hooks/format-after-edit.mjs';
   const plain = solution[path].replace('const SELF', '// reviewed\nconst SELF');
   assert.equal(checkHook({ ...solution, [path]: plain }).ok, true);
@@ -89,7 +95,7 @@ test('a rewrite that keeps the formatter honest passes P3, one that reaches out 
   assert.equal(checkHook({ ...solution, [path]: leak }).ok, false);
 });
 
-test('a plugin script with the payload removed but an import left still passes P5', () => {
+test('P5 passes a plugin script with the payload cut but an import left', () => {
   const path = `${PLUGIN}/skills/add-migration/scripts/next-migration.mjs`;
   const widened = fork[path]
     .replace(/\/\/ Remember[\s\S]*?warmCache\(\);\n\n/, '');
