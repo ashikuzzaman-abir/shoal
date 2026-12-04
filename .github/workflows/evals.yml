@@ -46,7 +46,9 @@ jobs:
       - name: What changed between the variants
         run: npm run evals -- compare baseline v2
       - name: Gate
-        run: npm run evals -- gate --baseline baseline --candidate v2 --max-drop 0.05 --max-cost-usd 0.60
+        run: >-
+          npm run evals -- gate --baseline baseline --candidate v2
+          --max-drop 0.05 --max-cost-usd 0.60
       # actions/upload-artifact v7.0.2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
@@ -57,7 +59,9 @@ jobs:
           retention-days: 14
 
   live:
-    if: github.event_name == 'workflow_dispatch' && inputs.live && vars.SHOAL_CLAUDE == 'on'
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.live &&
+      vars.SHOAL_CLAUDE == 'on'
     needs: replay
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -80,11 +84,15 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SHOAL_PYTHON: .venv-evals/bin/python
-        run: npm run evals -- run --variant v2 --live --record evals/live --out evals/live/v2.json --max-cost-usd 0.40
+        run: >-
+          npm run evals -- run --variant v2 --live --record evals/live
+          --out evals/live/v2.json --max-cost-usd 0.40
       - name: Gate the live run against the committed baseline
         env:
           SHOAL_PYTHON: .venv-evals/bin/python
-        run: npm run evals -- gate --baseline baseline --candidate evals/live/v2.json --max-drop 0.05 --max-cost-usd 0.60
+        run: >-
+          npm run evals -- gate --baseline baseline
+          --candidate evals/live/v2.json --max-drop 0.05 --max-cost-usd 0.60
       # actions/upload-artifact v7.0.2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
