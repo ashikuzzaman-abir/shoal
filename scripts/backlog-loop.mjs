@@ -358,7 +358,8 @@ function main(argv) {
 
   if (options.dryRun) {
     console.log(
-      `loop (dry run): ${tasks.length} eligible task(s), cap ${config.maxIterations}`,
+      `loop (dry run): ${tasks.length} eligible task(s), ` +
+        `cap ${config.maxIterations}`,
     );
     for (const t of tasks) console.log(`  ${t.id}  ${t.title}`);
     console.log(`agent: ${JSON.stringify(config.agentCmd)}`);

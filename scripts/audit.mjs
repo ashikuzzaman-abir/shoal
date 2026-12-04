@@ -183,7 +183,8 @@ function main(argv) {
   writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
   const high = report.findings.filter((f) => f.severity === 'high').length;
   console.log(
-    `audit: ${report.findings.length} findings (${high} high), ${report.turns} turns, ` +
+    `audit: ${report.findings.length} findings (${high} high), ` +
+      `${report.turns} turns, ` +
       `USD ${report.cost_usd}; wrote ${relative(root, file).split('\\').join('/')}`,
   );
   return high > 0 ? 1 : 0;

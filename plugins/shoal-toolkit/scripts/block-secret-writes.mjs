@@ -59,9 +59,9 @@ function main() {
     for (const [kind, pattern] of PATTERNS) {
       if (pattern.test(text)) {
         block(
-          `the new text for ${file} holds what looks like ${kind}. Keys stay out of ` +
-            'files in this repository: read them from the environment, and use a ' +
-            'placeholder in examples.',
+          `the new text for ${file} holds what looks like ${kind}. ` +
+            'Keys stay out of files in this repository: read them from the ' +
+            'environment, and use a placeholder in examples.',
         );
         return;
       }

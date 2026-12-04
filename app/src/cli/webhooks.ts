@@ -131,7 +131,8 @@ export async function webhooks(ctx: Ctx): Promise<void> {
       return deliveries(ctx);
     default:
       throw new UsageError(
-        `unknown webhooks command: ${sub} (use add, list, remove, deliver or deliveries)`,
+        `unknown webhooks command: ${sub} ` +
+          '(use add, list, remove, deliver or deliveries)',
       );
   }
 }
