@@ -75,6 +75,27 @@ class ConsumeTests(unittest.TestCase):
         result = asyncio.run(consume(replay(RECORDED / "explain-ok.jsonl"), 12))
         self.assertEqual(result["status"], "ok")
 
+    def test_the_messages_of_one_response_count_once_by_their_id(self):
+        def said(message_id, read, written):
+            message = {
+                "role": "assistant",
+                "content": [],
+                "usage": {"input_tokens": read, "output_tokens": written},
+            }
+            if message_id is not None:
+                message["id"] = message_id
+            return {"type": "assistant", "message": message, "session_id": "s"}
+
+        ended = run([said("m1", 100, 5), said("m1", 100, 20), said("m2", 100, 7)])
+        self.assertEqual(ended["status"], "incomplete")
+        self.assertEqual(
+            ended["cost"],
+            {"usd": None, "input_tokens": 200, "output_tokens": 27, "turns": 2},
+        )
+        unnamed = run([said(None, 100, 5), said(None, 100, 5)])
+        self.assertEqual(unnamed["cost"]["turns"], 2)
+        self.assertEqual(unnamed["cost"]["input_tokens"], 200)
+
     def test_a_success_between_the_errors_resets_the_count(self):
         root = repo_root()
         bad = {"tool": "Read", "input": {"file_path": "no/such.ts"}}

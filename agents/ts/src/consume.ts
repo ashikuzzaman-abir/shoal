@@ -4,6 +4,7 @@
 import { LIMITS } from './config.ts';
 import type {
   Answer,
+  AssistantMessage,
   ConsumeContext,
   ContentBlock,
   ExplainResult,
@@ -46,6 +47,32 @@ function tokens(usage: Usage | undefined): { input: number; output: number } {
       (u.cache_creation_input_tokens ?? 0) +
       (u.cache_read_input_tokens ?? 0),
     output: u.output_tokens ?? 0,
+  };
+}
+
+// The turns and tokens of a run that ended without a result message.
+// The messages of one model response share its id and each repeats that
+// response's usage, so a response is counted once, with the usage of its
+// latest message. A message with no id counts on its own.
+function tally() {
+  const byId = new Map<string, { input: number; output: number }>();
+  const unnamed: { input: number; output: number }[] = [];
+  return {
+    add(message: AssistantMessage): void {
+      const t = tokens(message.message.usage);
+      const id = message.message.id;
+      if (typeof id === 'string' && id !== '') byId.set(id, t);
+      else unnamed.push(t);
+    },
+    cost(): ExplainResult['cost'] {
+      const all = [...byId.values(), ...unnamed];
+      return {
+        usd: null,
+        input_tokens: all.reduce((n, t) => n + t.input, 0),
+        output_tokens: all.reduce((n, t) => n + t.output, 0),
+        turns: all.length,
+      };
+    },
   };
 }
 
@@ -93,16 +120,11 @@ export async function consume(
   messages: AsyncIterable<WireMessage> | Iterable<WireMessage>,
   ctx: ConsumeContext,
 ): Promise<ExplainResult> {
-  let turns = 0;
-  let input = 0;
-  let output = 0;
+  const counts = tally();
   let streak = 0;
   for await (const message of messages) {
     if (message.type === 'assistant') {
-      turns += 1;
-      const t = tokens(message.message.usage);
-      input += t.input;
-      output += t.output;
+      counts.add(message);
     } else if (message.type === 'user') {
       const content = message.message.content;
       const blocks: ContentBlock[] = Array.isArray(content) ? content : [];
@@ -115,7 +137,7 @@ export async function consume(
             ...empty(ctx.issueId),
             status: 'aborted',
             reason: `${streak} tool errors in a row`,
-            cost: { usd: null, input_tokens: input, output_tokens: output, turns },
+            cost: counts.cost(),
           };
         }
       }
@@ -126,6 +148,6 @@ export async function consume(
   return {
     ...empty(ctx.issueId),
     reason: 'the stream ended without a result message',
-    cost: { usd: null, input_tokens: input, output_tokens: output, turns },
+    cost: counts.cost(),
   };
 }

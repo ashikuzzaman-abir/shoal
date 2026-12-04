@@ -69,6 +69,35 @@ describe('consume', () => {
     expect(result.cost.turns).toBe(3);
   });
 
+  it('counts the messages of one response once, by their id', async () => {
+    const said = (id: string | undefined, input: number, output: number) =>
+      ({
+        type: 'assistant',
+        message: {
+          role: 'assistant',
+          ...(id === undefined ? {} : { id }),
+          content: [],
+          usage: { input_tokens: input, output_tokens: output },
+        },
+        session_id: 's',
+      }) as WireMessage;
+    const ended = await consume(
+      [said('m1', 100, 5), said('m1', 100, 20), said('m2', 100, 7)],
+      { issueId: 1 },
+    );
+    expect(ended.status).toBe('incomplete');
+    expect(ended.cost).toEqual({
+      usd: null,
+      input_tokens: 200,
+      output_tokens: 27,
+      turns: 2,
+    });
+    const twice = [said(undefined, 100, 5), said(undefined, 100, 5)];
+    const unnamed = await consume(twice, { issueId: 1 });
+    expect(unnamed.cost.turns).toBe(2);
+    expect(unnamed.cost.input_tokens).toBe(200);
+  });
+
   it('does not abort when a success comes between the errors', async () => {
     const root = repoRoot();
     const bad = { tool: 'Read', input: { file_path: 'no/such.ts' } };

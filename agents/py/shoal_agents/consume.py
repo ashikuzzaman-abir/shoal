@@ -40,6 +40,35 @@ def _tokens(usage):
     return read, usage.get("output_tokens") or 0
 
 
+class _Tally:
+    """The turns and tokens of a run that ended without a result message.
+
+    The messages of one model response share its id and each repeats that
+    response's usage, so a response is counted once, with the usage of its
+    latest message. A message with no id counts on its own."""
+
+    def __init__(self):
+        self._by_id = {}
+        self._unnamed = []
+
+    def add(self, message: dict) -> None:
+        counts = _tokens(message.get("usage"))
+        message_id = message.get("id")
+        if isinstance(message_id, str) and message_id != "":
+            self._by_id[message_id] = counts
+        else:
+            self._unnamed.append(counts)
+
+    def cost(self) -> dict:
+        counts = list(self._by_id.values()) + self._unnamed
+        return {
+            "usd": None,
+            "input_tokens": sum(read for read, _ in counts),
+            "output_tokens": sum(written for _, written in counts),
+            "turns": len(counts),
+        }
+
+
 def _empty(issue_id: int) -> dict:
     return {
         "issue_id": issue_id,
@@ -80,14 +109,12 @@ def _finished(issue_id: int, result: dict) -> dict:
 
 async def consume(messages, issue_id: int, on_abort=None) -> dict:
     """`messages` is an async iterable of wire dicts (replay or live)."""
-    turns = read = written = streak = 0
+    counts = _Tally()
+    streak = 0
     async for message in messages:
         kind = message.get("type")
         if kind == "assistant":
-            turns += 1
-            more_read, more_written = _tokens(message["message"].get("usage"))
-            read += more_read
-            written += more_written
+            counts.add(message["message"])
         elif kind == "user":
             content = message["message"].get("content")
             for block in content if isinstance(content, list) else []:
@@ -100,21 +127,11 @@ async def consume(messages, issue_id: int, on_abort=None) -> dict:
                     out = _empty(issue_id)
                     out["status"] = "aborted"
                     out["reason"] = f"{streak} tool errors in a row"
-                    out["cost"] = {
-                        "usd": None,
-                        "input_tokens": read,
-                        "output_tokens": written,
-                        "turns": turns,
-                    }
+                    out["cost"] = counts.cost()
                     return out
         elif kind == "result":
             return _finished(issue_id, message)
     out = _empty(issue_id)
     out["reason"] = "the stream ended without a result message"
-    out["cost"] = {
-        "usd": None,
-        "input_tokens": read,
-        "output_tokens": written,
-        "turns": turns,
-    }
+    out["cost"] = counts.cost()
     return out
