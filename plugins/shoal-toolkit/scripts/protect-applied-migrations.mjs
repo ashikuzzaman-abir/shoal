@@ -9,9 +9,12 @@
 // cannot read, or a command it cannot follow that mentions the folder, is
 // blocked. It never writes a file.
 //
-// Tested on Windows 11 (Git Bash and PowerShell 5.1) with Node 22.18. Node
-// standard library only and no shell, so it is meant to behave the same on
-// macOS and Linux; it has not been run there yet.
+// Tested on Windows 11 (Git Bash) with Node 22.18. A PowerShell 5.1 hand
+// test on one machine did not get that far: the piped event reached Node
+// with a byte-order mark and the hook refused it as not valid JSON, so pipe
+// hand tests from Git Bash. Node standard library only and no shell, so it
+// is meant to behave the same on macOS and Linux; it has not been run there
+// yet.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { posix } from 'node:path';
 
