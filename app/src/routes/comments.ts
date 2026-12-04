@@ -12,7 +12,7 @@ export function commentRoutes(db: Database, now: () => Date): Hono {
   // The id in the path, when it is a positive whole number and an issue
   // with that id exists; a 404 otherwise.
   function existingIssue(raw: string): number {
-    const id = /^[1-9]d*$/.test(raw) ? Number(raw) : 0;
+    const id = /^[1-9]\d*$/.test(raw) ? Number(raw) : 0;
     if (!issueExists(db, id)) throw new NotFoundError(`issue ${raw} not found`);
     return id;
   }
