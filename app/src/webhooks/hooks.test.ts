@@ -16,7 +16,8 @@ describe('webhook tables', () => {
     const { db } = testApp();
     const names = db
       .prepare(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'webhook%'",
+        'SELECT name FROM sqlite_master ' +
+          "WHERE type = 'table' AND name LIKE 'webhook%'",
       )
       .all()
       .map((r) => (r as { name: string }).name)
