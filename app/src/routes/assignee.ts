@@ -48,7 +48,11 @@ export function assigneeRoutes(db: Database, now: () => Date): Hono {
     const issue = find(c.req.param('id'));
     const input = await readJson(c);
     if (input === null || typeof input !== 'object' || Array.isArray(input)) {
-      throw new HttpError(400, 'invalid_request', 'request body must be a JSON object');
+      throw new HttpError(
+        400,
+        'invalid_request',
+        'request body must be a JSON object',
+      );
     }
     const given = (input as { assignee?: unknown }).assignee;
     if (typeof given !== 'string' || given.trim() === '') {

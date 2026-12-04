@@ -35,7 +35,7 @@ const coded = (status: number, code: string, message: string): Reply => ({
 const EARLIER = '2026-11-01T08:00:00.000Z';
 
 describe('PUT /api/issues/:id/assignee', () => {
-  it('stores the normalised name, returns the issue and marks it updated', async () => {
+  it('stores the normalised name, returns the issue, marks it updated', async () => {
     const t = testApp();
     const id = addIssue(t.db, { title: 'Owned' });
     const res = await call(t, 'PUT', `/api/issues/${id}/assignee`, {
@@ -72,7 +72,12 @@ describe('PUT /api/issues/:id/assignee', () => {
     expect(await call(t, 'PUT', path, '[]')).toEqual(
       coded(400, 'invalid_request', 'request body must be a JSON object'),
     );
-    for (const body of [{}, { assignee: ' ' }, { assignee: 3 }, { assignee: null }]) {
+    for (const body of [
+      {},
+      { assignee: ' ' },
+      { assignee: 3 },
+      { assignee: null },
+    ]) {
       expect(await call(t, 'PUT', path, body)).toEqual(
         coded(400, 'invalid_request', ASSIGNEE_REQUIRED),
       );
@@ -92,7 +97,10 @@ describe('DELETE /api/issues/:id/assignee', () => {
     t.db.prepare('UPDATE issues SET updated_at = ? WHERE id = ?').run(EARLIER, id);
     const cleared = await call(t, 'DELETE', `/api/issues/${id}/assignee`);
     expect(cleared.status).toBe(200);
-    expect(cleared.body).toMatchObject({ assignee: null, updated_at: NOW.toISOString() });
+    expect(cleared.body).toMatchObject({
+      assignee: null,
+      updated_at: NOW.toISOString(),
+    });
     const other = addIssue(t.db);
     const again = await call(t, 'DELETE', `/api/issues/${other}/assignee`);
     expect(again.body).toMatchObject({ assignee: null, updated_at: EARLIER });

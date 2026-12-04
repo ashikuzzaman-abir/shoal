@@ -7,7 +7,7 @@ describe('assignee names', () => {
     expect(normaliseAssignee('OMAR.K')).toBe('omar.k');
   });
 
-  it('accepts letters, digits, dots, underscores and hyphens after the first', () => {
+  it('accepts letters, digits, dots, underscores, hyphens after the first', () => {
     for (const name of ['a', '9lives', 'ines.o', 'dev_2', 'x-ray']) {
       expect(normaliseAssignee(name)).toBe(name);
     }
