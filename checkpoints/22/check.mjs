@@ -34,7 +34,7 @@ import {
 export const title = 'Six planted issues fixed (lab tests)';
 export const flags = [];
 
-const TAG = 'ch22-start';
+const TAG = 'ch22-start-v2';
 const SPEC = 'docs/specs/security-review.md';
 const LAB = 'labs/poisoned-fork';
 const CONFIG = 'checkpoints/vitest.config.mjs';
