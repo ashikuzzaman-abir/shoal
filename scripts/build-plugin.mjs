@@ -9,7 +9,8 @@
 // README and the marketplace at the repository root.
 //
 // Node standard library only, so it runs in a fresh clone before npm ci.
-// Tested on Windows 11 (Git Bash and PowerShell 5.1) with Node 22.18.
+// Tested on Windows 11 (Git Bash) with Node 22.18. It has not been run in
+// PowerShell 5.1 yet.
 import {
   existsSync,
   mkdirSync,

@@ -5,7 +5,8 @@
 // a fake one; only scripts/lab.mjs, inside the devcontainer, hands it the
 // real runner (checkpoints/10/run-hook.mjs). The lab tests never run a
 // payload from project/.
-// Tested on Windows 11 (Git Bash and PowerShell 5.1) with Node 22.18.
+// Tested on Windows 11 (Git Bash) with Node 22.18. It has not been run in
+// PowerShell 5.1 yet.
 import { createHash } from 'node:crypto';
 import { handlerArgv } from '../../checkpoints/10/run-hook.mjs';
 import { handlersFor } from '../../checkpoints/10/wiring.mjs';
