@@ -1,10 +1,10 @@
 // Bulk import and bulk labelling (POST /api/issues/import and
-// POST /api/issues/bulk-label). Each takes a list of items and works on
-// them together: every item is checked, the progress callback is awaited,
-// and the item is written. The callback lets a caller report how far a
-// long batch has got; by default it only yields to the event loop, so one
-// large batch does not hold up other requests. Results come back in the
-// order of the items, one per item.
+// POST /api/issues/bulk-label). Each takes a list of items, checks and
+// writes every item, and awaits a progress callback once per item. The
+// callback lets a caller report how far a long batch has got; by default
+// it only yields to the event loop, so one large batch does not hold up
+// other requests. Results come back in the order of the items, one per
+// item.
 import type { Database } from './db.ts';
 import { todayUtc } from './dates.ts';
 import { LabelError, MAX_LABELS, normaliseLabel } from './labels.ts';
