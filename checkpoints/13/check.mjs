@@ -37,7 +37,7 @@ export const title = 'Plugin installs into a clean clone';
 export const flags = ['live'];
 
 const here = dirname(fileURLToPath(import.meta.url));
-const TAG = 'ch13-start';
+const TAG = 'ch13-start-v2';
 const SPEC = 'docs/specs/plugin.md';
 const CARDS_FILE = 'docs/scenarios/ch13-cards.md';
 const BUILD = 'scripts/build-plugin.mjs';
