@@ -79,9 +79,10 @@ BSD-2-Clause, BSD-3-Clause or Apache-2.0 apart from one package,
 `fast-sha256` 1.3.0 (Unlicense, a public-domain dedication), which
 `@anthropic-ai/sdk` pulls in through `standardwebhooks`. The Python
 extra's tree adds `typing_extensions` (PSF-2.0), `pywin32` (PSF, Windows
-only) and `cffi` (MIT-0). Those four, and the Agent SDK terms, wait for the
-author's yes in the book's `planning/permissions-log.md`. The offline code
-path of both twins uses no third-party package.
+only) and `cffi` (MIT-0). Those four, and the Agent SDK terms, were accepted
+on 2026-12-04 by Claude under the author's delegation; a lawyer's review
+before 1.0 is still open. The offline code path of both twins uses no
+third-party package.
 
 ### Added at Chapter 18 (`ch18-start`)
 
