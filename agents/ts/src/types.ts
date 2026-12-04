@@ -39,6 +39,8 @@ export interface AssistantMessage {
   type: 'assistant';
   message: {
     role: 'assistant';
+    // The id of the model response; the messages of one response share it.
+    id?: string;
     model?: string;
     content: ContentBlock[];
     usage?: Usage;
