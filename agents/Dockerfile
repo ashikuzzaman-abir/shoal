@@ -3,11 +3,16 @@
 #   docker compose -f agents/compose.yaml up --build
 # The checkpoint reads this file; it never builds it. It starts the
 # TypeScript twin. To run the Python twin instead, change the command (the
-# compose file shows how).
+# compose file shows how). The compose file also mounts the tracker's
+# database, which work --once needs; the image itself holds no data and no
+# .git (see Dockerfile.dockerignore).
 FROM node:22-bookworm-slim
 
+# The pinned SQLite package is compiled during npm ci, and this slim image
+# has no compiler: make and g++ are here for that step.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates git python3 \
+  && apt-get install -y --no-install-recommends \
+    ca-certificates g++ git make python3 \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

@@ -4,6 +4,19 @@
 # The secret is passed through from your shell, never written here. The port
 # is published on the loopback address only; to take webhooks from another
 # machine put a reverse proxy with TLS in front of it, do not open the port.
+# The service receives and queues webhooks. To work a queued job in the
+# same container, replay the recorded agent results, for example
+#   docker compose -f agents/compose.yaml exec triage-service \
+#     npm run --silent triage:service -- work --once \
+#     --replay fixtures/recorded/ch21
+# The worker reads the issue and posts the comment through the shoal
+# command, so the tracker's database is mounted from the host below. The
+# image cannot run the live agent step: no key is passed in, and the
+# Anthropic SDK comes with agents/ts, whose packages the image does not
+# install. Run a live work --once from a clone. A draft pull request needs
+# a Git repository too, and the image has none (.git stays out of the
+# build context): in the container the draft bundle records that its
+# worktree could not be made, and the job still finishes.
 # The checkpoint reads this file; it never runs it.
 services:
   triage-service:
@@ -14,8 +27,13 @@ services:
       - "127.0.0.1:8090:8090"
     environment:
       SHOAL_WEBHOOK_SECRET: ${SHOAL_WEBHOOK_SECRET:?set it in your shell}
+      # The database the shoal command opens (default data/shoal.db).
+      SHOAL_DB: /app/tracker/shoal.db
     volumes:
       - triage-state:/app/data/triage
+      # The host's data/ folder, writable, for the tracker's database: SQLite
+      # writes its journal beside the file, so the folder is mounted.
+      - ../data:/app/tracker
     read_only: true
     tmpfs:
       - /tmp
