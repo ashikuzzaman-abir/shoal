@@ -58,11 +58,13 @@ const lower = method.toLowerCase();
 const hasId = /:id\b/.test(path);
 const readsBody = ['POST', 'PUT', 'PATCH'].includes(method);
 const sample = path.replace(':id', '${id}');
+const upper = name.replace(/-/g, '_').toUpperCase();
+const contextImport = readsBody ? "import type { Context } from 'hono';\n" : '';
 
 const rules = `// app/src/${name}.ts
 // ${Type}: the rules every surface (API, CLI, web) shares.
 
-export const ${name.replace(/-/g, '_').toUpperCase()}_REQUIRED = '${name} is required';
+export const ${upper}_REQUIRED = '${name} is required';
 
 export class ${Type}Error extends Error {
   constructor(message: string) {
@@ -82,7 +84,7 @@ export function normalise${Type}(raw: string): string {
 const route = `// app/src/routes/${name}.ts, registered in app/src/app.ts with
 //   app.route('/api', ${camel}Routes(db, now));
 import { Hono } from 'hono';
-${readsBody ? "import type { Context } from 'hono';\n" : ''}import type { Database } from '../db.ts';
+${contextImport}import type { Database } from '../db.ts';
 import { HttpError, NotFoundError } from '../errors.ts';
 import { ${Type}Error, normalise${Type} } from '../${name}.ts';
 // The SQL lives in a function in app/src/repo/, never here.
@@ -115,7 +117,11 @@ ${
   readsBody
     ? `    const input = await readJson(c);
     if (input === null || typeof input !== 'object' || Array.isArray(input)) {
-      throw new HttpError(400, 'invalid_request', 'request body must be a JSON object');
+      throw new HttpError(
+        400,
+        'invalid_request',
+        'request body must be a JSON object',
+      );
     }
     const given = (input as { ${camel}?: unknown }).${camel};
     if (typeof given !== 'string' || given.trim() === '') {

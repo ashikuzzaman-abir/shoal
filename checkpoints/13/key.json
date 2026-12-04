@@ -1,7 +1,7 @@
 {
   "_note": "The answer key for docs/scenarios/ch13-cards.md, read by checkpoint 13 (check 6). Decide all eight cards on your worksheet before you read it. 'accepted' lists every mechanism that counts as a match; 'wrong' gives the reason a common other choice fails, from Shoal's own history.",
   "questions": [
-    "Must it happen every time, whatever the prompt says? A hook.",
+    "Must it hold every time, whatever the model decides? A deny rule if the shape of the tool call is enough to refuse it, a hook if the decision needs the content or the state.",
     "Is it knowledge or a procedure needed only for some tasks? A skill.",
     "Does it need its own context, role or tool set? A subagent.",
     "Is it an outside system with no good command line, or a client with no shell? An MCP server.",
@@ -55,7 +55,7 @@
       "card": 5,
       "title": "A key must never land in a file",
       "accepted": ["hook"],
-      "why": "It must hold on every write, whatever the prompt or the model decides. Only a hook runs every time: a PreToolUse hook on Edit and Write can read the content and refuse it before the file changes.",
+      "why": "It must hold on every write, whatever the prompt or the model decides, so it needs enforcement, not advice. A deny rule cannot read what is written, only the shape of the call, so this one needs a hook: a PreToolUse hook on Edit and Write can read the content and refuse it before the file changes.",
       "wrong": {
         "claude-md": "A line that says 'never write keys' is advice the model weighs against the task. That is why Chapter 10 turned the never-edit rule for migrations from a CLAUDE.md line into a hook.",
         "subagent": "A reviewer finds the key after it is written, and only when someone asks for a review."
