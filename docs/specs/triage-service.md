@@ -143,8 +143,8 @@ The order is fixed:
 anywhere before the comment fails the attempt:
 
 1. Read the issue from Shoal: `node app/bin/shoal.mjs show ID --json [--db
-   FILE]` (as an argument list, no shell). The title and labels come from
-   here; the payload only told you the id.
+   FILE]` (as an argument list, no shell). Without `--db`, pass none on, so
+   that the command line uses `SHOAL_DB`. The title and labels come from here; the payload only told you the id.
 2. The agent step (below) returns a result. Its cost, if any, goes to the
    `costs` table for today even when the job fails later.
 3. If the issue carries the label `good-first-fix`, make the draft pull
@@ -202,7 +202,8 @@ The gate runs in a temporary worktree, never in your checkout: `git
 worktree add --detach TMP HEAD`, `git apply` the patch there, run `gate`
 from the config with `TMP` as the working directory (a first word of `node`
 means the Node that runs the service), then remove the worktree whatever
-happened. Before applying, the patch is refused (`applied` false, `passed`
+happened. A worktree that cannot be made, for example outside a Git
+repository, goes into `problems`, and the job still finishes. Before applying, the patch is refused (`applied` false, `passed`
 false, the reason in `problems`) when it is larger than `max_patch_bytes`,
 names a path outside the repository (absolute, or with `..`), a path under
 `.git/`, or any path in `protected_paths` (the gate's own test: a patch that

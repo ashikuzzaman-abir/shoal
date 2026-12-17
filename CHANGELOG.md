@@ -12,6 +12,8 @@ its end tag holds the finished work. Dates are the tags' commit dates.
   there checkpoint 02 still prints SKIP.
 - On `main`, the Python agents now ask for Python 3.10 or newer: on 3.9 three
   of their tests fail, because `Path.write_text` has no `newline` argument.
+- On `main`, the triage service's spec says what happens without `--db` and
+  when the temporary worktree cannot be made.
 
 ## Chapter 24 (ch24-start, ch24-end), 2026-12-04
 
