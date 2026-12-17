@@ -53,7 +53,8 @@ with the result. Then write characterisation tests in
 `app/src/characterisation.test.ts`: at least ten tests that record what
 Shoal does today through its API, its web pages and its CLI, using the
 helpers in `app/src/testing.ts`. They describe the code as it is, not as
-it should be.
+it should be. Pin what a user or a client can see, not something a later
+step removes, such as the list page's one count query per row (step 3).
 
 Done when: the new tests pass against the code you have not touched yet.
 

@@ -21,9 +21,9 @@
 
   // Only the repository itself is mounted, by the default workspace
   // mount. No home folder, no SSH or cloud credentials, no Docker socket.
-  // node_modules in the workspace belongs to the host, and the labs need
-  // only Node itself. The backlog loop's gate (tsc, vitest) does need
-  // Shoal's packages: run npm ci inside the container first, which
-  // replaces the host's node_modules, and npm ci on the host afterwards.
+  // The labs and the backlog loop need Shoal's packages, and packages
+  // installed on Windows or macOS do not work in here. So open a second
+  // clone that is never installed on the host, and run npm ci once inside
+  // the container.
   "mounts": []
 }

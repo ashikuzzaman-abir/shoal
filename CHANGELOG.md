@@ -14,6 +14,7 @@ its end tag holds the finished work. Dates are the tags' commit dates.
   of their tests fail, because `Path.write_text` has no `newline` argument.
 - On `main`, the triage service's spec says what happens without `--db` and
   when the temporary worktree cannot be made.
+- On `main`, the devcontainer's comments ask for a clone of its own.
 
 ## Chapter 24 (ch24-start, ch24-end), 2026-12-04
 

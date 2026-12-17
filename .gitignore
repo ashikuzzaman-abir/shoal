@@ -54,6 +54,9 @@ Thumbs.db
 # Nightly audit reports (Chapter 15): written by npm run audit.
 /audit/reports/
 
+# Written by the devcontainer command line.
+/.devcontainer/devcontainer-lock.json
+
 # The backlog loop (Chapter 16): worktrees, the STOP file and the report.
 /loop/
 
