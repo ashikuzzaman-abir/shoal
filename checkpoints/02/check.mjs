@@ -1,5 +1,5 @@
 // Checkpoint 02: the phase-labelling worksheet matches the answer key.
-// Until the author adds the real transcript, every check SKIPs (exit 3).
+// While the transcript or the key is a placeholder, every check SKIPs (exit 3).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {

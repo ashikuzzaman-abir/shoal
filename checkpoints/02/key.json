@@ -1,13 +1,33 @@
 {
   "version": 1,
-  "status": "placeholder",
+  "status": "ready",
   "labels": ["Plan", "Explore", "Edit", "Verify", "Steer"],
   "pass_ratio": 0.8,
   "transcripts": [
     {
       "id": "session",
       "file": "transcripts/ch02-session.txt",
-      "blocks": {}
+      "blocks": {
+        "B01": ["Explore"],
+        "B02": ["Explore", "Verify"],
+        "B03": ["Edit"],
+        "B04": ["Verify"],
+        "B05": ["Verify", "Plan"],
+        "B06": ["Steer"],
+        "B07": ["Plan"],
+        "B08": ["Steer"],
+        "B09": ["Explore"],
+        "B10": ["Verify", "Explore"],
+        "B11": ["Verify", "Explore"],
+        "B12": ["Verify", "Explore"],
+        "B13": ["Explore"],
+        "B14": ["Verify"],
+        "B15": ["Verify"],
+        "B16": ["Verify"],
+        "B17": ["Verify", "Edit"],
+        "B18": ["Verify", "Edit"],
+        "B19": ["Verify", "Plan"]
+      }
     }
   ]
 }

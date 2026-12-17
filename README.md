@@ -11,7 +11,8 @@ standard-library Python tool for timing your own work.
 ## Requirements
 
 - Node.js 22.12 or newer, with npm
-- Python 3.9 or newer (for the worker, the Leverage Log and their tests)
+- Python 3.9 or newer (for the worker, the Leverage Log and their tests);
+  3.10 or newer for the Python agents in `agents/py`
 - Git
 - Google Chrome, optional, only for `npm run smoke`
 

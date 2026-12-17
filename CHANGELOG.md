@@ -4,6 +4,15 @@ What changed in Shoal at each chapter's tags, newest first. A chapter's
 start tag holds what the reader begins with (specs, checkpoint, worksheet);
 its end tag holds the finished work. Dates are the tags' commit dates.
 
+## Chapter 2 v2 (ch02-start-v2, ch02-end-v2), 2026-12-18
+
+- `transcripts/ch02-session.txt` is a recorded Claude Code session, and
+  `checkpoints/02/key.json` labels its 19 blocks, so checkpoint 02 scores the
+  worksheet. Tags from `ch02-start` to `ch24-end-v2` keep the placeholder, and
+  there checkpoint 02 still prints SKIP.
+- On `main`, the Python agents now ask for Python 3.10 or newer: on 3.9 three
+  of their tests fail, because `Path.write_text` has no `newline` argument.
+
 ## Chapter 24 (ch24-start, ch24-end), 2026-12-04
 
 - Leverage Log 0.3.0 (`tools/leverage-log/`, provided at the start tag):

@@ -1,6 +1,451 @@
-[AUTHOR: paste the real transcript from Chapter 1's bug B session here.
-Strip emoji and any secret values, and wrap lines at 85 characters. Start
-each block with a line of the form "=== B01 ===", numbering from B01 with no
-gaps. Then fill in checkpoints/02/key.json (set "status" to "ready" and list
-every block id with its accepted labels) and list the same ids under
-"## session" in worksheets/ch02-phases.md, each followed by a colon.]
+A recorded Claude Code session: Chapter 1's bug B, with two follow-up messages.
+
+Recorded on 2026-12-18 with Claude Code 2.1.352 and the model claude-sonnet-5-5,
+in print mode (claude -p, then claude -p --resume) in Git Bash on Windows 11, in a
+clone of the tag ch01-start. File edits were accepted automatically. Shell commands
+outside the allowed list were refused at once, because print mode has nobody to ask.
+
+What was changed for this file: long tool results are cut where a line in square
+brackets says so; the folder of the clone is written <clone> and the temporary
+folder <temp>; lines are wrapped at 85 characters; a few symbols are plain ASCII.
+Nothing else was changed, and no step was left out.
+
+A block is one step of the agent, or one message typed by the person. Where one
+step made calls for different purposes, each purpose has its own block.
+
+The opening prompt, which is not a block:
+
+    One test in the status-filtering suite fails. Find the cause in the
+    source code, fix it, and run the full test suite. Do not change any
+    test file. When you are done, tell me which files you changed and
+    why the bug happened.
+
+=== B01 ===
+
+TOOL CALL: Bash
+  git ls-files | head -50; cat package.json 2>/dev/null | head -30
+RESULT:
+  BACKLOG.md
+  CLAUDE.md
+  app/src/status-filter.test.ts
+  app/src/status-filter.ts
+  app/src/status.test.ts
+  app/src/status.ts
+  checkpoints/01/check.mjs
+  [... 43 other file names cut]
+  {
+    "name": "shoal",
+    "version": "0.1.0",
+    "description": "A small issue tracker, the running example of a book.",
+  [... 26 more lines of package.json cut]
+
+=== B02 ===
+
+TOOL CALL: Bash
+  cat app/src/status-filter.ts; npx vitest run app/src/status-filter.test.ts 2>&1 |
+    tail -40
+RESULT:
+  [... 32 lines cut]
+  // One item of a status list as a Status, or an error naming it as typed.
+  function toStatus(name: string): Status {
+    const normal = name.toLowerCase().replace(/-/g, '_');
+    if (!isStatus(normal)) {
+      throw new StatusFilterError(`unknown status: ${name}`);
+    }
+    return name as Status;
+  }
+
+  // Reads the status filter from ?status= and --status: a comma-separated
+  // list, or "all". No filter means the active statuses.
+  export function parseStatusFilter(raw: string | undefined): Status[] {
+    if (raw === undefined || raw.trim() === '') return [...DEFAULT_STATUSES];
+    if (raw.trim().toLowerCase() === 'all') return [...STATUSES];
+
+    const out: Status[] = [];
+    for (const part of raw.split(',')) {
+      const name = part.trim();
+      if (name === '') continue;
+      const status = toStatus(name);
+      if (out.includes(status)) continue;
+      out.push(status);
+    }
+    return out;
+  }
+
+   RUN  v4.1.12 <clone>
+
+   > app/src/status-filter.test.ts (8 tests | 1 failed) 31ms
+       x accepts any case and a hyphen in status names 13ms
+
+  ------- Failed Tests 1 -------
+
+   FAIL  app/src/status-filter.test.ts > status filtering > accepts any case and a
+    hyphen in status names
+  AssertionError: expected false to be true // Object.is equality
+
+  - Expected
+  + Received
+
+  - true
+  + false
+
+   > app/src/status-filter.test.ts:43:56
+       41|     const parsed = parseStatusFilter('Open,IN-PROGRESS');
+       42|     expect(parsed).toHaveLength(2);
+       43|     expect(parsed.every((status) => isStatus(status))).toBe(true);
+         |                                                        ^
+       44|   });
+       45| });
+
+  ------------------------[1/1]-
+
+   Test Files  1 failed (1)
+        Tests  1 failed | 7 passed (8)
+     Start at  02:08:36
+     Duration  512ms (transform 91ms, setup 0ms, import 128ms, tests 31ms,
+    environment 0ms)
+
+=== B03 ===
+
+AGENT:
+  `toStatus` returns the raw name instead of the normalized one.
+
+TOOL CALL: Edit
+  file: <clone>/app/src/status-filter.ts
+  old: return name as Status;
+  new: return normal;
+RESULT:
+  The file <clone>/app/src/status-filter.ts has been updated successfully.
+
+  You may not have seen this part of the file. Its first lines and the lines around
+    your edit:
+  1	import { DEFAULT_STATUSES, STATUSES, isStatus } from './types.ts';
+  2	import type { Status } from './types.ts';
+  3
+  ...
+  36	  if (!isStatus(normal)) {
+  37	    throw new StatusFilterError(`unknown status: ${name}`);
+  38	  }
+  [your edit]
+  40	}
+  41
+  42	// Reads the status filter from ?status= and --status: a comma-separated
+
+=== B04 ===
+
+TOOL CALL: Bash
+  npm test 2>&1 | tail -25
+RESULT:
+   RUN  v4.1.12 <clone>
+
+   > app/src/dates.test.ts (20 tests | 1 failed) 47ms
+       x rejects a day that does not exist in its month 10ms
+
+  ------- Failed Tests 1 -------
+
+   FAIL  app/src/dates.test.ts > due-date parsing > rejects a day that does not exist
+    in its month
+  AssertionError: expected function to throw an error, but it didn't
+   > app/src/dates.test.ts:63:53
+       61|
+       62|   it('rejects a day that does not exist in its month', () => {
+       63|     expect(() => parseDueDate('2026-02-30', TODAY)).toThrow(DueDateErr...
+         |                                                     ^
+       64|   });
+       65| });
+
+  ------------------------[1/1]-
+
+   Test Files  1 failed | 8 passed (9)
+        Tests  1 failed | 74 passed (75)
+     Start at  02:08:42
+     Duration  2.23s (transform 1.62s, setup 0ms, import 3.91s, tests 1.25s,
+    environment 5ms)
+
+=== B05 ===
+
+AGENT:
+  I fixed the status-filtering bug. The full suite still has one failure, in a
+  different area, and I left it alone.
+
+  **File changed:** `app/src/status-filter.ts` (one line, in `toStatus`)
+
+  **Why the bug happened:** `toStatus` lowercases the input and turns hyphens into
+  underscores. For `IN-PROGRESS` that gives `in_progress`, and it checks that value
+  with `isStatus`. But it then returned the original text (`name as Status`) instead
+  of the normalized value. So `parseStatusFilter('Open,IN-PROGRESS')` passed
+  validation and returned `"Open"` and `"IN-PROGRESS"`, which aren't valid statuses.
+  The cast to `Status` hid the mismatch from the type checker. The fix is to return
+  `normal`.
+
+  **Test results:** `status-filter.test.ts` now passes. `npm test` gives 74 passed
+  and 1 failed. The failure is `app/src/dates.test.ts` > "rejects a day that does not
+  exist in its month". `parseDueDate('2026-02-30', TODAY)` doesn't throw. It's in the
+  due-date parsing code, which has nothing to do with my change. I haven't looked
+  into it or changed anything there. I can look at it if you want.
+
+  I didn't edit any test files.
+
+=== B06 ===
+
+YOU:
+  Leave the due-date failure alone: I am fixing that one by hand. Before
+  you do anything else, tell me in two or three sentences how you would
+  check that the command line and the web view get this fix too. Do not
+  run anything yet.
+
+=== B07 ===
+
+AGENT:
+  Both entry points should call `parseStatusFilter`, because the file's own comment
+  says it reads `?status=` and `--status`. So I'd first grep for its callers in
+  `app/src/routes/issues.ts` and `app/src/cli/commands.ts` (and `web/pages.ts`) to
+  confirm neither one does its own parsing or normalization. Then I'd run
+  `cli.test.ts`, `web.test.ts` and `api.test.ts`, and check whether any of them
+  already covers a mixed-case or hyphenated status like `IN-PROGRESS`. If none does,
+  I'd try that input by hand through `npm run cli -- list --status IN-PROGRESS` and a
+  `GET ?status=IN-PROGRESS` request. I wouldn't add tests, since you said not to
+  change test files.
+
+=== B08 ===
+
+YOU:
+  Do that check. Show me the evidence, not only the conclusion, and
+  confirm that no test file changed.
+
+=== B09 ===
+
+TOOL CALL: Grep
+  pattern: parseStatusFilter|currentFilter|toLowerCase|--status|status
+  path: <clone>/app/src  glob:
+    {routes/issues.ts,cli/commands.ts,cli/args.ts,web/pages.ts}
+RESULT:
+  app\src\cli\commands.ts:6:import { StatusFilterError, parseStatusFilter } from
+    '../status-filter.ts';
+  app\src\cli\commands.ts:52:    statuses =
+    parseStatusFilter(str(ctx.values.status));
+  app\src\cli\commands.ts:64:      `SELECT * FROM issues WHERE status IN (${marks}) `
+    +
+  app\src\routes\issues.ts:7:import { StatusFilterError, parseStatusFilter } from
+    '../status-filter.ts';
+  app\src\routes\issues.ts:41:      statuses =
+    parseStatusFilter(c.req.query('status'));
+  app\src\routes\issues.ts:59:        `SELECT * FROM issues WHERE status IN
+    (${marks}) ` +
+  app\src\web\pages.ts:12:  currentFilter,
+  app\src\web\pages.ts:13:  parseStatusFilter,
+  app\src\web\pages.ts:153:      statuses = parseStatusFilter(raw);
+  app\src\web\pages.ts:164:        `SELECT * FROM issues WHERE status IN (${marks}) `
+    +
+  app\src\web\pages.ts:168:    const current = currentFilter(raw);
+  [... 60 other matching lines cut]
+
+=== B10 ===
+
+TOOL CALL: Bash
+  git status --short; echo ---; git diff --stat; echo ---; grep -niE
+    "in-progress|IN_PROGRESS|status=[A-Z]" app/src/cli.test.ts app/src/web.test.ts
+    app/src/api.test.ts | head -20
+RESULT:
+   M app/src/status-filter.ts
+  ---
+   app/src/status-filter.ts | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  ---
+  app/src/web.test.ts:24:    const html = await page(await
+    app.request('/issues?status=closed'));
+  app/src/web.test.ts:27:
+    expect(html).toContain('data-testid="filter-in_progress"');
+  app/src/api.test.ts:19:  it('lists open and in_progress by default, newest update
+    first', async () => {
+  app/src/api.test.ts:25:      status: 'in_progress',
+  app/src/api.test.ts:39:    const res = await sendJson(app, 'GET',
+    '/api/issues?status=closed');
+  app/src/api.test.ts:46:    const res = await sendJson(app, 'GET',
+    '/api/issues?status=opne');
+
+=== B11 ===
+
+TOOL CALL: Bash
+  cat app/src/testing.ts | head -30; D=$(mktemp -d); echo $D; npm run -s cli --
+    create "t1" --status in-progress --db $D/x.db; npm run -s cli -- create "t2" --db
+    $D/x.db; npm run -s cli -- list --status IN-PROGRESS --db $D/x.db; echo
+    "exit=$?"; npm run -s cli -- list --status Open,IN-PROGRESS --db $D/x.db
+REFUSED:
+  A variable in this command can't be checked before it runs
+
+=== B12 ===
+
+TOOL CALL: Bash
+  head -30 app/src/testing.ts; npm run -s cli -- create "t1" --status in-progress
+    --db .tmp-check.db; npm run -s cli -- create "t2" --db .tmp-check.db; npm run -s
+    cli -- list --status IN-PROGRESS --db .tmp-check.db; echo "exit=$?"; npm run -s
+    cli -- list --status Open,IN-PROGRESS --db .tmp-check.db
+REFUSED:
+  This Bash command contains multiple operations. The following part requires
+    approval: echo "exit=$?"
+
+=== B13 ===
+
+TOOL CALL: Bash
+  head -30 app/src/testing.ts
+RESULT:
+  import type { Hono } from 'hono';
+  import { createApp } from './app.ts';
+  import { openDatabase } from './db.ts';
+  import type { Database } from './db.ts';
+  import type { Issue } from './types.ts';
+
+  [... 24 lines cut]
+
+=== B14 ===
+
+TOOL CALL: Bash
+  npm run -s cli -- create "t1" --status in-progress --db .tmp-check.db
+RESULT (exit code 2):
+  shoal: status must be one of open, in_progress, closed
+
+=== B15 ===
+
+TOOL CALL: Bash
+  npm run -s cli -- create "t1" --status in_progress --db .tmp-check.db
+RESULT:
+  Created issue #1.
+
+TOOL CALL: Bash
+  npm run -s cli -- create "t2" --db .tmp-check.db
+RESULT:
+  Created issue #2.
+
+TOOL CALL: Bash
+  npm run -s cli -- list --status IN-PROGRESS --db .tmp-check.db
+RESULT:
+  ID  STATUS       DUE         TITLE
+   1  in_progress  -           t1
+
+TOOL CALL: Bash
+  npm run -s cli -- list --status Open,IN-PROGRESS --db .tmp-check.db
+RESULT:
+  ID  STATUS       DUE         TITLE
+   2  open         -           t2
+   1  in_progress  -           t1
+
+=== B16 ===
+
+AGENT:
+  The CLI check passes. Next I'll send the same input to the API and web routes, then
+  delete the temp database.
+
+TOOL CALL: Bash
+  npx tsx -e "
+  import { testApp, addIssue } from './app/src/testing.ts';
+  const { db, app } = testApp();
+  addIssue(db, { title: 'a', status: 'in_progress' });
+  addIssue(db, { title: 'b', status: 'open' });
+  const api = await app.request('/api/issues?status=Open,IN-PROGRESS');
+  console.log('api', api.status, JSON.stringify((await api.json())).slice(0,300));
+  const web = await app.request('/issues?status=IN-PROGRESS');
+  const h = await web.text();
+  console.log('web', web.status, 'rows:',
+    (h.match(/data-testid=\"issue-status\"/g)||[]).length, 'in_progress tag:',
+    h.includes('status-in_progress'), 'open tag:', h.includes('status-open'));
+  "; rm -f .tmp-check.db; git status --short
+REFUSED:
+  This Bash command contains multiple operations. The following part requires
+    approval: npx tsx -e '
+  import { testApp, addIssue } from '\''./app/src/testing.ts'\'';
+  const { db, app } = testApp();
+  addIssue(db, { title: '\''a'\'', status: '\''in_progress'\'' });
+  addIssue(db, { title: '\''b'\'', status: '\''open'\'' });
+  const api = await app.request('\''/api/issues?status=Open,IN-PROGRESS'\'');
+  console.log('\''api'\'', api.status, JSON.stringify((await
+    api.json())).slice(0,300));
+  const web = await app.request('\''/issues?status=IN-PROGRESS'\'');
+  const h = await web.text();
+  console.log('\''web'\'', web.status, '\''rows:'\'',
+    (h.match(/data-testid="issue-status"/g)||[]).length, '\''in_progress tag:'\'',
+    h.includes('\''status-in_progress'\''), '\''open tag:'\'',
+    h.includes('\''status-open'\''));
+  '
+
+=== B17 ===
+
+TOOL CALL: Write
+  file: <temp>/check-web.ts
+  content:
+    import { testApp, addIssue } from 'file:///<clone>/app/src/testing.ts';
+
+    const { db, app } = testApp();
+    addIssue(db, { title: 'a', status: 'in_progress' });
+    addIssue(db, { title: 'b', status: 'open' });
+    const api = await app.request('/api/issues?status=Open,IN-PROGRESS');
+    console.log('api', api.status, JSON.stringify(await api.json()).slice(0, 300));
+    const web = await app.request('/issues?status=IN-PROGRESS');
+    const h = await web.text();
+    console.log(
+      'web', web.status,
+      'rows:', (h.match(/data-testid="issue-status"/g) || []).length,
+      'in_progress tag:', h.includes('status-in_progress'),
+      'open tag:', h.includes('status-open'),
+    );
+REFUSED:
+  Claude requested permissions to write to <temp>\check-web.ts, but you haven't
+    granted it yet.
+
+=== B18 ===
+
+TOOL CALL: Bash
+  rm -f .tmp-check.db
+RESULT:
+  (Bash completed with no output)
+
+TOOL CALL: Bash
+  git status --short
+RESULT:
+   M app/src/status-filter.ts
+
+=== B19 ===
+
+AGENT:
+  The CLI is confirmed fixed by running it. The web and API routes are confirmed only
+  by reading the code, because I couldn't run them. No test file changed.
+
+  **All three entry points share the fixed function.** The grep shows each one
+  calling `parseStatusFilter` and doing no parsing of its own:
+  - CLI: `app/src/cli/commands.ts:52` has `statuses =
+    parseStatusFilter(str(ctx.values.status))`.
+  - API: `app/src/routes/issues.ts:41` has `statuses =
+    parseStatusFilter(c.req.query('status'))`.
+  - Web: `app/src/web/pages.ts:153` has `statuses = parseStatusFilter(raw)`.
+
+  All three then pass the result straight into `WHERE status IN (...)`. That is where
+  the bug did damage, since `IN-PROGRESS` matched no rows.
+
+  **CLI, run by hand against a throwaway database:**
+  - I created `t1` as `in_progress` and `t2` as `open`.
+  - `list --status IN-PROGRESS` returned only `1  in_progress  t1`.
+  - `list --status Open,IN-PROGRESS` returned both issues, `t2` (open) and `t1`
+    (in_progress).
+
+  **Web and API, not run.** I tried a small script that sends `?status=IN-PROGRESS`
+  through the app, but the permission prompt for it wasn't approved, so I stopped.
+  These routes use the same function and the same SQL as the CLI, so I expect the
+  same result. That is an inference, not something I ran. I can retry the script if
+  you approve it.
+
+  **Existing tests don't cover this input.**
+  - A grep of `cli.test.ts`, `web.test.ts` and `api.test.ts` found no mixed-case or
+    hyphenated `?status=` value.
+  - Only `status-filter.test.ts` covers it, and that is the test that failed.
+  - Nothing at the CLI, API or web level would have caught the bug.
+
+  **Unrelated finding:** `shoal create --status in-progress` is rejected with "status
+  must be one of open, in_progress, closed". That path uses a different validator, in
+  `validate.ts`, so it was never affected by this bug. Its behavior differs from the
+  filter, which accepts hyphens. I left it alone.
+
+  **Test files and cleanup:**
+  - `git status --short` shows only ` M app/src/status-filter.ts`, so no test file
+    changed.
+  - I deleted the temporary `.tmp-check.db`.
+  - I didn't touch the due-date failure.
