@@ -23,7 +23,8 @@ but not committed yet. Read that list; it is the only source for the entry.
 ## 2. Write the entry
 
 Add one section at the top of `CHANGELOG.md`, under the introduction and
-above the previous entry, in this form:
+above the previous entry, in this form. If the file does not exist yet,
+create it with a `# Changelog` title line first.
 
 ```markdown
 ## Chapter N (since chMM-end), YYYY-MM-DD
